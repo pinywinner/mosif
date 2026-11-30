@@ -6,7 +6,12 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,24 +26,26 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun Welcome(onStart: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Surface(
-            color = colors.primaryContainer, contentColor = colors.onPrimaryContainer,
-            shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(), color = colors.primaryContainer,
+            shape = RoundedCornerShape(topStart = 80.dp, topEnd = 24.dp, bottomStart = 24.dp, bottomEnd = 80.dp)
         ) {
-            Column(Modifier.padding(26.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Surface(
-                    color = colors.primary, contentColor = colors.onPrimary,
-                    shape = MaterialTheme.shapes.medium,
-                ) {
-                    Icon(Icons.Default.Star, null, Modifier.padding(14.dp).size(28.dp))
+            Canvas(Modifier.fillMaxWidth().height(168.dp)) {
+                val w = size.width
+                val h = size.height
+                drawCircle(colors.tertiary, h * .18f, Offset(w * .68f, h * .32f))
+                for (i in 0..4) {
+                    val radius = h * (.4f + i * .22f)
+                    drawArc(colors.primary, 180f, 180f, false,
+                        topLeft = Offset(w * .28f - radius, h * 1.12f - radius),
+                        size = Size(radius * 2, radius * 2),
+                        style = Stroke(h * .115f, cap = StrokeCap.Round))
                 }
-                Text("בכל יום\nקצת יותר", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
-                Text("כל מעשה טוב נחשב.", style = MaterialTheme.typography.titleMedium)
             }
         }
-        FeatureTile("בחרו מה להוסיף", "מסלולי לימוד, תפילה, חסד או קבלה אישית", colors.secondaryContainer, colors.onSecondaryContainer)
-        FeatureTile("ראו מה כבר עשיתם", "סמנו ביומן ועקבו אחר ההתקדמות", colors.tertiaryContainer, colors.onTertiaryContainer)
+        Text("מה תרצו להוסיף היום?", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+        Text("בחרו מסלול לימוד, תפילה או חסד, או צרו קבלה משלכם.", style = MaterialTheme.typography.bodyLarge)
         PrimaryAction("בחירת המסלולים שלי", onStart)
     }
 }
@@ -71,23 +78,21 @@ internal fun DailySummary(title: String, detail: String, logged: Int, available:
     val colors = MaterialTheme.colorScheme
     val fraction = if (available == 0) 0f else logged.toFloat() / available
     val progress by animateFloatAsState(fraction, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "daily")
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (available > 0) {
-            Box(Modifier.size(112.dp), contentAlignment = Alignment.Center) {
-                CircularWavyProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier.fillMaxSize().clearAndSetSemantics {},
-                    waveSpeed = 0.dp,
-                    trackColor = colors.surfaceContainerHigh,
-                )
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("$logged מתוך $available", style = MaterialTheme.typography.titleLarge)
-                    Text("דווחו היום", style = MaterialTheme.typography.labelMedium)
-                }
+    Surface(color = colors.primaryContainer, contentColor = colors.onPrimaryContainer,
+        shape = MaterialTheme.shapes.extraLarge) {
+        Row(Modifier.fillMaxWidth().padding(22.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(detail, style = MaterialTheme.typography.bodyMedium)
+                Text("$logged מתוך $available מסלולים דווחו", style = MaterialTheme.typography.labelLarge)
             }
-        }
-        Box(Modifier.weight(1f)) {
-            FeatureTile(title, detail, colors.primaryContainer, colors.onPrimaryContainer)
+            Box(Modifier.size(92.dp), contentAlignment = Alignment.Center) {
+                CircularWavyProgressIndicator(progress = { progress },
+                    modifier = Modifier.fillMaxSize().clearAndSetSemantics {}, waveSpeed = 0.dp,
+                    trackColor = colors.onPrimaryContainer.copy(alpha = .16f))
+                Text("$logged", style = MaterialTheme.typography.displaySmall)
+            }
         }
     }
 }

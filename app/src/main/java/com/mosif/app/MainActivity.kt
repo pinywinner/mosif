@@ -71,7 +71,7 @@ internal fun hebrewDate(date: LocalDate, pattern: String = "d בMMMM y"): String
     return formatter.format(Date(date.toEpochDay() * 86_400_000 + 43_200_000))
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun Mosif(store: JournalStore) {
     var journal by remember { mutableStateOf(store.load()) }
@@ -85,6 +85,7 @@ private fun Mosif(store: JournalStore) {
         }
     }
     var selectedDate by rememberSaveable { mutableStateOf<String?>(null) }
+    var trackStatus by rememberSaveable { mutableStateOf(Status.Active) }
     var reportPeriod by rememberSaveable { mutableStateOf(ReportPeriod.All) }
     var search by rememberSaveable { mutableStateOf("") }
     var trackEditor by remember { mutableStateOf<Track?>(null) }
@@ -109,11 +110,15 @@ private fun Mosif(store: JournalStore) {
         screen = Screen.Catalog
     }
 
+    var recapOrigin by rememberSaveable { mutableStateOf(Screen.Today) }
+    var showAllTracks by rememberSaveable { mutableStateOf(false) }
+    var category by rememberSaveable { mutableStateOf<String?>(null) }
     var settingsOrigin by rememberSaveable { mutableStateOf(Screen.Today) }
     val parent = when (screen) {
         Screen.Catalog -> catalogOrigin
         Screen.Settings -> settingsOrigin
-        Screen.Recap -> Screen.Progress
+        Screen.Recap -> recapOrigin
+        Screen.History, Screen.Progress, Screen.Tracks -> Screen.Today
         else -> null
     }
     BackHandler(enabled = parent != null) { parent?.let { screen = it } }
@@ -140,16 +145,15 @@ private fun Mosif(store: JournalStore) {
             )
         },
         bottomBar = {
-            if (journal.onboarded && screen in mainScreens) ShortNavigationBar(
-                containerColor = colors.surfaceContainer,
-            ) {
-                mainScreens.forEach { tab ->
-                    ShortNavigationBarItem(
-                        selected = screen == tab,
-                        onClick = { screen = tab },
-                        icon = { Icon(checkNotNull(tab.icon), null) },
-                        label = { Text(tab.label, maxLines = 1) }
-                    )
+            if (screen == Screen.Catalog) {
+                Surface(color = colors.surfaceContainerLow) {
+                    Box(Modifier.navigationBarsPadding().padding(horizontal = 18.dp, vertical = 8.dp)) {
+                        val count = journal.tracks.count { it.status == Status.Active }
+                        PrimaryAction(if (count == 0) "המשך לבית" else "סיום הבחירה ($count)") {
+                            update(journal.copy(onboarded = true))
+                            screen = if (catalogOrigin == Screen.Tracks) Screen.Tracks else Screen.Today
+                        }
+                    }
                 }
             }
         }
@@ -194,17 +198,22 @@ private fun Mosif(store: JournalStore) {
                             OutlinedButton(onClick = {
                                 trackEditor = Track(UUID.randomUUID().toString(), "", "אישי")
                             }) { Text("הוספת מסלול אישי") }
-                            if (!journal.onboarded) {
-                                PrimaryAction("התחלת מעקב מקומי") {
-                                    update(journal.copy(onboarded = true))
-                                    screen = Screen.Today
-                                }
-                            }
                         }
                         val matches = catalog.filter { search in it.name || search in it.category }
                         if (matches.isEmpty()) item { Text("לא נמצאו מסלולים") }
-                        matches.groupBy { it.category }.forEach { (category, tracks) ->
-                            item { Text(category, style = MaterialTheme.typography.titleLarge) }
+                        matches.groupBy { it.category }.forEach { (group, tracks) ->
+                            val expanded = search.isNotBlank() || category == group
+                            item {
+                                Surface(onClick = { category = if (category == group) null else group },
+                                    enabled = search.isBlank(), shape = MaterialTheme.shapes.medium,
+                                    color = colors.secondaryContainer) {
+                                    Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                                        Text(group, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                                        Text(if (expanded) "−" else "+")
+                                    }
+                                }
+                            }
+                            if (expanded)
                             items(tracks, key = { it.id }) { track ->
                                 val existing = journal.tracks.find { it.id == track.id }
                                 val added = existing?.status == Status.Active
@@ -225,8 +234,25 @@ private fun Mosif(store: JournalStore) {
                             if (shown == Screen.Today) {
                                 DailySummary(hebrewDate(date), date.toString(), entries.size, visible.size)
                             } else {
-                                FeatureTile(hebrewDate(date), date.toString(), colors.secondaryContainer, colors.onSecondaryContainer)
-                                FilledTonalButton(onClick = { calendarVisible = true }) { Text("בחירת תאריך") }
+                                Text(hebrewDate(date), style = MaterialTheme.typography.headlineMedium)
+                                TextButton(onClick = { calendarVisible = true }) { Text("בחירת תאריך · $date") }
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    for (offset in 6 downTo 0) {
+                                        val day = today.minusDays(offset.toLong())
+                                        Surface(
+                                            onClick = { selectedDate = day.toString() },
+                                            modifier = Modifier.weight(1f),
+                                            color = if (day == date) colors.primary else colors.surfaceContainer,
+                                            shape = MaterialTheme.shapes.medium,
+                                        ) {
+                                            Column(Modifier.padding(vertical = 10.dp),
+                                                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                                                Text(listOf("ב", "ג", "ד", "ה", "ו", "ש", "א")[day.dayOfWeek.ordinal])
+                                                Text(day.dayOfMonth.toString(), style = MaterialTheme.typography.titleMedium)
+                                            }
+                                        }
+                                    }
+                                }
                                 if (!canEdit) Text("היסטוריה לצפייה")
                             }
                         }
@@ -237,6 +263,63 @@ private fun Mosif(store: JournalStore) {
                                 colors.surfaceContainerLow, colors.onSurface,
                             )
                         }
+                        if (shown == Screen.Today) {
+                            item {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                    Text("הדיווח שלי", style = MaterialTheme.typography.titleLarge)
+                                    TextButton(onClick = ::openCatalog) { Text("הוספת מסלול") }
+                                }
+                            }
+                            val displayed = if (showAllTracks) visible else visible.take(4)
+                            items(displayed.chunked(2)) { pair ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    pair.forEach { track ->
+                                        val count = entries[track.id]?.quantity ?: 0
+                                        Surface(
+                                            onClick = {
+                                                if (track.unit == null) update(journal.record(track, date, if (count > 0) 0 else 1, LocalDate.now()))
+                                                else quantityEditor = track to date
+                                            },
+                                            modifier = Modifier.weight(1f),
+                                            shape = MaterialTheme.shapes.medium,
+                                            color = if (count > 0) colors.tertiaryContainer else colors.surfaceContainer,
+                                        ) {
+                                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                Text(track.name, style = MaterialTheme.typography.titleMedium)
+                                                Text(if (track.unit != null) "$count ${track.unit}" else if (count > 0) "✓ בוצע" else "+ סימון",
+                                                    style = MaterialTheme.typography.labelLarge)
+                                            }
+                                        }
+                                    }
+                                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                                }
+                            }
+                            if (visible.size > 4) item {
+                                TextButton(onClick = { showAllTracks = !showAllTracks }) {
+                                    Text(if (showAllTracks) "הצגה מצומצמת" else "כל המסלולים (${visible.size})")
+                                }
+                            }
+                            item { HorizontalDivider() }
+                            item {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf(Screen.History, Screen.Progress).forEach { target ->
+                                        FilledTonalButton(modifier = Modifier.weight(1f), onClick = {
+                                            if (target == Screen.History) selectedDate = null
+                                            screen = target
+                                        }) {
+                                            Icon(checkNotNull(target.icon), null, Modifier.size(18.dp))
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(target.label)
+                                        }
+                                    }
+                                }
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                                    TextButton(onClick = { recapOrigin = Screen.Today; screen = Screen.Recap }) { Text("סיכום החודש") }
+                                    TextButton(onClick = { screen = Screen.Tracks }) { Text(Screen.Tracks.label) }
+                                }
+                            }
+                        } else
                         items(visible, key = { it.id }) { track ->
                             val count = entries[track.id]?.quantity ?: 0
                             TrackRow(track.name, track.category, highlighted = count > 0) {
@@ -253,12 +336,9 @@ private fun Mosif(store: JournalStore) {
                                 }
                             }
                         }
-                        if (shown == Screen.Today) item {
-                            PrimaryAction("בחירת מסלולים", ::openCatalog)
-                        }
                     }
                     Screen.Progress -> {
-                        item { PrimaryAction("הסיפור החודשי שלי") { screen = Screen.Recap } }
+
                         val matchingEntries = when (reportPeriod) {
                             ReportPeriod.All -> journal.entries
                             ReportPeriod.Week -> {
@@ -272,20 +352,18 @@ private fun Mosif(store: JournalStore) {
                             }
                         }
                         item {
-                            FeatureTile("כל מה שהוספתי", "${matchingEntries.size} ביצועים מדווחים", colors.tertiaryContainer, colors.onTertiaryContainer)
-                            var menu by remember { mutableStateOf(false) }
-                            Box {
-                                FilledTonalButton(onClick = { menu = true }) { Text(reportPeriod.label) }
-                                DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                                    ReportPeriod.entries.forEach { period ->
-                                        DropdownMenuItem(text = { Text(period.label) }, onClick = {
-                                            reportPeriod = period
-                                            menu = false
-                                        })
-                                    }
+                            Text("כל מה שהוספתי", style = MaterialTheme.typography.titleLarge)
+                            Text(matchingEntries.size.toString(), style = MaterialTheme.typography.displayLarge, color = colors.primary)
+                            Text("ביצועים מדווחים", style = MaterialTheme.typography.bodyLarge)
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                ReportPeriod.entries.forEach { period ->
+                                    FilterChip(selected = reportPeriod == period, onClick = { reportPeriod = period },
+                                        label = { Text(period.label) })
                                 }
                             }
+                            HorizontalDivider()
                         }
+                        item { TextButton(onClick = { recapOrigin = Screen.Progress; screen = Screen.Recap }) { Text("הסיפור החודשי שלי") } }
                         val milestones = listOf(10, 50, 100, 500).filter { it <= journal.entries.size }
                         if (milestones.isNotEmpty()) item {
                             FeatureTile("אבני דרך", milestones.joinToString(" · "), colors.secondaryContainer, colors.onSecondaryContainer)
@@ -305,7 +383,15 @@ private fun Mosif(store: JournalStore) {
                             PrimaryAction("בחירת מסלולים", ::openCatalog)
                         }
                         if (journal.tracks.isEmpty()) item { Text("עוד לא בחרת מסלולים") }
-                        items(journal.tracks, key = { it.id }) { track ->
+                        item {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Status.entries.forEach { status ->
+                                    FilterChip(selected = trackStatus == status, onClick = { trackStatus = status },
+                                        label = { Text("${status.label} · ${journal.tracks.count { it.status == status }}") })
+                                }
+                            }
+                        }
+                        items(journal.tracks.filter { it.status == trackStatus }, key = { it.id }) { track ->
                             var menu by remember { mutableStateOf(false) }
                             TrackRow(track.name, track.status.label) {
                                 Box {
