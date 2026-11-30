@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class Screen(val label: String, val icon: ImageVector? = null) {
-    Welcome("מוסיף"), Catalog("בחירת המסלולים"), Today("היום", Icons.Default.Home),
+    Settings("הגדרות ונתונים"), Recap("הסיפור החודשי"), Welcome("מוסיף"), Catalog("בחירת המסלולים"), Today("היום", Icons.Default.Home),
     History("יומן", Icons.Default.DateRange), Progress("התקדמות", Icons.Default.Star),
     Tracks("הקבלות שלי", Icons.Default.CheckCircle)
 }
@@ -63,7 +63,7 @@ private enum class ReportPeriod(val label: String) {
     All("הכול"), Week("השבוע"), Month("החודש העברי"), Year("השנה העברית")
 }
 
-private fun hebrewDate(date: LocalDate, pattern: String = "d בMMMM y"): String {
+internal fun hebrewDate(date: LocalDate, pattern: String = "d בMMMM y"): String {
     val zone = TimeZone.getTimeZone("UTC")
     val formatter = SimpleDateFormat(pattern, ULocale("he_IL@calendar=hebrew"))
     formatter.calendar = HebrewCalendar(zone, ULocale("he_IL"))
@@ -109,7 +109,14 @@ private fun Mosif(store: JournalStore) {
         screen = Screen.Catalog
     }
 
-    BackHandler(enabled = screen == Screen.Catalog) { screen = catalogOrigin }
+    var settingsOrigin by rememberSaveable { mutableStateOf(Screen.Today) }
+    val parent = when (screen) {
+        Screen.Catalog -> catalogOrigin
+        Screen.Settings -> settingsOrigin
+        Screen.Recap -> Screen.Progress
+        else -> null
+    }
+    BackHandler(enabled = parent != null) { parent?.let { screen = it } }
     val colors = MaterialTheme.colorScheme
 
     Scaffold(
@@ -118,17 +125,22 @@ private fun Mosif(store: JournalStore) {
             TopAppBar(
                 title = { Text(screen.label, style = MaterialTheme.typography.headlineSmall) },
                 navigationIcon = {
-                    if (screen == Screen.Catalog) {
-                        FilledTonalIconButton(onClick = { screen = catalogOrigin }) {
+                    if (parent != null) {
+                        FilledTonalIconButton(onClick = { screen = parent }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, "חזרה")
                         }
+                    }
+                },
+                actions = {
+                    if (journal.onboarded && screen in mainScreens) {
+                        TextButton(onClick = { settingsOrigin = screen; screen = Screen.Settings }) { Text("הגדרות") }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.surface),
             )
         },
         bottomBar = {
-            if (journal.onboarded && screen != Screen.Catalog) ShortNavigationBar(
+            if (journal.onboarded && screen in mainScreens) ShortNavigationBar(
                 containerColor = colors.surfaceContainer,
             ) {
                 mainScreens.forEach { tab ->
@@ -161,6 +173,8 @@ private fun Mosif(store: JournalStore) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 when (shown) {
+                    Screen.Settings -> item { DataSettings(journal) }
+                    Screen.Recap -> item { MonthlyRecap(journal, today) }
                     Screen.Welcome -> item { Welcome(::openCatalog) }
                     Screen.Catalog -> {
                         item {
@@ -237,6 +251,7 @@ private fun Mosif(store: JournalStore) {
                         }
                     }
                     Screen.Progress -> {
+                        item { PrimaryAction("הסיפור החודשי שלי") { screen = Screen.Recap } }
                         val matchingEntries = when (reportPeriod) {
                             ReportPeriod.All -> journal.entries
                             ReportPeriod.Week -> {
