@@ -1,12 +1,26 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.mosif.app
 
-import android.os.Build
 import android.os.Bundle
 import android.icu.util.HebrewCalendar
 import android.icu.text.SimpleDateFormat
 import android.icu.util.ULocale
 import android.icu.util.TimeZone
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,8 +30,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.LayoutDirection
@@ -31,23 +43,20 @@ import java.util.UUID
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         val store = JournalStore(this)
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                MaterialTheme(
-                    colorScheme = if (Build.VERSION.SDK_INT >= 31) dynamicLightColorScheme(LocalContext.current)
-                    else lightColorScheme(primary = Color(0xff28634f), primaryContainer = Color(0xffbcecd6))
-                ) {
-                    Mosif(store)
-                }
+                MosifTheme { Mosif(store) }
             }
         }
     }
 }
 
-private enum class Screen(val label: String, val symbol: String = "") {
-    Welcome("מוסיף"), Catalog("בחירת המסלולים"), Today("היום", "☀"), History("יומן", "▦"),
-    Progress("התקדמות", "↗"), Tracks("הקבלות שלי", "✓")
+private enum class Screen(val label: String, val icon: ImageVector? = null) {
+    Welcome("מוסיף"), Catalog("בחירת המסלולים"), Today("היום", Icons.Default.Home),
+    History("יומן", Icons.Default.DateRange), Progress("התקדמות", Icons.Default.Star),
+    Tracks("הקבלות שלי", Icons.Default.CheckCircle)
 }
 
 private enum class ReportPeriod(val label: String) {
@@ -67,6 +76,7 @@ private fun hebrewDate(date: LocalDate, pattern: String = "d בMMMM y"): String 
 private fun Mosif(store: JournalStore) {
     var journal by remember { mutableStateOf(store.load()) }
     var screen by rememberSaveable { mutableStateOf(if (journal.onboarded) Screen.Today else Screen.Welcome) }
+    var catalogOrigin by rememberSaveable { mutableStateOf(Screen.Welcome) }
     var today by remember { mutableStateOf(LocalDate.now()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -94,184 +104,210 @@ private fun Mosif(store: JournalStore) {
         update(journal.copy(tracks = tracks))
     }
 
+    fun openCatalog() {
+        catalogOrigin = screen
+        screen = Screen.Catalog
+    }
+
+    BackHandler(enabled = screen == Screen.Catalog) { screen = catalogOrigin }
+    val colors = MaterialTheme.colorScheme
+
     Scaffold(
-        topBar = { TopAppBar(title = { Text(screen.label) }) },
+        containerColor = colors.surface,
+        topBar = {
+            TopAppBar(
+                title = { Text(screen.label, style = MaterialTheme.typography.headlineSmall) },
+                navigationIcon = {
+                    if (screen == Screen.Catalog) {
+                        FilledTonalIconButton(onClick = { screen = catalogOrigin }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, "חזרה")
+                        }
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.surface),
+            )
+        },
         bottomBar = {
-            if (journal.onboarded) NavigationBar {
+            if (journal.onboarded && screen != Screen.Catalog) ShortNavigationBar(
+                containerColor = colors.surfaceContainer,
+            ) {
                 mainScreens.forEach { tab ->
-                    NavigationBarItem(
+                    ShortNavigationBarItem(
                         selected = screen == tab,
                         onClick = { screen = tab },
-                        icon = { Text(tab.symbol) },
-                        label = { Text(tab.label) }
+                        icon = { Icon(checkNotNull(tab.icon), null) },
+                        label = { Text(tab.label, maxLines = 1) }
                     )
                 }
             }
         }
     ) { padding ->
-        val date = if (screen == Screen.History) selectedDate?.let(LocalDate::parse) ?: today else today
-        val canEdit = editable(date, today)
-        val entries = journal.entries.filter { it.date == date }.associateBy { it.trackId }
-        LazyColumn(
+        val motion = MaterialTheme.motionScheme
+        AnimatedContent(
+            targetState = screen,
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            when (screen) {
-                Screen.Welcome -> item {
-                    Summary("בכל יום קצת יותר", "כל מעשה טוב נחשב.")
-                    Spacer(Modifier.height(16.dp))
-                    Button(onClick = { screen = Screen.Catalog }) { Text("בחירת המסלולים שלי") }
-                }
-                Screen.Catalog -> {
-                    item {
-                        OutlinedTextField(
-                            search, { search = it }, Modifier.fillMaxWidth(),
-                            label = { Text("חיפוש מסלול") }, singleLine = true
-                        )
-                    }
-                    item {
-                        OutlinedButton(onClick = {
-                            trackEditor = Track(UUID.randomUUID().toString(), "", "אישי")
-                        }) { Text("הוספת מסלול אישי") }
-                        if (!journal.onboarded) {
-                            Button(onClick = {
-                                update(journal.copy(onboarded = true))
-                                screen = Screen.Today
-                            }) { Text("התחלת מעקב מקומי") }
-                        }
-                    }
-                    val matches = catalog.filter { search in it.name || search in it.category }
-                    if (matches.isEmpty()) item { Text("לא נמצאו מסלולים") }
-                    matches.groupBy { it.category }.forEach { (category, tracks) ->
-                        item { Text(category, style = MaterialTheme.typography.titleLarge) }
-                        items(tracks, key = { it.id }) { track ->
-                            val existing = journal.tracks.find { it.id == track.id }
-                            ElevatedCard(Modifier.fillMaxWidth()) {
-                                ListItem(
-                                    headlineContent = { Text(track.name) },
-                                    trailingContent = {
-                                        if (existing?.status == Status.Active) Text("נוסף")
-                                        else TextButton(onClick = {
-                                            saveTrack((existing ?: track).copy(status = Status.Active))
-                                        }) { Text("הוספה") }
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
-                Screen.Today, Screen.History -> {
-                    item {
-                        Summary(hebrewDate(date), date.toString())
-                        if (screen == Screen.History) {
-                            OutlinedButton(onClick = { calendarVisible = true }) { Text("בחירת תאריך") }
-                            if (!canEdit) Text("היסטוריה לצפייה")
-                        }
-                    }
-                    val visible = journal.tracks.filter {
-                        entries.containsKey(it.id) || (canEdit && it.status == Status.Active)
-                    }
-                    if (visible.isEmpty()) item { Text("אין מסלולים להצגה בתאריך הזה") }
-                    items(visible, key = { it.id }) { track ->
-                        val count = entries[track.id]?.quantity ?: 0
-                        ElevatedCard(Modifier.fillMaxWidth()) {
-                            ListItem(
-                                headlineContent = { Text(track.name) },
-                                supportingContent = { Text(track.category) },
-                                trailingContent = {
-                                    if (canEdit) {
-                                        if (track.unit == null) {
-                                            FilterChip(
-                                                selected = count > 0,
-                                                onClick = { update(journal.record(track, date, if (count > 0) 0 else 1, LocalDate.now())) },
-                                                label = { Text(if (count > 0) "בוצע" else "סימון") }
-                                            )
-                                        } else {
-                                            TextButton(onClick = { quantityEditor = track to date }) {
-                                                Text("$count ${track.unit}")
-                                            }
-                                        }
-                                    } else Text(if (track.unit == null) "בוצע" else "$count ${track.unit}")
-                                }
+            transitionSpec = {
+                fadeIn(animationSpec = motion.defaultEffectsSpec()) togetherWith
+                    fadeOut(animationSpec = motion.fastEffectsSpec())
+            },
+            label = "screen",
+        ) { shown ->
+            val date = if (shown == Screen.History) selectedDate?.let(LocalDate::parse) ?: today else today
+            val canEdit = editable(date, today)
+            val entries = journal.entries.filter { it.date == date }.associateBy { it.trackId }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                when (shown) {
+                    Screen.Welcome -> item { Welcome(::openCatalog) }
+                    Screen.Catalog -> {
+                        item {
+                            OutlinedTextField(
+                                search, { search = it }, Modifier.fillMaxWidth(),
+                                label = { Text("חיפוש מסלול") }, singleLine = true
                             )
                         }
-                    }
-                    if (screen == Screen.Today) item {
-                        OutlinedButton(onClick = { screen = Screen.Catalog }) { Text("בחירת מסלולים") }
-                    }
-                }
-                Screen.Progress -> {
-                    val matchingEntries = when (reportPeriod) {
-                        ReportPeriod.All -> journal.entries
-                        ReportPeriod.Week -> {
-                            val start = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
-                            journal.entries.filter { it.date in start..today }
+                        item {
+                            OutlinedButton(onClick = {
+                                trackEditor = Track(UUID.randomUUID().toString(), "", "אישי")
+                            }) { Text("הוספת מסלול אישי") }
+                            if (!journal.onboarded) {
+                                PrimaryAction("התחלת מעקב מקומי") {
+                                    update(journal.copy(onboarded = true))
+                                    screen = Screen.Today
+                                }
+                            }
                         }
-                        ReportPeriod.Month, ReportPeriod.Year -> {
-                            val pattern = if (reportPeriod == ReportPeriod.Month) "M y" else "y"
-                            val current = hebrewDate(today, pattern)
-                            journal.entries.filter { hebrewDate(it.date, pattern) == current }
-                        }
-                    }
-                    item {
-                        Summary("כל מה שהוספתי", "${matchingEntries.size} ביצועים מדווחים")
-                        var menu by remember { mutableStateOf(false) }
-                        Box {
-                            OutlinedButton(onClick = { menu = true }) { Text(reportPeriod.label) }
-                            DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                                ReportPeriod.entries.forEach { period ->
-                                    DropdownMenuItem(text = { Text(period.label) }, onClick = {
-                                        reportPeriod = period
-                                        menu = false
-                                    })
+                        val matches = catalog.filter { search in it.name || search in it.category }
+                        if (matches.isEmpty()) item { Text("לא נמצאו מסלולים") }
+                        matches.groupBy { it.category }.forEach { (category, tracks) ->
+                            item { Text(category, style = MaterialTheme.typography.titleLarge) }
+                            items(tracks, key = { it.id }) { track ->
+                                val existing = journal.tracks.find { it.id == track.id }
+                                val added = existing?.status == Status.Active
+                                TrackRow(track.name, highlighted = added) {
+                                    if (added) Text("נוסף")
+                                    else FilledTonalButton(onClick = {
+                                        saveTrack((existing ?: track).copy(status = Status.Active))
+                                    }) { Text("הוספה") }
                                 }
                             }
                         }
                     }
-                    val milestones = listOf(10, 50, 100, 500).filter { it <= journal.entries.size }
-                    if (milestones.isNotEmpty()) item { Text("אבני דרך · ${milestones.joinToString(" · ")}") }
-                    val grouped = matchingEntries.groupBy { it.trackId }
-                    items(journal.tracks.filter { it.id in grouped }, key = { it.id }) { track ->
-                        val entriesForTrack = grouped.getValue(track.id)
-                        val total = entriesForTrack.sumOf { it.quantity.toLong() }
-                        val unit = track.unit ?: "ביצועים"
-                        ListItem(
-                            headlineContent = { Text(track.name) },
-                            supportingContent = { track.goal?.let { Text("יעד מצטבר · $it $unit") } },
-                            trailingContent = { Text("$total $unit") }
-                        )
+                    Screen.Today, Screen.History -> {
+                        val visible = journal.tracks.filter {
+                            entries.containsKey(it.id) || (canEdit && it.status == Status.Active)
+                        }
+                        item {
+                            if (shown == Screen.Today) {
+                                DailySummary(hebrewDate(date), date.toString(), entries.size, visible.size)
+                            } else {
+                                FeatureTile(hebrewDate(date), date.toString(), colors.secondaryContainer, colors.onSecondaryContainer)
+                                FilledTonalButton(onClick = { calendarVisible = true }) { Text("בחירת תאריך") }
+                                if (!canEdit) Text("היסטוריה לצפייה")
+                            }
+                        }
+                        if (visible.isEmpty()) item {
+                            FeatureTile(
+                                "אין מסלולים להצגה בתאריך הזה",
+                                if (shown == Screen.Today) "אפשר לבחור מסלולים ולהתחיל לדווח." else "אפשר לבחור תאריך אחר ביומן.",
+                                colors.surfaceContainerLow, colors.onSurface,
+                            )
+                        }
+                        items(visible, key = { it.id }) { track ->
+                            val count = entries[track.id]?.quantity ?: 0
+                            TrackRow(track.name, track.category, highlighted = count > 0) {
+                                if (!canEdit) {
+                                    Text(if (track.unit == null) "בוצע" else "$count ${track.unit}")
+                                } else if (track.unit == null) {
+                                    CompletionToggle(count > 0) {
+                                        update(journal.record(track, date, if (count > 0) 0 else 1, LocalDate.now()))
+                                    }
+                                } else {
+                                    FilledTonalButton(onClick = { quantityEditor = track to date }) {
+                                        Text("$count ${track.unit}")
+                                    }
+                                }
+                            }
+                        }
+                        if (shown == Screen.Today) item {
+                            PrimaryAction("בחירת מסלולים", ::openCatalog)
+                        }
                     }
-                }
-                Screen.Tracks -> {
-                    item {
-                        Button(onClick = { screen = Screen.Catalog }) { Text("בחירת מסלולים") }
+                    Screen.Progress -> {
+                        val matchingEntries = when (reportPeriod) {
+                            ReportPeriod.All -> journal.entries
+                            ReportPeriod.Week -> {
+                                val start = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
+                                journal.entries.filter { it.date in start..today }
+                            }
+                            ReportPeriod.Month, ReportPeriod.Year -> {
+                                val pattern = if (reportPeriod == ReportPeriod.Month) "M y" else "y"
+                                val current = hebrewDate(today, pattern)
+                                journal.entries.filter { hebrewDate(it.date, pattern) == current }
+                            }
+                        }
+                        item {
+                            FeatureTile("כל מה שהוספתי", "${matchingEntries.size} ביצועים מדווחים", colors.tertiaryContainer, colors.onTertiaryContainer)
+                            var menu by remember { mutableStateOf(false) }
+                            Box {
+                                FilledTonalButton(onClick = { menu = true }) { Text(reportPeriod.label) }
+                                DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                                    ReportPeriod.entries.forEach { period ->
+                                        DropdownMenuItem(text = { Text(period.label) }, onClick = {
+                                            reportPeriod = period
+                                            menu = false
+                                        })
+                                    }
+                                }
+                            }
+                        }
+                        val milestones = listOf(10, 50, 100, 500).filter { it <= journal.entries.size }
+                        if (milestones.isNotEmpty()) item {
+                            FeatureTile("אבני דרך", milestones.joinToString(" · "), colors.secondaryContainer, colors.onSecondaryContainer)
+                        }
+                        val grouped = matchingEntries.groupBy { it.trackId }
+                        items(journal.tracks.filter { it.id in grouped }, key = { it.id }) { track ->
+                            val entriesForTrack = grouped.getValue(track.id)
+                            val total = entriesForTrack.sumOf { it.quantity.toLong() }
+                            val unit = track.unit ?: "ביצועים"
+                            TrackRow(track.name, track.goal?.let { "יעד מצטבר · $it $unit" }) {
+                                Text("$total $unit", style = MaterialTheme.typography.labelLarge)
+                            }
+                        }
                     }
-                    if (journal.tracks.isEmpty()) item { Text("עוד לא בחרת מסלולים") }
-                    items(journal.tracks, key = { it.id }) { track ->
-                        var menu by remember { mutableStateOf(false) }
-                        ElevatedCard(Modifier.fillMaxWidth()) {
-                            ListItem(
-                                headlineContent = { Text(track.name) },
-                                supportingContent = { Text(track.status.label) },
-                                trailingContent = {
-                                    Box {
-                                        TextButton(onClick = { menu = true }) { Text("ניהול") }
-                                        DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                                            Status.entries.filter { it != track.status }.forEach { status ->
-                                                DropdownMenuItem(
-                                                    text = { Text(status.label) },
-                                                    onClick = { saveTrack(track.copy(status = status)); menu = false }
-                                                )
-                                            }
+                    Screen.Tracks -> {
+                        item {
+                            PrimaryAction("בחירת מסלולים", ::openCatalog)
+                        }
+                        if (journal.tracks.isEmpty()) item { Text("עוד לא בחרת מסלולים") }
+                        items(journal.tracks, key = { it.id }) { track ->
+                            var menu by remember { mutableStateOf(false) }
+                            TrackRow(track.name, track.status.label) {
+                                Box {
+                                    FilledTonalButton(onClick = { menu = true }) { Text("ניהול") }
+                                    DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                                        Status.entries.filter { it != track.status }.forEach { status ->
                                             DropdownMenuItem(
-                                                text = { Text("עריכה") },
-                                                onClick = { trackEditor = track; menu = false }
+                                                text = { Text(status.label) },
+                                                onClick = {
+                                                    saveTrack(track.copy(status = status))
+                                                    menu = false
+                                                }
                                             )
                                         }
+                                        DropdownMenuItem(
+                                            text = { Text("עריכה") },
+                                            onClick = {
+                                                trackEditor = track
+                                                menu = false
+                                            }
+                                        )
                                     }
                                 }
-                            )
+                            }
                         }
                     }
                 }
@@ -290,6 +326,7 @@ private fun Mosif(store: JournalStore) {
         var value by remember(track.id, date) { mutableStateOf(initial.toString()) }
         val quantity = value.toIntOrNull()?.takeIf { it >= 0 }
         AlertDialog(
+            shape = MaterialTheme.shapes.extraLarge,
             onDismissRequest = { quantityEditor = null },
             title = { Text(track.name) },
             text = {
@@ -324,6 +361,7 @@ private fun Mosif(store: JournalStore) {
             }
         )
         DatePickerDialog(
+            shape = MaterialTheme.shapes.extraLarge,
             onDismissRequest = { calendarVisible = false },
             confirmButton = {
                 TextButton(enabled = picker.selectedDateMillis != null, onClick = {
@@ -338,19 +376,6 @@ private fun Mosif(store: JournalStore) {
 }
 
 @Composable
-private fun Summary(title: String, detail: String) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-    ) {
-        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.headlineMedium)
-            Text(detail, style = MaterialTheme.typography.titleMedium)
-        }
-    }
-}
-
-@Composable
 private fun EditTrack(track: Track, onDismiss: () -> Unit, onSave: (Track) -> Unit) {
     var name by rememberSaveable(track.id) { mutableStateOf(track.name) }
     var unit by rememberSaveable(track.id) { mutableStateOf(track.unit.orEmpty()) }
@@ -358,6 +383,7 @@ private fun EditTrack(track: Track, onDismiss: () -> Unit, onSave: (Track) -> Un
     val isNew = track.name.isEmpty()
     val goalValue = goal.toIntOrNull()?.takeIf { it > 0 }
     AlertDialog(
+        shape = MaterialTheme.shapes.extraLarge,
         onDismissRequest = onDismiss,
         title = { Text(if (isNew) "מה אני רוצה להוסיף?" else "עריכת מסלול") },
         text = {
