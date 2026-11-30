@@ -81,7 +81,7 @@ internal fun DailySummary(title: String, detail: String, logged: Int, available:
                     trackColor = colors.surfaceContainerHigh,
                 )
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("$logged / $available", style = MaterialTheme.typography.titleLarge)
+                    Text("$logged מתוך $available", style = MaterialTheme.typography.titleLarge)
                     Text("דווחו היום", style = MaterialTheme.typography.labelMedium)
                 }
             }
