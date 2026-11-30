@@ -52,7 +52,7 @@ internal fun MonthlyRecap(journal: Journal, today: LocalDate) {
 }
 
 @Composable
-internal fun DataSettings(journal: Journal) {
+internal fun DataSettings(journal: Journal, onErase: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var message by rememberSaveable { mutableStateOf("") }
@@ -79,10 +79,74 @@ internal fun DataSettings(journal: Journal) {
               catch (error: SecurityException) { "אין הרשאה לשמור במיקום הזה." }
         }
     }
+    var confirmErase by rememberSaveable { mutableStateOf(false) }
+    val pdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        if (uri != null) scope.launch {
+            message = try {
+                withContext(Dispatchers.IO) {
+                    (context.contentResolver.openOutputStream(uri, "wt") ?: throw java.io.IOException()).use {
+                        writeJournalPdf(journal, it)
+                    }
+                }
+                "דוח ה־PDF נשמר"
+            } catch (error: java.io.IOException) { "שמירת הדוח נכשלה. אפשר לבחור מיקום אחר." }
+              catch (error: SecurityException) { "אין הרשאה לשמור במיקום הזה." }
+        }
+    }
+    if (confirmErase) AlertDialog(
+        onDismissRequest = { confirmErase = false },
+        title = { Text("למחוק את היומן מהמכשיר?") },
+        text = { Text("כל המסלולים והדיווחים השמורים כאן יימחקו. הפעולה סופית.") },
+        confirmButton = { TextButton(onClick = { confirmErase = false; onErase() }) { Text("מחיקת היומן") } },
+        dismissButton = { TextButton(onClick = { confirmErase = false }) { Text("ביטול") } },
+    )
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         FeatureTile("הנתונים שלי", "היומן נשמר במכשיר הזה. אפשר לשמור עותק של הדיווחים כגיליון נתונים.",
             MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
         PrimaryAction("ייצוא דיווחים ל־CSV") { export.launch("mosif-${LocalDate.now()}.csv") }
+        FilledTonalButton(onClick = { pdf.launch("mosif-${LocalDate.now()}.pdf") }) { Text("שמירת דוח PDF") }
+        OutlinedButton(onClick = { confirmErase = true }) { Text("מחיקת נתונים מהמכשיר", color = MaterialTheme.colorScheme.error) }
         if (message.isNotEmpty()) Text(message)
+    }
+}
+
+private fun writeJournalPdf(journal: Journal, output: java.io.OutputStream) {
+    val tracks = journal.tracks.associateBy { it.id }
+    val document = android.graphics.pdf.PdfDocument()
+    try {
+        var number = 0
+        fun newPage() = document.startPage(
+            android.graphics.pdf.PdfDocument.PageInfo.Builder(595, 842, ++number).create()
+        )
+        var page = newPage()
+        var y = 40
+        val paint = android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        fun paragraph(value: String, size: Float) {
+            paint.textSize = size
+            val layout = android.text.StaticLayout.Builder.obtain(value, 0, value.length, paint, 515)
+                .setTextDirection(android.text.TextDirectionHeuristics.RTL)
+                .setAlignment(android.text.Layout.Alignment.ALIGN_NORMAL).build()
+            if (y + layout.height > 802) {
+                document.finishPage(page)
+                page = newPage()
+                y = 40
+            }
+            page.canvas.save()
+            page.canvas.translate(40f, y.toFloat())
+            layout.draw(page.canvas)
+            page.canvas.restore()
+            y += layout.height + 9
+        }
+        paragraph("מוסיף · דוח היומן", 24f)
+        paragraph("${journal.entries.size} דיווחים", 15f)
+        journal.entries.sortedByDescending { it.date }.forEach { entry ->
+            val track = tracks.getValue(entry.trackId)
+            val detail = track.unit?.let { "${entry.quantity} $it" } ?: "בוצע"
+            paragraph("${entry.date} · ${track.name} · $detail", 13f)
+        }
+        document.finishPage(page)
+        document.writeTo(output)
+    } finally {
+        document.close()
     }
 }

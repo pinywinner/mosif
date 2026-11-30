@@ -173,7 +173,14 @@ private fun Mosif(store: JournalStore) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 when (shown) {
-                    Screen.Settings -> item { DataSettings(journal) }
+                    Screen.Settings -> item {
+                            DataSettings(journal) {
+                                update(Journal())
+                                search = ""
+                                selectedDate = null
+                                screen = Screen.Welcome
+                            }
+                        }
                     Screen.Recap -> item { MonthlyRecap(journal, today) }
                     Screen.Welcome -> item { Welcome(::openCatalog) }
                     Screen.Catalog -> {
