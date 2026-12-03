@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מוסיף</title>
+<style>
+@font-face{font-family:"Rubik";font-style:normal;font-weight:300 900;font-display:swap;src:url(fonts/rubik-hebrew-wght-normal.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Rubik";font-style:normal;font-weight:300 900;font-display:swap;src:url(fonts/rubik-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Material Symbols Rounded";font-style:normal;font-weight:100 700;font-display:block;src:url(fonts/material-symbols-rounded.woff2) format("woff2")}
+
+/*
+VOICE: מוצר משלוח אמיתי, חם ושמח, Material 3 Expressive מלא.
+IDEA: צנצנת שמתמלאת. כל ביצוע מוסיף, שום דבר לא יוצא.
+PICTURE: מספר "מה נוסף היום" בתוך צורת עוגייה של M3E, ופס גלי שמתמלא ליעד מצטבר.
+COLOUR and TYPE: פלטת ירוק־טורקיז של מוסיף כ-primary, סגול כ-tertiary לבונוס ולקרדיטים. Rubik.
+LAYOUT: טלפון 390 משמאל ללוח מצבים; בק־אופיס במסגרת דסקטופ.
+*/
+:root{color-scheme:light dark;--page:light-dark(#e6ece9,#0b100e);--pink:light-dark(#11201b,#dee4e0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.m3{
+  --p:#126b5b;--onp:#fff;--pc:#a6f2db;--onpc:#00201a;
+  --s:#4a635c;--sc:#cce8de;--onsc:#06201a;
+  --t:#6a4c82;--tc:#f1dbff;--ontc:#250743;
+  --e:#ba1a1a;--ec:#ffdad6;--onec:#410002;
+  --sf:#f5fbf7;--sfl:#eff5f1;--sfc:#e9efeb;--sfh:#e3eae5;--sfhh:#dde4df;
+  --on:#171d1b;--onv:#3f4945;--ol:#6f7975;--olv:#bec9c4;--inv:#2c3230;--oninv:#ecf2ee;--invp:#8ad5bf;
+  --scrim:rgba(0,0,0,.32);
+}
+.m3.dark{
+  --p:#8ad5bf;--onp:#00382e;--pc:#005143;--onpc:#a6f2db;
+  --s:#b1ccc3;--sc:#334b45;--onsc:#cce8de;
+  --t:#d6baf0;--tc:#513569;--ontc:#f1dbff;
+  --e:#ffb4ab;--ec:#93000a;--onec:#ffdad6;
+  --sf:#0f1513;--sfl:#171d1b;--sfc:#1b211f;--sfh:#252b29;--sfhh:#303634;
+  --on:#dee4e0;--onv:#bec9c4;--ol:#89938f;--olv:#3f4945;--inv:#dee4e0;--oninv:#2c3230;--invp:#126b5b;
+  --scrim:rgba(0,0,0,.5);
+}
+:root{--spring:cubic-bezier(.34,1.56,.64,1);--fx:cubic-bezier(.31,.94,.34,1);--font:"Rubik","Arial Hebrew",Arial,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font-family:var(--font);background:var(--page);color:var(--pink);min-height:100vh;padding:28px 16px;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+.ms{font-family:"Material Symbols Rounded";font-weight:400;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:"liga";-webkit-font-smoothing:antialiased;font-variation-settings:"FILL" 0,"wght" 400,"opsz" 24;display:inline-block;user-select:none;width:1em;height:1em;overflow:hidden;flex:none}
+.ms.f{font-variation-settings:"FILL" 1,"wght" 500,"opsz" 24}
+bdi{unicode-bidi:isolate}
+
+/* ===== פריסה ===== */
+.wrap{direction:rtl;display:flex;gap:28px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+.phone{width:390px;height:844px;border-radius:52px;background:#0b0f0e;padding:11px;box-shadow:0 30px 80px rgba(0,30,20,.35),inset 0 0 0 2px #2a312e;flex:none}
+.desktop{width:1180px;max-width:100%;height:800px;border-radius:16px;background:#1b211f;padding:30px 8px 8px;box-shadow:0 24px 70px rgba(0,0,0,.28);flex:none;position:relative}
+.desktop::before{content:"";position:absolute;top:11px;inset-inline-start:16px;width:56px;height:10px;background:radial-gradient(circle,#ff5f57 4px,transparent 5px) 0 0/18px 10px repeat-x}
+.hide{display:none!important}
+.device{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:var(--sf);color:var(--on);transition:background .3s}
+.desktop .device{border-radius:10px}
+.status{height:40px;display:flex;align-items:center;justify-content:space-between;padding:4px 28px 0;font-size:14px;font-weight:500}
+.status .cam{width:22px;height:22px;border-radius:50%;background:#0b0f0e;position:absolute;top:10px;inset-inline-start:calc(50% - 11px)}
+.status .ic{display:flex;gap:4px;align-items:center}.status .ic .ms{font-size:17px}
+.screen{position:absolute;inset:40px 0 0 0;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:6px;padding:8px 8px 4px 8px;min-height:64px}
+.bar h1{font-size:22px;font-weight:500;flex:1;padding-inline:8px}
+.bar.large{flex-wrap:wrap;padding-bottom:12px}
+.bar.large h1{flex-basis:100%;order:3;font-size:32px;line-height:40px;font-weight:600;padding:8px 16px 0;letter-spacing:-.3px}
+.bar .grow{flex:1}
+.ib{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--onv);transition:border-radius .35s var(--spring),background .2s}
+.ib:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}
+.ib:active{border-radius:14px}
+.ib.tonal{background:var(--sc);color:var(--onsc)}
+.scroll{flex:1;overflow:auto;padding:4px 16px 120px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+@media (max-height:900px){.phone{zoom:.86}.panel{max-height:740px}.desktop{zoom:.86}}
+
+/* ===== טיפוגרפיה ===== */
+.disp{font-size:57px;line-height:64px;font-weight:600;letter-spacing:-1px}
+.hl{font-size:28px;line-height:36px;font-weight:600}
+.tl{font-size:22px;line-height:28px;font-weight:500}
+.tm{font-size:16px;line-height:24px;font-weight:500}
+.bl{font-size:16px;line-height:24px}
+.bm{font-size:14px;line-height:20px;color:var(--onv)}
+.lab{font-size:13px;line-height:18px;font-weight:500;color:var(--onv)}
+.sect{font-size:14px;font-weight:600;color:var(--p);margin:22px 4px 10px}
+
+/* ===== משטחים ===== */
+.card{background:var(--sfc);border-radius:28px;padding:18px;margin-bottom:10px}
+.card.hi{background:var(--sfh)}
+.card.pc{background:var(--pc);color:var(--onpc)}
+.card.tc{background:var(--tc);color:var(--ontc)}
+.card.sc{background:var(--sc);color:var(--onsc)}
+.card.out{background:transparent;border:1px solid var(--olv)}
+.row{display:flex;align-items:center;gap:12px}
+.col{display:flex;flex-direction:column;gap:4px}
+
+/* ===== כפתורים M3E ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:56px;padding:0 28px;border-radius:28px;font-size:16px;font-weight:500;background:var(--p);color:var(--onp);transition:border-radius .4s var(--spring),transform .4s var(--spring),box-shadow .2s,background .2s;position:relative;overflow:hidden}
+.btn.sm{height:40px;padding:0 16px;font-size:14px;border-radius:20px}
+.btn.w{width:100%}
+.btn:active:not(:disabled){border-radius:14px}
+.btn.sm:active:not(:disabled){border-radius:10px}
+.btn.tonal{background:var(--sc);color:var(--onsc)}
+.btn.tert{background:var(--tc);color:var(--ontc)}
+.btn.outl{background:transparent;color:var(--p);border:1px solid var(--ol)}
+.btn.txt{background:transparent;color:var(--p);padding:0 12px}
+.btn.err{background:var(--e);color:var(--sf)}
+.btn:disabled{background:color-mix(in srgb,var(--on) 12%,transparent);color:color-mix(in srgb,var(--on) 38%,transparent);cursor:not-allowed;border-color:transparent}
+.btn .ms{font-size:20px}
+.btn::after{content:"";position:absolute;inset:0;background:currentColor;opacity:0;transition:opacity .2s}
+.btn:hover:not(:disabled)::after{opacity:.08}
+/* קבוצת כפתורים מחוברת */
+.bgroup{display:flex;gap:2px;margin:6px 0 4px}
+.bgroup button{flex:1;height:44px;background:var(--sfhh);color:var(--onv);font-size:14px;font-weight:500;border-radius:8px;transition:border-radius .4s var(--spring),background .2s,color .2s;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;padding:0 6px}
+.bgroup button:first-child{border-start-start-radius:22px;border-end-start-radius:22px}
+.bgroup button:last-child{border-start-end-radius:22px;border-end-end-radius:22px}
+.bgroup button[aria-pressed=true]{background:var(--p);color:var(--onp);border-radius:22px}
+.bgroup button .ms{font-size:18px}
+/* FAB */
+.fab{position:absolute;inset-inline-end:18px;bottom:104px;height:64px;padding:0 22px 0 20px;border-radius:20px;background:var(--pc);color:var(--onpc);display:flex;align-items:center;gap:10px;font-size:16px;font-weight:500;box-shadow:0 4px 12px rgba(0,0,0,.18);z-index:6;transition:border-radius .4s var(--spring),transform .4s var(--spring)}
+.fab:active{border-radius:32px;transform:scale(.96)}
+/* צ'יפים */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--olv);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--onv);transition:border-radius .35s var(--spring),background .2s}
+.chip[aria-pressed=true]{background:var(--sc);color:var(--onsc);border-color:transparent;border-radius:18px}
+.chip .ms{font-size:18px}
+.badge{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:13px;font-size:13px;font-weight:500;background:var(--sc);color:var(--onsc);white-space:nowrap}
+.badge.t{background:var(--tc);color:var(--ontc)}
+.badge.p{background:var(--p);color:var(--onp)}
+.badge.e{background:var(--ec);color:var(--onec)}
+.badge .ms{font-size:16px}
+/* שדות */
+.field{position:relative;margin:10px 0 4px}
+.field input,.field select{width:100%;height:56px;border-radius:14px;border:1px solid var(--ol);background:transparent;padding:18px 16px 4px;font-size:16px;color:var(--on);transition:border-color .2s}
+.field input:focus,.field select:focus{outline:none;border:2px solid var(--p);padding-inline:15px}
+.field label{position:absolute;top:7px;inset-inline-start:16px;font-size:12px;color:var(--onv);pointer-events:none}
+.field.err input{border-color:var(--e)}
+.help{font-size:13px;color:var(--onv);margin:2px 16px 0;min-height:18px}
+.help.err{color:var(--e)}
+.search{display:flex;align-items:center;gap:8px;height:56px;border-radius:28px;background:var(--sfhh);padding:0 6px 0 16px;margin:4px 0 12px}
+.search input{flex:1;border:0;background:none;font-size:16px;height:100%;outline:none;color:var(--on)}
+.search .ms{color:var(--onv)}
+/* מתג */
+.sw{width:52px;height:32px;border-radius:16px;background:var(--sfhh);border:2px solid var(--ol);position:relative;flex:none;transition:background .25s}
+.sw i{position:absolute;top:6px;inset-inline-start:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .35s var(--spring)}
+.sw[aria-checked=true]{background:var(--p);border-color:var(--p)}
+.sw[aria-checked=true] i{inset-inline-start:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+/* רשימה */
+.list{background:var(--sfc);border-radius:24px;overflow:hidden;margin-bottom:12px}
+.li{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:64px;border-bottom:1px solid color-mix(in srgb,var(--olv) 50%,transparent);width:100%;text-align:start}
+.li:last-child{border-bottom:0}
+.li .lead{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--sc);color:var(--onsc);flex:none}
+.li .lead.t{background:var(--tc);color:var(--ontc)}
+.li .txt{flex:1;display:flex;flex-direction:column;gap:2px}
+.li .txt b{font-weight:500;font-size:16px;line-height:22px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.li .txt span{font-size:14px;color:var(--onv)}
+.li .trail{font-size:14px;font-weight:500;color:var(--onv);white-space:nowrap}
+
+/* ===== כרטיסי מסלול (היום) ===== */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tcard{background:var(--sfc);border-radius:28px;padding:16px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;text-align:start;transition:border-radius .45s var(--spring),background .3s,transform .45s var(--spring);position:relative}
+.tcard:active{border-radius:44px;transform:scale(.97)}
+.tcard b{font-size:16px;font-weight:500;line-height:21px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tcard .sub{font-size:13px;color:var(--onv)}
+.tcard .val{display:flex;align-items:flex-end;justify-content:space-between;gap:6px}
+.tcard .num{font-size:28px;font-weight:600;line-height:32px}
+.tcard .num small{font-size:14px;font-weight:500;margin-inline-start:4px}
+.tcard .tog{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--sfhh);color:var(--onv);transition:border-radius .45s var(--spring),background .2s,transform .45s var(--spring)}
+.tcard.done{background:var(--pc);color:var(--onpc)}
+.tcard.done .sub{color:var(--onpc);opacity:.8}
+.tcard.done .tog{background:var(--p);color:var(--onp);border-radius:22px;transform:rotate(-8deg)}
+.tcard.q.done{background:var(--tc);color:var(--ontc)}
+.tcard.q.done .tog{background:var(--t);color:var(--tc)}
+.tcard .pend{position:absolute;top:12px;inset-inline-end:12px;font-size:18px;color:var(--onv)}
+
+/* ===== גיבור "היום" ===== */
+.hero{border-radius:36px;background:var(--pc);color:var(--onpc);padding:18px 18px 18px 14px;display:flex;align-items:center;gap:8px;margin-bottom:10px;overflow:hidden}
+.hero .shape{width:132px;height:132px;flex:none;position:relative;display:grid;place-items:center}
+.hero .shape svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 24s linear infinite}
+.hero .shape .n{position:relative;font-size:46px;font-weight:700;color:var(--onp)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero .t1{font-size:24px;line-height:30px;font-weight:600}
+.hero .chipc{margin-top:10px;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;background:var(--p);color:var(--onp);font-size:14px;font-weight:500}
+.hero .chipc .ms{font-size:18px}
+.bonus{display:flex;align-items:center;gap:12px;border-radius:24px;padding:12px 14px;background:var(--tc);color:var(--ontc);margin-bottom:10px}
+.bonus .star{width:44px;height:44px;flex:none}
+.community{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:24px;border:1px dashed var(--olv);margin-top:12px;color:var(--onv);font-size:14px}
+.community b{color:var(--on);font-size:16px}
+
+/* ===== גלי ===== */
+.wavy{display:block;width:100%;height:14px;margin:8px 0 2px;overflow:visible}
+
+/* ===== טעינה M3E ===== */
+.loader{width:48px;height:48px;margin:40px auto;background:var(--p);animation:morph 1.6s var(--fx) infinite}
+@keyframes morph{0%{border-radius:50%;transform:rotate(0) scale(.9)}25%{border-radius:30% 70% 70% 30%/30% 30% 70% 70%;transform:rotate(90deg)}50%{border-radius:18%;transform:rotate(180deg) scale(1)}75%{border-radius:50% 50% 20% 80%/25% 80% 20% 75%;transform:rotate(270deg)}100%{border-radius:50%;transform:rotate(360deg) scale(.9)}}
+.skel{height:18px;border-radius:9px;background:linear-gradient(90deg,var(--sfh) 25%,var(--sfl) 50%,var(--sfh) 75%);background-size:200% 100%;animation:sk 1.3s infinite;margin:10px 0}
+.skel.box{height:132px;border-radius:28px}
+@keyframes sk{to{background-position:-200% 0}}
+.empty{text-align:center;padding:36px 20px}
+.empty .art{width:120px;height:120px;margin:0 auto 14px}
+
+/* ===== ניווט תחתון M3E ===== */
+.nav{position:absolute;bottom:0;inset-inline:0;height:80px;background:var(--sfc);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px;z-index:5}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--onv);width:25%}
+.nav .pill{width:56px;height:32px;border-radius:16px;display:grid;place-items:center;transition:background .3s,width .4s var(--spring)}
+.nav button.on{color:var(--on)}
+.nav button.on .pill{background:var(--sc);color:var(--onsc);width:64px}
+.nav button.on .ms{font-variation-settings:"FILL" 1,"wght" 500,"opsz" 24}
+
+/* ===== snackbar, dialog, sheet ===== */
+.snack{position:absolute;bottom:96px;inset-inline:16px;min-height:48px;padding:12px 16px;border-radius:12px;background:var(--inv);color:var(--oninv);font-size:14px;display:flex;align-items:center;gap:10px;transform:translateY(20px) scale(.96);opacity:0;visibility:hidden;transition:all .35s var(--spring);z-index:30}
+.snack.on{transform:none;opacity:1;visibility:visible}
+.snack.err{background:var(--ec);color:var(--onec)}
+.snack .ms{font-size:20px;color:var(--invp)}
+.snack.err .ms{color:var(--e)}
+.veil{position:absolute;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;inset-inline:0;bottom:0;background:var(--sfl);border-radius:28px 28px 0 0;padding:8px 20px 28px;transform:translateY(105%);transition:transform .45s var(--spring);z-index:21;max-height:88%;overflow:auto}
+.sheet.on{transform:none}
+.sheet .handle{width:32px;height:4px;border-radius:2px;background:var(--ol);margin:8px auto 18px;opacity:.6}
+.dialog{position:absolute;top:50%;inset-inline:24px;background:var(--sfh);border-radius:28px;padding:24px;transform:translateY(-50%) scale(.85);opacity:0;visibility:hidden;transition:all .35s var(--spring);z-index:22}
+.dialog.on{transform:translateY(-50%);opacity:1;visibility:visible}
+.dialog .ico{display:block;text-align:center;color:var(--t);margin-bottom:12px}
+.dialog h3{font-size:24px;line-height:32px;font-weight:500;text-align:center;margin-bottom:12px}
+.dialog p{font-size:14px;line-height:20px;color:var(--onv)}
+.dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+/* כמות */
+.qty{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0}
+.qty input{width:150px;height:96px;text-align:center;font-size:52px;font-weight:600;border-radius:32px;border:0;background:var(--pc);color:var(--onpc);outline:none;transition:border-radius .4s var(--spring)}
+.qty input:focus{border-radius:20px;box-shadow:0 0 0 3px var(--p)}
+.qty .ib{width:56px;height:56px;background:var(--sc);color:var(--onsc)}
+.preview{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 14px;font-size:14px;color:var(--onv)}
+
+/* ===== רצועת ימים ===== */
+.days{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:6px 0 14px}
+.day{border-radius:18px;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--sfc);transition:border-radius .4s var(--spring),background .2s}
+.day small{font-size:13px;color:var(--onv)}
+.day b{font-size:15px;font-weight:500}
+.day i{width:6px;height:6px;border-radius:50%;background:transparent;margin-top:2px}
+.day.has i{background:var(--p)}
+.day[aria-pressed=true]{background:var(--p);color:var(--onp);border-radius:28px}
+.day[aria-pressed=true] small{color:var(--onp)}
+.day[aria-pressed=true] i{background:var(--onp)}
+
+/* ===== התקדמות ===== */
+.bignum{font-size:72px;line-height:76px;font-weight:700;color:var(--p);letter-spacing:-2px}
+.ms-bad{display:flex;align-items:center;gap:14px}
+.ms-bad .burst{width:64px;height:64px;flex:none;position:relative;display:grid;place-items:center}
+.ms-bad .burst svg{position:absolute;inset:0}
+.ms-bad .burst .ms{position:relative;color:var(--ontc)}
+
+/* ===== פרסים ===== */
+.balance{border-radius:36px;padding:22px;background:var(--t);color:var(--tc);position:relative;overflow:hidden;margin-bottom:10px}
+.balance .disp{color:#fff}
+.m3.dark .balance .disp{color:var(--ontc)}
+.balance svg{position:absolute;inset-inline-end:-30px;top:-30px;width:170px;height:170px;opacity:.25}
+.prize{display:flex;gap:14px;align-items:center;background:var(--sfc);border-radius:28px;padding:12px;margin-bottom:10px;width:100%;text-align:start;transition:border-radius .4s var(--spring)}
+.prize:active:not(.off){border-radius:40px}
+.prize .pic{width:76px;height:76px;flex:none;border-radius:22px;display:grid;place-items:center}
+.prize .pic .ms{font-size:36px}
+.prize .info{flex:1;display:flex;flex-direction:column;gap:3px}
+.prize .info b{font-size:16px;font-weight:500;line-height:21px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.prize .info span{font-size:13px;color:var(--onv)}
+.prize.off{opacity:.62}
+.code{font-size:24px;font-weight:600;letter-spacing:2px;text-align:center;padding:14px;border-radius:20px;background:var(--pc);color:var(--onpc);margin:12px 0;direction:ltr}
+
+/* ===== ריקאפ ===== */
+.slides{position:absolute;inset:0;z-index:4}
+.slide{position:absolute;inset:0;padding:70px 28px 40px;display:flex;flex-direction:column;justify-content:center;gap:16px;opacity:0;transform:scale(.94);transition:all .5s var(--spring);pointer-events:none;overflow:hidden}
+.slide.on{opacity:1;transform:none;pointer-events:auto}
+.slide .big{font-size:88px;line-height:88px;font-weight:700;letter-spacing:-3px}
+.slide .deco{position:absolute;width:320px;height:320px;inset-inline-end:-90px;bottom:-80px;opacity:.9}
+.slide h2{font-size:32px;line-height:40px;font-weight:600;position:relative}
+.slide p{font-size:18px;line-height:26px;position:relative}
+.dots{position:absolute;top:56px;inset-inline:24px;display:flex;gap:4px;z-index:6}
+.dots i{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,currentColor 30%,transparent)}
+.dots i.on{background:currentColor}
+.slidebar{position:absolute;top:4px;inset-inline:8px;display:flex;align-items:center;z-index:7}
+.tapzone{position:absolute;top:100px;bottom:90px;width:45%;z-index:5}
+
+/* ===== בק־אופיס ===== */
+.adm{display:flex;height:100%;direction:rtl}
+.rail{width:96px;background:var(--sfc);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0}
+.rail button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--onv);width:84px}
+.rail .pill{width:56px;height:32px;border-radius:16px;display:grid;place-items:center;transition:background .3s}
+.rail button.on{color:var(--on)}
+.rail button.on .pill{background:var(--sc);color:var(--onsc)}
+.amain{flex:1;overflow:auto;padding:20px 28px 40px}
+.atop{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.atop h2{font-size:28px;font-weight:600;flex:1}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--sfc);border-radius:20px;overflow:hidden;font-size:14px;margin-bottom:16px}
+.tbl th{text-align:start;font-weight:500;color:var(--onv);padding:12px 14px;background:var(--sfh)}
+.tbl td{padding:10px 14px;border-top:1px solid color-mix(in srgb,var(--olv) 50%,transparent);vertical-align:middle}
+.tbl td.n{text-align:end;white-space:nowrap}
+.tbl input{width:90px;height:38px;border-radius:10px;border:1px solid var(--ol);background:var(--sf);padding:0 10px;text-align:end}
+.tbl input.chg{border:2px solid var(--t)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{border-radius:24px;padding:16px;background:var(--sfc)}
+.kpi b{display:block;font-size:34px;font-weight:600;margin-top:4px}
+.bars .br{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.bars .br span{width:150px}
+.bars .br i{display:block;height:24px;border-radius:12px;background:var(--p);min-width:6px;transition:width .5s var(--spring)}
+
+
+/* ===== גרסה 2: מסך היום, יומן ופרסים (אושר 03.12.2026) ===== */
+.hero2{border-radius:36px;background:var(--pc);color:var(--onpc);padding:18px;margin-bottom:12px;position:relative;overflow:hidden}
+.hero2 .top{display:flex;align-items:center;gap:12px}
+.hero2 .shape{width:116px;height:116px;flex:none;position:relative;display:grid;place-items:center}
+.hero2 .shape svg{position:absolute;inset:0;width:100%;height:100%}
+.hero2 .shape .n{position:relative;font-size:46px;font-weight:700;color:var(--onp)}
+.hero2 .t1{font-size:24px;line-height:30px;font-weight:600}
+.hero2.burst .shape svg{animation:pop .9s var(--spring)}
+.hero2.burst .shape .n{animation:bump .9s var(--spring)}
+@keyframes pop{0%{transform:none}35%{transform:scale(1.16) rotate(16deg)}100%{transform:rotate(28deg)}}
+@keyframes bump{0%{transform:none}35%{transform:translateY(-6px) scale(1.14)}100%{transform:none}}
+.fly{position:absolute;top:60px;width:18px;height:18px;border-radius:6px;background:var(--t);opacity:0;pointer-events:none}
+.fly.b{background:var(--p);border-radius:50%}.fly.c{background:var(--tc);border-radius:2px 10px}
+.hero2.burst .fly{animation:fly .9s var(--fx)}.hero2.burst .fly.b{animation-delay:.06s}.hero2.burst .fly.c{animation-delay:.12s}
+@keyframes fly{0%{opacity:0;transform:translate(0,170px) scale(.6)}20%{opacity:1}60%{opacity:1;transform:translate(var(--x),0) scale(1) rotate(120deg)}100%{opacity:0;transform:translate(var(--x),-12px) scale(.3) rotate(200deg)}}
+.token{position:absolute;width:52px;height:52px;z-index:25;pointer-events:none;display:grid;place-items:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,.2))}
+.token svg{position:absolute;inset:0;width:100%;height:100%}
+.token span{position:relative;color:var(--tc);font-weight:700;font-size:15px}
+.m3.dark .token span{color:var(--ontc)}
+.credl{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:14px;font-weight:500;color:inherit;height:32px;padding:0 4px 0 0;border-radius:16px}
+.credl .ms{font-size:18px}
+.units{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.units span{height:32px;padding:0 12px;border-radius:16px;background:color-mix(in srgb,var(--p) 14%,transparent);display:inline-flex;align-items:center;font-size:14px;font-weight:500;white-space:nowrap}
+.comm2{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--onpc) 15%,transparent);font-size:14px}
+.comm2 .ms{font-size:20px}
+.qcard{background:var(--sfc);border-radius:28px;padding:12px 12px 12px 16px;display:flex;align-items:center;gap:10px;margin-bottom:10px;transition:border-radius .45s var(--spring)}
+.qcard .nm{flex:1;display:flex;flex-direction:column;gap:2px;text-align:start;min-height:48px;justify-content:center}
+.qcard .nm b{font-size:16px;font-weight:500;line-height:21px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.qcard .nm span{font-size:13px;color:var(--onv)}
+.qcard .big{font-size:32px;font-weight:700;line-height:36px;white-space:nowrap}
+.qcard .big small{font-size:14px;font-weight:500;margin-inline-start:4px;color:var(--onv)}
+.qcard .plus{height:48px;min-width:64px;padding:0 14px;border-radius:24px;background:var(--p);color:var(--onp);display:flex;align-items:center;justify-content:center;gap:2px;font-weight:600;font-size:15px;transition:border-radius .4s var(--spring),transform .4s var(--spring)}
+.qcard .plus:active{border-radius:12px;transform:scale(.94)}
+.qcard .plus .ms{font-size:20px}
+.qcard.done{border-radius:20px 36px 20px 36px}
+.bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bcard{background:var(--sfc);border-radius:24px;padding:12px 14px;display:flex;align-items:center;gap:10px;min-height:68px;text-align:start;transition:border-radius .45s var(--spring)}
+.bcard b{font-size:15px;font-weight:500;line-height:20px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bcard .ck{width:36px;height:36px;border-radius:12px;border:2px solid var(--ol);display:grid;place-items:center;flex:none;color:transparent;transition:all .45s var(--spring)}
+.bcard.done{border-radius:34px}
+.bcard.done .ck{background:var(--p);border-color:var(--p);color:var(--onp);border-radius:18px;transform:rotate(-8deg)}
+.bcard:active{transform:scale(.97)}
+.dscroll{display:flex;gap:8px;overflow-x:auto;margin:4px -16px 14px;padding:6px 16px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.dscroll::-webkit-scrollbar{display:none}
+.dc{flex:none;width:64px;height:84px;border-radius:22px;background:var(--sfc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;scroll-snap-align:start;position:relative;transition:border-radius .4s var(--spring)}
+.dc small{font-size:13px;color:var(--onv);position:relative}
+.dc b{font-size:22px;font-weight:600;position:relative}
+.dc i{width:6px;height:6px;border-radius:50%;background:var(--p);position:relative}
+.dc.on{background:none;color:var(--onp)}
+.dc.on svg{position:absolute;inset:-6px;width:76px;height:96px}
+.dc.on small{color:var(--onp)}.dc.on i{background:var(--onp)!important}
+.pz2{background:var(--sfc);border-radius:28px;padding:14px;margin-bottom:10px;display:flex;gap:14px;align-items:center}
+.pz2 .pic{width:72px;height:72px;flex:none;border-radius:22px;display:grid;place-items:center}
+.pz2 .pic .ms{font-size:34px}
+.pz2 .info{flex:1;display:flex;flex-direction:column;gap:3px}
+.pz2 .info b{font-size:16px;font-weight:500;line-height:21px}
+.pz2 .info .s{font-size:13px;color:var(--onv)}
+.pz2 .go{font-size:14px;font-weight:600;color:var(--t)}
+.pz2.out{opacity:.6}
+.credrow{display:flex;align-items:center;gap:12px;width:100%;border-radius:28px;background:var(--tc);color:var(--ontc);padding:14px 16px;margin-bottom:10px;text-align:start;transition:border-radius .4s var(--spring)}
+.credrow:active{border-radius:40px}
+
+/* ===== לוח מצבים ===== */
+.panel{width:360px;background:#fff;color:#1b211f;border-radius:28px;box-shadow:0 2px 16px rgba(0,0,0,.08);padding:22px;max-height:844px;overflow:auto;flex:none}
+:root[data-theme=dark] .panel{background:#1b211f;color:#dee4e0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .panel{background:#1b211f;color:#dee4e0}}
+.panel h2{font-size:20px;font-weight:600}
+.panel .intro{font-size:14px;opacity:.75;margin:6px 0 14px;line-height:1.5}
+.pg{margin-bottom:14px}
+.pg h4{font-size:13px;font-weight:600;margin-bottom:6px;opacity:.8}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{padding:7px 11px;border-radius:10px;background:rgba(18,107,91,.08);font-size:13px;color:inherit;transition:border-radius .3s var(--spring)}
+.opts button[aria-pressed=true]{background:#126b5b;color:#fff;border-radius:16px}
+.reset{width:100%;padding:11px;border-radius:14px;border:1px solid rgba(0,0,0,.15);font-size:14px;margin-top:6px;color:inherit}
+.note{font-size:12px;opacity:.7;margin-top:10px;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== גרסה 3: מסך הבית עם טבעת סה"כ ועריכה מלאה (אושר 03.12.2026) ===== */
+.hbar{display:flex;align-items:center;gap:6px;padding:8px 8px 4px;min-height:64px}
+.hbar .dt{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:0 12px;text-align:start}
+.hbar .dt b{font-size:22px;line-height:28px;font-weight:600}
+.top2{display:flex;gap:8px;align-items:center;margin:4px 0 12px}
+.hring{width:160px;height:160px;flex:none;position:relative}
+.hring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hring.burst svg{animation:rpop .8s var(--spring)}
+@keyframes rpop{0%{transform:none}35%{transform:scale(1.08)}100%{transform:none}}
+.pills{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.pill2{position:relative;height:62px;border-radius:31px;background:var(--sfc);display:flex;align-items:center;gap:8px;padding:0 6px 0 10px;text-align:start;width:100%;transition:border-radius .4s var(--spring)}
+.pill2:active{border-radius:20px}
+.pill2 .clip{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.pill2 .fill{position:absolute;inset-block:0;inset-inline-start:0;background:var(--pc);transition:width .6s var(--spring)}
+.pill2 .ico{position:relative;width:40px;height:40px;border-radius:50%;background:var(--sf);display:grid;place-items:center;flex:none}
+.pill2 .ico .ms{font-size:22px}
+.pill2 .tx{position:relative;display:flex;flex-direction:column;line-height:1.15;flex:1;min-width:0}
+.pill2 .tx small{font-size:13px;font-weight:500;color:var(--onv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill2 .tx b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill2.t{background:var(--tc);color:var(--ontc)}.pill2.t .tx small{color:var(--ontc)}
+.pill2.t .ico{background:var(--t);color:var(--tc)}
+.pill2.used{opacity:.42}
+.xgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:-4px 0 12px}
+.per{display:flex;gap:2px;margin:0 0 10px}
+.per button{flex:1;height:40px;background:var(--sfhh);color:var(--onv);font-size:14px;font-weight:500;border-radius:8px;transition:border-radius .4s var(--spring),background .2s,color .2s;white-space:nowrap;padding:0 4px}
+.per button:first-child{border-start-start-radius:20px;border-end-start-radius:20px}
+.per button:last-child{border-start-end-radius:20px;border-end-end-radius:20px}
+.per button[aria-pressed=true]{background:var(--p);color:var(--onp);border-radius:20px}
+.cmp{font-size:14px;line-height:20px;color:var(--onv);text-align:center;margin:0 0 12px;min-height:20px}
+.cmp b{color:var(--on);font-weight:600}
+.acts{display:flex;gap:8px;margin-bottom:14px}
+.acts .btn{flex:1;height:52px;border-radius:26px;background:var(--sc);color:var(--onsc);padding:0 12px}
+.acts .ib{width:52px;height:52px;background:var(--sfhh);flex:none}
+.sheet2{background:var(--sfl);border-radius:32px 32px 0 0;margin:0 -16px;padding:18px 16px 24px;min-height:200px}
+.m3.dark .sheet2{background:var(--sfc)}
+.m3.dark .sheet2 .qcard,.m3.dark .sheet2 .bcard{background:var(--sfh)}
+.wsep{display:flex;align-items:center;gap:10px;margin:20px 0 12px;font-size:16px;font-weight:600;color:var(--onv)}
+.wsep svg{flex:1;height:10px}
+.y2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ycard{background:var(--sfc);border-radius:24px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.ycard small{font-size:13px;color:var(--onv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ycard b{font-size:26px;font-weight:600;line-height:32px}
+.ycard span{font-size:13px;color:var(--onv)}
+.nearp{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:var(--tc);color:var(--ontc);border-radius:28px;padding:12px 14px;margin-top:12px}
+.nearp .pic{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:var(--sf);color:var(--t);flex:none}
+.nearp .col{flex:1;min-width:0}
+.nearp b{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nearp .lab{color:var(--ontc)}
+/* עריכה */
+.edh{display:flex;align-items:center;gap:4px;padding:8px 8px 4px;min-height:64px}
+.edh h1{flex:1;font-size:22px;font-weight:500;padding-inline:4px}
+.edh .btn{height:40px;padding:0 18px;font-size:15px;border-radius:20px}
+.ed .top2,.ed .xgrid{margin-bottom:8px}
+.badgeb{position:absolute;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--sc);color:var(--onsc);box-shadow:0 0 0 3px var(--sf);z-index:2;top:-8px;inset-inline-end:-6px;transition:transform .35s var(--spring)}
+.badgeb:active{transform:scale(.86)}
+.badgeb .ms{font-size:22px}
+.badgeb.add{background:var(--p);color:var(--onp)}
+.hring .badgeb{top:2px;inset-inline-end:2px}
+.slot{height:62px;border-radius:31px;background:transparent;border:2px dashed var(--olv);display:grid;place-items:center;color:var(--ol);font-size:13px}
+.vt{display:flex;gap:8px;justify-content:center;margin:10px 0 4px}
+.vt button{height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--ol);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--onv);transition:border-radius .35s var(--spring),background .2s}
+.vt button[aria-pressed=true]{background:var(--sc);color:var(--onsc);border-color:transparent;border-radius:20px}
+.vt .ms{font-size:18px}
+.edsect{font-size:18px;font-weight:600;color:var(--on);margin:22px 4px 12px}
+.addg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+.bigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bigs button{position:relative;border-radius:28px;background:var(--sfc);padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;font-weight:500;transition:border-radius .4s var(--spring),background .2s;text-align:center}
+.bigs button[aria-pressed=true]{outline:3px solid var(--p);outline-offset:-3px;background:var(--pc);color:var(--onpc)}
+.bigs .hring{width:118px;height:118px}
+.bigs .badgeb{top:-6px;inset-inline-end:-4px}
+.bigs .lab2{font-size:13px;color:var(--onv);min-height:18px}
+.secl{background:var(--sfc);border-radius:24px;overflow:hidden}
+.secl .r{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:60px;border-bottom:1px solid color-mix(in srgb,var(--olv) 50%,transparent);background:var(--sfc);touch-action:none;transition:background .2s}
+.secl .r:last-child{border-bottom:0}
+.secl .r.drag{background:var(--sc);box-shadow:0 6px 16px rgba(0,0,0,.14);position:relative;z-index:3;border-radius:16px}
+.secl .r .h{width:36px;height:44px;display:grid;place-items:center;color:var(--onv);cursor:grab;flex:none}
+.secl .r .tx2{flex:1;min-width:0;display:flex;flex-direction:column}
+.secl .r .tx2 b{font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.secl .r .tx2 small{font-size:13px;color:var(--onv)}
+
+/* צפייה בטלפון אמיתי: בלי זום בהקשה כפולה, והמכשיר ממלא את המסך */
+html,body{touch-action:manipulation}
+@media (max-width:520px){
+  body{padding:0!important}
+  .wrap{gap:0}
+  .phone{width:100vw;height:100svh;border-radius:0;padding:0;box-shadow:none;zoom:1!important}
+  .device{border-radius:0}
+  .panel{margin:12px;max-height:none}
+}
+
+/* ===== אפליקציה: מסך מלא, בלי מסגרת טלפון ובלי לוח ===== */
+html,body{height:100%;background:var(--sf,#f5fbf7);overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-select:none}
+input,textarea{user-select:text}
+body{padding:0!important;min-height:0}
+.wrap{display:block}
+.phone{width:100vw;height:100dvh;border-radius:0;padding:0;box-shadow:none;zoom:1!important}
+.device{border-radius:0}
+.status{display:none}
+.screen{inset:0}
+.panel,#desk{display:none!important}
+:root[data-theme=dark] body{background:#0f1513}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone" id="phone"><div class="device m3" id="device">
+    <div class="status"><span><bdi>09:41</bdi></span><span class="cam"></span><span class="ic"><span class="ms" id="netic">signal_cellular_alt</span><span class="ms">wifi</span><span class="ms">battery_5_bar</span></span></div>
+    <div id="app"></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="snack" id="snack" role="status" aria-live="polite"></div>
+    <div class="veil" id="veil"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+    <div class="dialog" id="dialog" role="alertdialog" aria-modal="true"></div>
+  </div></div>
+
+  <div class="desktop hide" id="desk"><div class="device m3" id="adevice"><div id="admin"></div><div class="snack" id="asnack"></div></div></div>
+
+  
+</div>
+<script>
+/* ===== פרמטרים: מטבלת הכללים (כרטיסייה 6). מקור יחיד לכל מספר ===== */
+const RULES = {
+  catalogSize: 39,      // CT-01 · 39 מסלולים, 8 קטגוריות
+  nameMax: 120,         // CT-03 · אורך שם מקסימלי
+  unitMax: 40,          // CT-04 · אורך יחידה מקסימלי
+  windowDays: 7,        // TR-03 · היום ועוד 7 ימים אחורה
+  maxQty: 500,          // TR-10 · [הצעה] כמות מקסימלית בדיווח אחד
+  tapValue: 1,          // KR-02 · [הצעה] ערך דיווח במסלול בלחיצה
+  unitValue: 1,         // KR-03 · [הצעה] ערך ליחידה, ברירת מחדל
+  dailyCap: 10,         // KR-04 · [הצעה] תקרה יומית לקרדיטים במסלול
+  monthlyRedeem: 1,     // PZ-04 · [הצעה] מימושים של אותו פרס לחודש עברי
+  maxMult: 2,           // BN-02 · [הצעה] מכפיל מקסימלי
+  bonusDaysYear: 30,    // BN-03 · [הצעה] ימי בונוס בשנה עברית
+  counterMin: 15,       // MO-02 · [הצעה] עדכון המונה (דקות)
+  counterFloor: 100,    // MO-03 · [הצעה] סף הצגת המונה
+  milestones: [10,50,100,500,1000], // ME-02 · [הצעה]
+  bonusWarnHours: 3,    // NT-02 · [הצעה]
+  notifPerDay: 2,       // NT-04 · [הצעה]
+  launchPrizes: 3,      // AN-03 · [הצעה]
+  adminFloor: 20,       // AD-05 · [הצעה]
+};
+/* KR-01 · קרדיטים לדיווח = min(כמות × ערך ליחידה, תקרה יומית) × מכפיל בונוס. מסלול אישי: 0 (KR-05) */
+function creditsFor(track, qty, date){
+  if (!qty || track.custom) return 0;
+  const per = track.unit ? (track.unitValue ?? RULES.unitValue) : RULES.tapValue;
+  const base = Math.min(qty * per, RULES.dailyCap);
+  return base * bonusMult(date);
+}
+
+/* ===== טקסטים: מכרטיסייה 7, מילה במילה. m זכר · f נקבה · n ללא ערך ===== */
+const TEXTS = {
+  'T-001':{n:'בכל יום קצת יותר.'},
+  'T-002':{n:'לא סופרים את מה שהחסרת. סופרים את מה שהוספת.'},
+  'T-003':{n:'נשמר'},
+  'T-004':{n:'אפשר לנסות שוב'},
+  'T-005':{n:'ממתין לסנכרון'},
+  'T-006':{n:'אפשר להוסיף היום [שם המסלול].'},
+  'T-007':{n:'עד [תאריך], כל ביצוע שווה פי [N] קרדיטים, בזכות [נותן חסות].'},
+  'T-008':{n:'עוד [N] שעות לבונוס של [נותן חסות].'},
+  'T-009':{n:'החודש שלך במוסיף מוכן.'},
+  'T-010':{n:'כל מעשה טוב נחשב.'},
+  'T-011':{n:'בוחרים מה להוסיף, ורואים איך זה מצטבר.'},
+  'T-012':{n:'בואו נתחיל'},
+  'T-013':{n:'בחירת המסלולים שלי'},
+  'T-014':{n:'חיפוש מסלול'},
+  'T-015':{n:'לא נמצא מסלול. אפשר ליצור אחד משלך.'},
+  'T-016':{n:'הוספת מסלול אישי'},
+  'T-017':{n:'סיום ([N])'},
+  'T-018':{m:'היום הוספת [N]',f:'היום הוספת [N]',n:'היום נוספו [N]'},
+  'T-019':{m:'מה תוסיף היום?',f:'מה תוסיפי היום?',n:'כל ביצוע נחשב.'},
+  'T-020':{n:'היום הוסיפו יחד [N] מעשים טובים'},
+  'T-021':{n:'[N] קרדיטים'},
+  'T-022':{n:'נוסף. +[N] קרדיטים'},
+  'T-023':{n:'הכמות נספרה במלואה. הקרדיטים למסלול הזה הגיעו לתקרה היומית.'},
+  'T-024':{n:'הוספת מסלול'},
+  'T-025':{n:'בונוס פי [N] עד [תאריך], בזכות [נותן חסות]'},
+  'T-026':{n:'כמה [יחידה] נוספו?'},
+  'T-027':{n:'+[N]'},
+  'T-028':{n:'אפשר להזין מספר שלם, 0 ומעלה.'},
+  'T-029':{n:'אפשר לרשום עד [N] [יחידה] בדיווח אחד.'},
+  'T-030':{n:'אפשר לעדכן עד [N] ימים אחורה.'},
+  'T-031':{n:'היומן שלי'},
+  'T-032':{n:'לצפייה בלבד'},
+  'T-033':{m:'כל מה שהוספתי',f:'כל מה שהוספתי',n:'כל מה שנוסף'},
+  'T-034':{n:'[N] ביצועים. אבן דרך חדשה.'},
+  'T-035':{n:'[N] מתוך [N] [יחידה]'},
+  'T-036':{n:'המסלולים שלי'},
+  'T-037':{n:'כל מה שנצבר במסלול נשמר.'},
+  'T-038':{n:'מה אני רוצה להוסיף?'},
+  'T-039':{n:'מסלול אישי נספר בהתקדמות ואינו מזכה בקרדיטים.'},
+  'T-040':{n:'אי אפשר לשנות יחידה אחרי השמירה.'},
+  'T-041':{n:'הקרדיטים שלי'},
+  'T-042':{n:'[N] קרדיטים זמינים'},
+  'T-043':{n:'הפרסים בזכות התורמים ונותני החסות'},
+  'T-044':{n:'עוד [N] קרדיטים והפרס שלך'},
+  'T-045':{n:'לממש [פרס] ב-[N] קרדיטים?'},
+  'T-046':{n:'הפרס שלך מוכן'},
+  'T-047':{n:'הפרס אזל. יחזור כשנותן החסות יוסיף מלאי.'},
+  'T-048':{n:'כדי לממש פרס צריך חשבון.'},
+  'T-049':{n:'היתרה עודכנה אחרי תיקון דיווח.'},
+  'T-050':{n:'הפרס הזה יחזור אליך בחודש הבא.'},
+  'T-051':{n:'השובר לא נשלח. הקרדיטים הוחזרו.'},
+  'T-052':{n:'הסיפור החודשי שלי'},
+  'T-053':{m:'החודש הבא מחכה למה שתוסיף.',f:'החודש הבא מחכה למה שתוסיפי.',n:'החודש הבא מחכה לתוספות.'},
+  'T-054':{n:'שיתוף'},
+  'T-055':{n:'ההגדרות שלי'},
+  'T-056':{n:'המחיקה תסיר את כל הדיווחים והקרדיטים. הפעולה סופית.'},
+  'T-057':{n:'יצירת חשבון'},
+  'T-058':{n:'ביטול הדיווח'},
+  'T-059':{n:'שמירה'},
+  'T-060':{n:'נוסף'},
+  'T-061':{n:'הוספה'},
+  'T-062':{n:'בארכיון'},
+  'T-063':{n:'עד כאן'},
+  'T-064':{n:'מסלול אישי'},
+  /* P-xxx · [הצעה] טקסטים שהמסכים צריכים ועוד לא קיימים בכרטיסייה 7. להוסיף למסמך לפני אישור */
+  'P-001':{n:'היום'},'P-002':{n:'התקדמות'},'P-003':{n:'קרדיטים'},
+  'P-004':{n:'ביטול'},'P-005':{n:'מימוש'},'P-006':{n:'סגירה'},
+  'P-007':{n:'הכול'},'P-008':{n:'שבוע'},'P-009':{n:'חודש עברי'},'P-010':{n:'שנה עברית'},'P-011':{n:'טווח'},
+  'P-012':{n:'ביצועים'},'P-013':{n:'פעיל'},'P-014':{n:'מושהה'},'P-015':{n:'השהיה'},'P-016':{n:'חזרה לפעילות'},'P-017':{n:'ארכיון'},'P-018':{n:'עריכה'},
+  'P-019':{n:'שם'},'P-020':{n:'קטגוריה'},'P-021':{n:'בלחיצה'},'P-022':{n:'בכמות'},'P-023':{n:'יחידה'},'P-024':{n:'קפיצה'},'P-025':{n:'תזכורת'},'P-026':{n:'יעד מצטבר'},
+  'P-027':{n:'תנועות'},'P-028':{n:'הפרסים שלי'},'P-029':{n:'העתקה'},'P-030':{n:'הקוד הועתק'},
+  'P-031':{n:'שפה'},'P-032':{n:'עיר'},'P-033':{n:'תזכורות'},'P-034':{n:'הודעות בונוס'},'P-035':{n:'נעילה'},'P-036':{n:'ייצוא CSV'},'P-037':{n:'דוח PDF'},'P-038':{n:'מחיקת נתונים'},'P-039':{n:'התחברות עם Google'},'P-040':{n:'אימייל וסיסמה'},
+  'P-041':{n:'המסלול שהוספת בו הכי הרבה'},'P-042':{n:'קרדיטים שנצברו'},'P-043':{n:'אבני דרך'},'P-044':{n:'החודש העברי'},'P-045':{n:'בחירת תאריך'},'P-046':{n:'אין'},'P-047':{n:'יומית'},'P-048':{n:'שבועית'},'P-049':{n:'מזדמנת'},'P-050':{n:'אישי'},
+  'P-051':{n:'סנכרון אחרון'},'P-052':{n:'יציאה'},'P-053':{n:'סיכום מחר'},'P-054':{n:'הבא'},'P-055':{n:'כל הימים'},
+};
+
+/* ===== קטלוג (CT-01). יחידות וקפיצות: [הצעה], האפיון לא קבע ===== */
+const CATS = ['חת״ת','רמב״ם','תפילה וברכות','גמרא','משנה, הלכה ולימוד תורה','חסידות','הנהגות חסידיות','בין אדם לחברו'];
+const CAT_IC = ['menu_book','balance','self_improvement','auto_stories','school','local_fire_department','wb_twilight','diversity_1'];
+const RAW = [
+ [0,'חומש','עליות',1],[0,'תהילים','פרקים',5],[0,'תניא','קטעים',1],
+ [1,'שלושה פרקים ביום','פרקים',3],[1,'פרק אחד ביום','פרקים',1],[1,'ספר המצוות','מצוות',1],
+ [2,'שחרית'],[2,'מנחה'],[2,'ערבית'],[2,'תפילה במניין'],[2,'תפילה מתוך הסידור'],[2,'ברכות בכוונה'],[2,'אמירת ברכות השחר'],[2,'ברכת המזון מתוך הכתב'],[2,'קריאת שמע שעל המיטה'],
+ [3,'דף היומי','דפים',1],[3,'עמוד היומי','עמודים',1],
+ [4,'משנה יומית','משניות',2],[4,'הלכה יומית','הלכות',1],[4,'לימוד הלכות שבת','הלכות',1],[4,'לימוד עם חברותא','דקות',15],[4,'קביעת עתים לתורה','דקות',15],
+ [5,'שיחה','שיחות',1],[5,'מאמר','מאמרים',1],[5,'היום יום'],[5,'לימוד ליקוטי שיחות','שיחות',1],[5,'לימוד חסידות לפני התפילה','דקות',15],
+ [6,'נטילת ידיים בבוקר ליד המיטה'],[6,'מודה אני מיד בהתעוררות'],[6,'נתינת צדקה לפני התפילה'],[6,'אמירת פרק התהילים האישי'],[6,'טבילה במקווה'],[6,'חשבון נפש לפני השינה'],[6,'תהילים של הילדים'],
+ [7,'נתינת צדקה'],[7,'שמירת הלשון'],[7,'עשיית חסד'],[7,'כיבוד הורים'],[7,'אהבת ישראל'],
+];
+const CATALOG = RAW.map(([c,name,unit,step],i)=>({id:'c'+i,name,cat:CATS[c],ci:c,unit:unit||null,step:step||1,hidden:false}));
+
+const SPONSORS = ['קרן משפחת לוי','מכון אור לתורה','קהילת שערי אורה','ישיבת דרכי נועם']; // שמות לדוגמה
+const PRIZES0 = () => [
+  {id:'z1',name:'שובר 50 ₪ לחנות ספרי קודש',sp:0,price:300,stock:40,ic:'local_library',tone:'pc'},
+  {id:'z2',name:'תניא כיס בכריכה קשה',sp:1,price:180,stock:12,ic:'auto_stories',tone:'tc'},
+  {id:'z3',name:'תרומה של 36 ₪ לישיבה, בשמך',sp:3,price:150,stock:100,ic:'volunteer_activism',tone:'sc'},
+  {id:'z4',name:'חודש שיעורי גמרא מוקלטים',sp:1,price:250,stock:0,ic:'headphones',tone:'pc'},
+  {id:'z5',name:'ארוחת שבת לזוג בקהילה',sp:2,price:800,stock:3,ic:'restaurant',tone:'tc'},
+];
+
+/* ===== תאריכים ===== */
+let TODAY = (()=>{ const d=new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); })();
+const DAY = 864e5;
+const key = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse = k => { const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); };
+const addD = (d,n) => new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const diffD = (a,b) => Math.round((parse(key(a))-parse(key(b)))/DAY);
+const HF = new Intl.DateTimeFormat('he-IL-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric'});
+const HW = new Intl.DateTimeFormat('he-IL',{weekday:'long'});
+const GF = new Intl.DateTimeFormat('he-IL',{day:'numeric',month:'numeric',year:'numeric'});
+function gem(n){
+  const H=[[400,'ת'],[300,'ש'],[200,'ר'],[100,'ק']], T=['','י','כ','ל','מ','נ','ס','ע','פ','צ'], U=['','א','ב','ג','ד','ה','ו','ז','ח','ט'];
+  let s=''; for (const [v,c] of H) while (n>=v){ s+=c; n-=v; }
+  if (n===15) s+='טו'; else if (n===16) s+='טז'; else s+=T[Math.floor(n/10)]+U[n%10];
+  return s.length>1 ? s.slice(0,-1)+'״'+s.slice(-1) : s+'׳'; }
+function hparts(d){ const p={}; HF.formatToParts(d).forEach(x=>p[x.type]=x.value); return {day:+p.day, month:p.month, year:+p.year}; }
+const hdate = (d,y) => { const p=hparts(d); return gem(p.day)+' ב'+p.month+(y?' '+gem(p.year%1000):''); };
+const hmonthKey = d => { const p=hparts(d); return p.year+'|'+p.month; };
+const hmonthName = d => { const p=hparts(d); return p.month+' '+gem(p.year%1000); };
+const hyear = d => hparts(d).year;
+
+/* ===== בונוס (BN) ===== */
+const BONUS_DEF = () => ({mult:RULES.maxMult, sp:1, from:key(addD(TODAY,-1)), to:key(addD(TODAY,6))}); // לדוגמה: לקראת חנוכה
+const ELUL = {mult:2, sp:0, from:'2026-08-14', to:'2026-09-11'};   // בונוס היסטורי בנתוני הדמו
+/* BN-01 · המכפיל חל על דיווח שתאריכו בתוך התקופה ושנרשם עד סופה */
+function bonusMult(dateK){ const b=S.bonus; return (b && dateK>=b.from && dateK<=b.to && key(TODAY)<=b.to) ? b.mult : 1; }
+const activeBonus = () => S.bonus && key(TODAY)>=S.bonus.from && key(TODAY)<=S.bonus.to ? S.bonus : null;
+
+/* ===== נתוני דמו (מדגם מומצא) ===== */
+let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+function demoState(){
+  seed = 7;
+  const tr = (cid,extra={}) => ({...CATALOG.find(c=>c.id===cid), status:'active', goal:null, freq:'daily', remind:'07:30', ...extra});
+  const tracks = [
+    tr('c15',{goal:1000}), tr('c3',{goal:500}), tr('c1'), tr('c6',{remind:null}), tr('c34'), tr('c24',{freq:'daily'}),
+    {id:'u1',name:'סיפור לילדים לפני השינה',cat:'אישי',ci:-1,unit:'דקות',step:10,custom:true,status:'active',goal:null,freq:'occasional',remind:null},
+    tr('c17',{status:'paused'}), tr('c16',{status:'archived'}),
+  ];
+  const probs = {c15:[.55,[1,1,1,2,3]], c3:[.4,[3]], c1:[.5,[5]], c6:[.85,[1]], c34:[.6,[1]], c24:[.45,[1]], u1:[.3,[10,20,30]], c17:[.5,[2,4]], c16:[.4,[1]]};
+  const entries = {}; const ledger = [];
+  for (let i=420;i>=1;i--){
+    const d = addD(TODAY,-i), k=key(d);
+    for (const t of tracks){
+      if (t.id==='c17' && i<60) continue;
+      if (t.id==='c16' && i<200) continue;
+      const [p,qs] = probs[t.id]; if (rnd()>p) continue;
+      const q = t.unit ? qs[Math.floor(rnd()*qs.length)] : 1;
+      const mult = (k>=ELUL.from && k<=ELUL.to) ? ELUL.mult : 1;
+      const cr = t.custom?0:Math.min(q*(t.unit?RULES.unitValue:RULES.tapValue),RULES.dailyCap)*mult;
+      entries[t.id+'|'+k] = {q, cr, pend:false};
+      if (cr) ledger.push({k, src:'report', amt:cr, ref:t.name});
+    }
+  }
+  const tk = key(TODAY);
+  entries['c6|'+tk] = {q:1,cr:1,pend:false}; ledger.push({k:tk,src:'report',amt:1,ref:'שחרית'});
+  entries['c34|'+tk] = {q:1,cr:1,pend:false}; ledger.push({k:tk,src:'report',amt:1,ref:'נתינת צדקה'});
+  ledger.push({k:key(addD(TODAY,-8)),src:'redeem',amt:-180,ref:'תניא כיס בכריכה קשה'});
+  const redeemed = [{pid:'z2',k:key(addD(TODAY,-8)),code:'MOSIF-7Q4K-2201'}];
+  return {tracks, entries, ledger, redeemed};
+}
+const INITIAL = () => ({
+  screen:'today', prev:[], gender:'n', theme:'light', online:true, saveResult:'ok', account:false,
+  onboarded:true, bonus:null, remind:true, bonusNotif:true, lock:false, community:12430, ...demoState(),
+  prizes:PRIZES0(), view:{}, sel:{date:key(TODAY), period:'all', tstatus:'active', search:'', openCat:null, recapMonth:null, slide:0, from:null, to:null},
+  admin:{tab:'params', role:'main', draft:{}, pendingApproval:false}, deliveryFail:false, raceSoldOut:false,
+});
+let S = INITIAL();
+
+/* ===== עזרים ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso = v => '<bdi>' + v + '</bdi>';
+const fmt = n => iso(Number(n).toLocaleString('he-IL'));
+/* מעל 5 ספרות: מקוצר, עם הערך המלא לקורא מסך */
+const num = n => Math.abs(n) >= 100000
+  ? `<span aria-label="${Number(n).toLocaleString('he-IL')}">${iso(new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(n))}</span>`
+  : fmt(n);
+function t(id, vars={}){
+  const e = TEXTS[id]; if (!e) return '⚠ ' + id;
+  let s = e[S.gender] ?? e.n;
+  for (const [k,v] of Object.entries(vars)){
+    if (Array.isArray(v)){ let i=0; s = s.split('['+k+']').reduce((a,b,j)=> j ? a + v[Math.min(i++, v.length-1)] + b : b, ''); }
+    else s = s.split('['+k+']').join(v);
+  }
+  return s;
+}
+const ic = (n,f) => `<span class="ms${f?' f':''}" aria-hidden="true">${n}</span>`;
+
+/* צורות M3E: עוגייה, תלתן, שמש. r = R(1 + a·cos(nθ)) */
+function shape(n, a, fill, extra=''){
+  let d=''; for (let i=0;i<=360;i+=3){ const th=i*Math.PI/180, r=46*(1+a*Math.cos(n*th)), x=50+r*Math.cos(th), y=50+r*Math.sin(th); d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2); }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true" ${extra}><path d="${d}Z" fill="${fill}"/></svg>`;
+}
+/* פס התקדמות גלי (M3E): גלי בחלק המלא, ישר בשאר */
+function wavy(pct){
+  const W=300, x=Math.max(4, W*Math.min(pct,100)/100); let d='M0 7';
+  for (let i=0;i<=x;i+=2) d+=` L${i} ${(7+3.2*Math.sin(i/6.5)).toFixed(2)}`;
+  const rest = x < W-10 ? `<line x1="${x+8}" y1="7" x2="${W-3}" y2="7" stroke="var(--sc)" stroke-width="4" stroke-linecap="round"/><circle cx="${W-2}" cy="7" r="2" fill="var(--p)"/>` : '';
+  return `<svg class="wavy" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true" style="transform:scaleX(-1)"><path d="${d}" fill="none" stroke="var(--p)" stroke-width="4" stroke-linecap="round"/>${rest}</svg>`;
+}
+
+/* ===== דומיין ===== */
+const allTracks = () => S.tracks;
+const findTrack = id => S.tracks.find(x=>x.id===id);
+const E = (tid,k) => S.entries[tid+'|'+k];
+const tk = () => key(TODAY);
+const inWindow = k => { const d=diffD(TODAY, parse(k)); return d>=0 && d<=RULES.windowDays; };
+const entriesIn = (from, to) => Object.entries(S.entries).filter(([id,e])=>{ const k=id.split('|')[1]; return e.q>0 && (!from||k>=from) && (!to||k<=to); });
+const eventsToday = () => entriesIn(tk(), tk()).length;
+const creditsToday = () => S.ledger.filter(l=>l.k===tk() && (l.src==='report'||l.src==='correction')).reduce((a,l)=>a+l.amt,0);
+const balance = () => S.ledger.reduce((a,l)=>a+l.amt,0);
+const available = () => S.ledger.filter(l=>!l.pend).reduce((a,l)=>a+l.amt,0);
+const pendingCount = () => Object.values(S.entries).filter(e=>e.pend).length + S.ledger.filter(l=>l.pend).length;
+const trackTotal = (tid, from, to) => entriesIn(from,to).filter(([id])=>id.split('|')[0]===tid).reduce((a,[,e])=>a+e.q,0);
+const trackEvents = (tid, from, to) => entriesIn(from,to).filter(([id])=>id.split('|')[0]===tid).length;
+const unitOf = tr => tr.unit || t('P-012');
+
+/* דיווח: TR-01..TR-06, TR-10, KR-01, KR-07 */
+function validQty(raw){
+  if (raw === '' || raw == null) return {err:'empty'};
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 0) return {err:'T-028'};
+  if (n > RULES.maxQty) return {err:'T-029'};
+  return {n};
+}
+function record(tr, k, q, opts={}){
+  if (diffD(TODAY, parse(k)) < 0) return false;                              // TR-06
+  if (!inWindow(k) || opts.expired){ snack(t('T-030',{N:fmt(RULES.windowDays)}),'err'); return false; } // TR-03
+  if (S.saveResult==='fail'){ snack(t('T-004'),'err'); render(); return false; }
+  const id = tr.id+'|'+k, old = S.entries[id];
+  const cr = creditsFor(tr, q, k);
+  const delta = cr - (old?.cr || 0);
+  if (q > (old?.q||0) && S.screen==='today') S.anim = true;
+  if (q === 0) delete S.entries[id]; else S.entries[id] = {q, cr, pend:!S.online};
+  if (delta) S.ledger.push({k:tk(), src: old ? 'correction' : 'report', amt:delta, ref:tr.name, pend:!S.online});
+  const per = tr.unit ? (tr.unitValue ?? RULES.unitValue) : RULES.tapValue;
+  if (balance() < 0 && delta < 0) snack(t('T-049'));
+  else if (!S.online) snack(t('T-005'));
+  else if (q === 0 || tr.custom || delta <= 0) snack(t('T-003'));
+  else if (q*per > RULES.dailyCap) snack(t('T-023'));
+  else snack(t('T-022',{N:fmt(delta)}));
+  render(); return true;
+}
+function goOnline(on){
+  S.online = on;
+  if (on && pendingCount()){ Object.values(S.entries).forEach(e=>e.pend=false); S.ledger.forEach(l=>l.pend=false); setTimeout(()=>snack(t('T-003')),300); }
+  $('netic').textContent = on ? 'signal_cellular_alt' : 'signal_cellular_off';
+}
+
+/* ===== תשתית UI ===== */
+function snack(msg, kind){ const el=$('snack'); el.innerHTML = ic(kind==='err'?'error':'check_circle',1) + '<span>'+msg+'</span>'; el.classList.toggle('err', kind==='err'); el.classList.add('on'); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove('on'),2600); }
+function asnack(msg){ const el=$('asnack'); el.innerHTML = ic('check_circle',1)+'<span>'+msg+'</span>'; el.classList.add('on'); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove('on'),2400); }
+function openSheet(html){ const sh=$('sheet'); sh.innerHTML='<div class="handle"></div>'+html; sh.classList.add('on'); $('veil').classList.add('on'); $('dialog').classList.remove('on'); }
+function closeSheet(){ $('sheet').classList.remove('on'); $('dialog').classList.remove('on'); $('veil').classList.remove('on'); }
+function dialog(icon, title, body, acts){
+  const d=$('dialog'); d.innerHTML = `<span class="ico">${ic(icon,1)}</span><h3>${title}</h3>${body?`<p>${body}</p>`:''}<div class="acts">${acts.map((a,i)=>`<button class="btn sm ${a[2]||'txt'}" data-i="${i}">${a[0]}</button>`).join('')}</div>`;
+  d.querySelectorAll('button').forEach(b=>b.onclick=()=>acts[b.dataset.i][1]());
+  $('sheet').classList.remove('on'); d.classList.add('on'); $('veil').classList.add('on');
+}
+$('veil').onclick = closeSheet;
+document.addEventListener('keydown', e => { if (e.key==='Escape'){ if (S.screen==='recap') go('progress'); closeSheet(); }
+  if (S.screen==='recap' && (e.key==='ArrowLeft'||e.key==='ArrowRight')) slideBy(e.key==='ArrowLeft'?1:-1); });
+
+const TABS = [['today','today','P-001'],['progress','insights','P-002'],['tracks','checklist','T-036']];
+/* מעברי מסך M3E: ציר משותף אופקי בניווט קדימה ואחורה (RTL: המסך החדש נכנס משמאל),
+   fade through בין לשוניות, container transform לריקאפ, ו-fade+scale לחזרה לבית מכל מקום */
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const SPATIAL = 'cubic-bezier(.38,1.21,.22,1)', EFFECT = 'cubic-bezier(.34,.88,.34,1)';
+function transition(oldEl, mode){
+  const nw = $('app').firstElementChild; if (!nw || !oldEl || RM.matches) return;
+  const dev = $('device'); oldEl.style.pointerEvents='none'; oldEl.style.zIndex=1; nw.style.zIndex=2;
+  $('app').appendChild(oldEl);
+  const out = o => oldEl.animate(o.k, {duration:o.d, easing:o.e||EFFECT, fill:'forwards'}).finished.then(()=>oldEl.remove()).catch(()=>oldEl.remove());
+  const inn = (k,d,e,delay=0) => nw.animate(k, {duration:d, easing:e, delay, fill:'backwards'});
+  const dir = mode==='back' ? -1 : 1;  // RTL: קדימה = המסך הבא נכנס משמאל
+  if (mode==='fwd' || mode==='back'){
+    out({k:[{transform:'none',opacity:1},{transform:`translateX(${dir*30}%)`,opacity:0}], d:300});
+    inn([{transform:`translateX(${-dir*30}%)`,opacity:0},{transform:'none',opacity:1}], 500, SPATIAL);
+  } else if (mode==='tab'){
+    out({k:[{opacity:1},{opacity:0}], d:90});
+    inn([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}], 360, EFFECT, 90);
+  } else if (mode==='container'){
+    out({k:[{opacity:1},{opacity:0,transform:'scale(.96)'}], d:250});
+    inn([{clipPath:'inset(70% 12% 8% 12% round 36px)',opacity:.4},{clipPath:'inset(0 0 0 0 round 0px)',opacity:1}], 600, SPATIAL);
+  } else if (mode==='close'){
+    oldEl.style.zIndex=3; nw.style.zIndex=1;
+    out({k:[{clipPath:'inset(0 0 0 0 round 0px)',opacity:1},{clipPath:'inset(70% 12% 8% 12% round 36px)',opacity:0}], d:420, e:SPATIAL});
+  }
+}
+const isTab = n => TABS.some(x=>x[0]===n);
+function go(name, push=true){
+  if (name==='admin'){ S.screen='admin'; $('phone').classList.add('hide'); $('desk').classList.remove('hide'); renderAdmin(); renderPanel(); return; }
+  const from = S.screen, wasAdmin = $('phone').classList.contains('hide');
+  $('phone').classList.remove('hide'); $('desk').classList.add('hide');
+  const oldEl = (!wasAdmin && from!==name) ? $('app').firstElementChild?.cloneNode(true) : null;
+  if (push && from!==name && from!=='admin') S.prev.push(from);
+  S.screen = name; closeSheet();
+  if (name==='recap') S.sel.slide = 0;
+  render(); renderPanel();
+  const sc = document.querySelector('#app .scroll'); if (sc) sc.scrollTop = 0;
+  const mode = name==='recap' ? 'container' : from==='recap' ? 'close' : (isTab(from) && isTab(name)) ? 'tab' : push ? 'fwd' : 'back';
+  transition(oldEl, mode);
+  if (name==='recap' || name==='progress'){ const b=document.querySelector(name==='recap'?'.slide.on .big':'.bignum'); if (b && !RM.matches) countUp(b); }
+}
+function back(){ go(S.prev.pop() || 'today', false); }
+
+function render(){
+  const d = $('device'); d.classList.toggle('dark', S.theme==='dark'); $('adevice').classList.toggle('dark', S.theme==='dark');
+  const fn = SCREENS[S.screen]; $('app').innerHTML = fn ? fn() : '';
+  const main = TABS.some(x=>x[0]===S.screen);
+  $('nav').classList.toggle('hide', !main);
+  $('nav').innerHTML = TABS.map(([k,i,txt])=>`<button class="${S.screen===k?'on':''}" onclick="go('${k}')" aria-current="${S.screen===k}"><span class="pill">${ic(i)}</span>${t(txt)}</button>`).join('');
+  bindAfter();
+}
+let AFTER = []; const after = fn => AFTER.push(fn);
+function bindAfter(){ const a=AFTER; AFTER=[]; a.forEach(f=>f()); }
+const topbar = (title, {backBtn=true, actions='', large=false}={}) =>
+  `<div class="bar${large?' large':''}">${backBtn?`<button class="ib" onclick="back()" aria-label="חזרה">${ic('arrow_forward')}</button>`:''}<h1>${title}</h1>${large?'<span class="grow"></span>':''}${actions}</div>`;
+const settingsBtn = `<button class="ib" onclick="go('settings')" aria-label="${t('T-055')}">${ic('settings')}</button>`;
+
+/* ===== 3.1 קבלת פנים ===== */
+function sWelcome(){
+  return `<section class="screen"><div class="scroll" style="padding-top:20px;display:flex;flex-direction:column">
+    <div style="position:relative;height:300px;margin:0 -16px">
+      <div style="position:absolute;width:210px;height:210px;top:10px;inset-inline-start:20px">${shape(9,.07,'var(--pc)')}</div>
+      <div style="position:absolute;width:140px;height:140px;top:130px;inset-inline-end:28px;animation:spin 30s linear infinite reverse">${shape(4,.22,'var(--tc)')}</div>
+      <div style="position:absolute;width:96px;height:96px;top:30px;inset-inline-end:60px;animation:spin 18s linear infinite">${shape(12,.05,'var(--p)')}</div>
+      <div style="position:absolute;top:84px;inset-inline-start:84px;font-size:72px;font-weight:700;color:var(--onpc)">${iso('+1')}</div>
+      <div style="position:absolute;top:166px;inset-inline-end:76px;color:var(--ontc)">${ic('volunteer_activism',1).replace('class="ms f"','class="ms f" style="font-size:44px"')}</div>
+    </div>
+    <h1 class="disp" style="font-size:44px;line-height:50px;text-wrap:balance">${t('T-010')}</h1>
+    <p class="bl" style="margin:14px 0 8px;color:var(--onv)">${t('T-011')}</p>
+    <p class="tm" style="color:var(--p)">${t('T-002')}</p>
+    <span class="grow" style="flex:1;min-height:24px"></span>
+    <button class="btn w" onclick="go('catalog')">${t('T-012')}${ic('arrow_back')}</button>
+  </div></section>`;
+}
+
+/* ===== 3.2 קטלוג ===== */
+function sCatalog(){
+  const v = S.view.catalog || 'normal';
+  const q = S.sel.search.trim().replace(/["״׳']/g,'');
+  const norm = s => s.replace(/["״׳']/g,'');
+  const active = S.tracks.filter(x=>x.status==='active').length;
+  let body;
+  if (v==='loading') body = '<div class="skel box" style="height:64px"></div>'.repeat(6);
+  else {
+    const vis = CATALOG.filter(c=>!c.hidden && (!q || norm(c.name).includes(q) || norm(c.cat).includes(q)));
+    if (!vis.length) body = `<div class="empty"><div class="empty art">${shape(6,.12,'var(--sfh)')}</div><p class="bl">${t('T-015')}</p><button class="btn tonal" style="margin-top:14px" onclick="openNewTrack()">${ic('add')}${t('T-016')}</button></div>`;
+    else body = CATS.map((cat,ci)=>{
+      const items = vis.filter(c=>c.ci===ci); if (!items.length) return '';
+      const open = q || S.sel.openCat===ci;
+      return `<div class="list" style="margin-bottom:8px">
+        <button class="li" onclick="S.sel.openCat=${open&&!q?'null':ci};render()" aria-expanded="${!!open}">
+          <span class="lead">${ic(CAT_IC[ci])}</span><span class="txt"><b>${cat}</b><span>${fmt(items.length)}</span></span>${ic(open?'expand_less':'expand_more')}</button>
+        ${open ? items.map(c=>{ const mine=findTrack(c.id), on=mine?.status==='active';
+          return `<div class="li" style="padding-inline-start:70px"><span class="txt"><b>${c.name}</b><span>${c.unit?c.unit:t('P-021')}</span></span>
+            ${on?`<span class="badge p">${ic('check')}${t('T-060')}</span>`:`<button class="btn sm tonal" onclick="addTrack('${c.id}')">${t('T-061')}</button>`}</div>`; }).join('') : ''}
+      </div>`; }).join('');
+  }
+  after(()=>{ const qi=$('q'); if(!qi) return; qi.oninput=()=>{ S.sel.search=qi.value; render(); const n=$('q'); n.focus(); n.setSelectionRange(n.value.length,n.value.length); }; });
+  return `<section class="screen">${topbar(t('T-013'),{backBtn:S.onboarded})}
+    <div class="scroll" style="padding-bottom:110px">
+      <label class="search">${ic('search')}<input id="q" placeholder="${t('T-014')}" value="${esc(S.sel.search)}" aria-label="${t('T-014')}">${S.sel.search?`<button class="ib" onclick="S.sel.search='';render()" aria-label="${t('P-004')}">${ic('close')}</button>`:''}</label>
+      ${!S.online?`<div class="badge" style="margin-bottom:10px">${ic('cloud_off')}${t('T-005')}</div>`:''}
+      <button class="btn tonal w" style="margin-bottom:12px" onclick="openNewTrack()">${ic('add')}${t('T-016')}</button>
+      ${body}
+    </div>
+    <div style="position:absolute;bottom:0;inset-inline:0;padding:12px 16px 20px;background:var(--sfc)"><button class="btn w" ${active?'':'disabled'} onclick="S.onboarded=true;go('today')">${t('T-017',{N:active})}</button></div>
+  </section>`;
+}
+function addTrack(cid){
+  if (S.saveResult==='fail'){ snack(t('T-004'),'err'); return; }
+  const ex = findTrack(cid);
+  if (ex) ex.status='active'; else { const c=CATALOG.find(x=>x.id===cid); S.tracks.push({...c, status:'active', goal:null, freq:'daily', remind:null}); }
+  render();
+}
+
+/* הוספה מעופפת: אסימון "+N" עף מהכפתור אל העוגייה הגדולה, ורק כשהוא נוחת המספר מתעדכן */
+function flyTo(src, label, done){
+  const dev=$('device'), sc=document.querySelector('#app .scroll'), tg=()=>document.querySelector('#app .hring');
+  if (!src || !tg() || RM.matches || S.saveResult==='fail') return done();
+  const launch = () => {
+    const s = dev.getBoundingClientRect().width / dev.offsetWidth, dr = dev.getBoundingClientRect();
+    const a = src.getBoundingClientRect(), b = tg().getBoundingClientRect();
+    const x0=(a.left+a.width/2-dr.left)/s, y0=(a.top+a.height/2-dr.top)/s, x1=(b.left+b.width/2-dr.left)/s, y1=(b.top+b.height/2-dr.top)/s;
+    const dx=x1-x0, dy=y1-y0;
+    const el=document.createElement('div'); el.className='token'; el.style.left=x0+'px'; el.style.top=y0+'px';
+    el.innerHTML = shape(9,.08,'var(--t)') + `<span>${iso(label)}</span>`; dev.appendChild(el);
+    src.animate([{transform:'scale(1)'},{transform:'scale(.88)'},{transform:'scale(1)'}],{duration:260,easing:SPATIAL});
+    el.animate([
+      {transform:'translate(-50%,-50%) scale(.6) rotate(0)',opacity:0},
+      {transform:'translate(-50%,-50%) scale(1.1) rotate(20deg)',opacity:1,offset:.12},
+      {transform:`translate(calc(-50% + ${dx*.45+40}px),calc(-50% + ${dy*.55-50}px)) scale(1.15) rotate(110deg)`,opacity:1,offset:.55},
+      {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.35) rotate(220deg)`,opacity:.7}
+    ],{duration:700,easing:'cubic-bezier(.45,.05,.3,1)',fill:'forwards'}).finished.then(()=>{ el.remove(); done(); });
+  };
+  const top = sc.getBoundingClientRect().top;
+  if (tg().getBoundingClientRect().top < top - 20){ sc.scrollTo({top:0,behavior:'smooth'}); setTimeout(launch,320); } else launch();
+}
+function bindCards(){
+  document.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>openQty(findTrack(el.dataset.open), tk()));
+  document.querySelectorAll('[data-plus]').forEach(el=>el.onclick=()=>{ const tr=findTrack(el.dataset.plus), q=(E(tr.id,tk())?.q||0)+tr.step;
+    if (q>RULES.maxQty) return snack(t('T-029',{N:RULES.maxQty.toLocaleString('he-IL'),'יחידה':tr.unit}),'err');
+    if (el.dataset.busy) return; el.dataset.busy=1; flyTo(el, '+'+tr.step, ()=>record(tr,tk(),q)); });
+  document.querySelectorAll('[data-tap]').forEach(el=>el.onclick=()=>{ const tr=findTrack(el.dataset.tap), q=E(tr.id,tk())?.q||0;
+    if (q) return record(tr,tk(),0);
+    if (el.dataset.busy) return; el.dataset.busy=1; el.classList.add('done'); flyTo(el.querySelector('.ck'), '+1', ()=>record(tr,tk(),1)); });
+}
+
+/* ===== 3.4 דיווח כמות ===== */
+function openQty(tr, k, preset, opts={}){
+  const cur = E(tr.id,k)?.q;
+  const start = preset ?? (cur ?? tr.step);
+  openSheet(`<p class="lab" style="text-align:center">${esc(tr.name)} · ${hdate(parse(k))}</p>
+    <h3 class="tl" style="text-align:center;margin:6px 0 8px">${t('T-026',{'יחידה':esc(tr.unit)})}</h3>
+    <div class="qty"><button class="ib" id="qm" aria-label="−">${ic('remove')}</button><input id="qi" inputmode="numeric" value="${esc(start)}" aria-label="${esc(tr.unit)}"><button class="ib" id="qp" aria-label="${t('T-027',{N:tr.step})}">${ic('add')}</button></div>
+    <div style="display:flex;justify-content:center"><button class="btn sm tonal" id="qstep">${iso(t('T-027',{N:tr.step}))}</button></div>
+    <p class="help err" id="qh" style="text-align:center"></p>
+    <div class="preview" id="qpv"></div>
+    <button class="btn w" id="qs"></button>`);
+  const inp=$('qi'), h=$('qh'), pv=$('qpv'), sv=$('qs');
+  const upd = () => {
+    const r = validQty(inp.value.trim());
+    h.textContent = r.err==='T-028' ? t('T-028') : r.err==='T-029' ? t('T-029',{N:RULES.maxQty.toLocaleString('he-IL'),'יחידה':tr.unit}) : '';
+    sv.disabled = !!r.err;
+    sv.innerHTML = r.n===0 ? t('T-058') : t('T-059');
+    sv.className = 'btn w' + (r.n===0 ? ' outl' : '');
+    if (tr.custom) pv.innerHTML = t('T-039');
+    else if (!r.err){ const c=creditsFor(tr,r.n,k); pv.innerHTML = ic('stars',1)+t('T-021',{N:fmt(c)}) + (r.n*(tr.unitValue??RULES.unitValue)>RULES.dailyCap?' · '+iso('max'):''); }
+    else pv.innerHTML='';
+  };
+  const bump = d => { const r=validQty(inp.value); const n=Math.max(0,(r.n??0)+d); inp.value = Math.min(n,RULES.maxQty); upd(); };
+  $('qm').onclick=()=>bump(-tr.step); $('qp').onclick=()=>bump(tr.step); $('qstep').onclick=()=>bump(tr.step);
+  inp.oninput = upd; upd();
+  sv.onclick = () => { const r=validQty(inp.value.trim()); if (r.err) return;
+    const prev = E(tr.id,k)?.q||0, src = document.querySelector(`.big[data-open="${tr.id}"]`);
+    if (S.screen==='today' && k===tk() && r.n>prev && !opts.expired && src){ closeSheet(); setTimeout(()=>flyTo(src,'+'+(r.n-prev),()=>record(tr,k,r.n)),180); }
+    else if (record(tr,k,r.n,opts)) closeSheet(); };
+}
+
+/* ===== 3.5 יומן ===== */
+function sJournal(){
+  const k = S.sel.date, d = parse(k), editable = inWindow(k);
+  const strip = Array.from({length:RULES.windowDays+1},(_,i)=>addD(TODAY,-(RULES.windowDays-i)));
+  const rows = S.tracks.filter(x=> E(x.id,k) || (editable && x.status==='active'));
+  const W = ['א','ב','ג','ד','ה','ו','ש'];
+  return `<section class="screen">${topbar(t('T-031'),{actions:`<button class="ib tonal" onclick="pickDate()" aria-label="${t('P-045')}">${ic('calendar_month')}</button>`})}
+    <div class="scroll">
+      <div class="dscroll" id="dsc">${strip.slice().reverse().map(x=>{ const kk=key(x), has=Object.keys(S.entries).some(id=>id.endsWith('|'+kk)), on=kk===k;
+        return `<button class="dc ${on?'on':''}" aria-pressed="${on}" onclick="S.sel.date='${kk}';render()">${on?shape(9,.06,'var(--p)'):''}<small>${W[x.getDay()]}</small><b>${gem(hparts(x).day)}</b><i style="${has?'':'background:none'}"></i></button>`; }).join('')}</div>
+      <div class="row" style="justify-content:space-between;margin:4px 4px 12px"><div class="col"><span class="hl">${hdate(d,true)}</span><span class="lab">${HW.format(d)} · ${iso(GF.format(d))}</span></div>${editable?'':`<span class="badge">${ic('visibility')}${t('T-032')}</span>`}</div>
+      ${rows.length?`<div class="list">${rows.map(tr=>{ const e=E(tr.id,k), q=e?.q||0;
+        const trail = !editable ? `<span class="trail">${tr.unit?fmt(q)+' '+esc(tr.unit):ic('check')}</span>`
+          : tr.unit ? `<button class="btn sm ${q?'tert':'tonal'}" onclick="openQty(findTrack('${tr.id}'),'${k}')">${fmt(q)} ${esc(tr.unit)}</button>`
+          : `<button class="sw" role="switch" aria-checked="${!!q}" aria-label="${esc(tr.name)}" onclick="record(findTrack('${tr.id}'),'${k}',${q?0:1})"><i></i></button>`;
+        return `<div class="li"><span class="lead">${ic(tr.custom?'person':CAT_IC[tr.ci]||'star')}</span><span class="txt"><b>${esc(tr.name)}</b><span>${esc(tr.cat)}${e?.pend?' · '+t('T-005'):''}</span></span>${trail}</div>`; }).join('')}</div>`:''}
+    </div></section>`;
+}
+function pickDate(){
+  openSheet(`<h3 class="tl" style="margin-bottom:6px">${t('P-045')}</h3>
+    <div class="field"><label>${t('P-045')}</label><input type="date" id="pd" max="${tk()}" value="${S.sel.date}"></div>
+    <button class="btn w" style="margin-top:12px" id="pdok">${t('T-059')}</button>`);
+  $('pdok').onclick=()=>{ const v=$('pd').value; if (v && v<=tk()){ S.sel.date=v; closeSheet(); render(); } };
+}
+
+/* ===== 3.6 התקדמות ===== */
+function periodRange(){
+  const p=S.sel.period, today=TODAY;
+  if (p==='week') return [key(addD(today,-today.getDay())), tk()];
+  if (p==='month'){ const mk=hmonthKey(today); let d=today; while (hmonthKey(addD(d,-1))===mk) d=addD(d,-1); return [key(d),tk()]; }
+  if (p==='year'){ const y=hyear(today); let d=today; while (hyear(addD(d,-1))===y) d=addD(d,-1); return [key(d),tk()]; }
+  if (p==='range') return [S.sel.from||key(addD(today,-30)), S.sel.to||tk()];
+  return [null,null];
+}
+function sProgress(){
+  const v = S.view.progress || 'normal';
+  const [from,to] = periodRange();
+  const ev = entriesIn(from,to).length, all = entriesIn().length;
+  const ms = RULES.milestones.filter(m=>m<=all).pop();
+  const rows = S.tracks.filter(x=>trackEvents(x.id,from,to)>0);
+  const P = [['all','P-007'],['week','P-008'],['month','P-009'],['year','P-010'],['range','P-011']];
+  let body;
+  if (v==='loading') body = '<div class="skel" style="height:72px;width:60%"></div>'+'<div class="skel box" style="height:76px"></div>'.repeat(4);
+  else body = `<div class="card" style="padding:22px">
+      <div class="bignum">${num(ev)}</div><div class="tm" style="color:var(--onv)">${t('P-012')}${S.sel.period==='range'?' · '+iso(GF.format(parse(from)))+' – '+iso(GF.format(parse(to))):''}</div></div>
+    ${ms && ev ? `<div class="card tc ms-bad"><div class="burst">${shape(10,.12,'var(--t)')}${ic('military_tech',1)}</div><div class="tm">${t('T-034',{N:fmt(ms)})}</div></div>` : ''}
+    ${!all ? `<div class="empty"><div class="empty art">${shape(7,.1,'var(--sfh)')}</div><p class="bl">${t('T-019')}</p><button class="btn tonal" style="margin-top:12px" onclick="go('today')">${t('P-001')}</button></div>` : ''}
+    ${rows.map(tr=>{ const sum = tr.unit ? trackTotal(tr.id,from,to) : trackEvents(tr.id,from,to), allSum = tr.unit?trackTotal(tr.id):trackEvents(tr.id);
+      return `<div class="card"><div class="row"><span class="lead" style="width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--sc);color:var(--onsc)">${ic(tr.custom?'person':CAT_IC[tr.ci]||'star')}</span>
+        <div class="col" style="flex:1"><b class="tm">${esc(tr.name)}</b>${tr.status==='archived'?`<span><span class="badge">${t('T-062')}</span></span>`:''}</div>
+        <span class="tl" style="white-space:nowrap">${num(sum)} <span class="lab">${esc(unitOf(tr))}</span></span></div>
+        ${tr.goal?`${wavy(allSum/tr.goal*100)}<span class="lab">${t('T-035',{N:[fmt(allSum),fmt(tr.goal)],'יחידה':esc(unitOf(tr))})}</span>`:''}</div>`; }).join('')}
+    ${all?`<button class="btn tert w" style="margin-top:6px" onclick="go('recap')">${ic('auto_awesome',1)}${t('T-052')}</button>`:''}`;
+  return `<section class="screen">${topbar(t('T-033'),{backBtn:false,large:true,actions:settingsBtn})}
+    <div class="scroll"><button class="credrow" onclick="go('credits')">${ic('stars',1)}<span class="tm" style="flex:1">${t('T-042',{N:fmt(available())})}</span>${ic('chevron_left')}</button><div class="bgroup" role="group">${P.map(([k,l])=>`<button aria-pressed="${S.sel.period===k}" onclick="setPeriod('${k}')">${t(l)}</button>`).join('')}</div>${body}</div></section>`;
+}
+function setPeriod(p){
+  if (p==='range'){ openSheet(`<h3 class="tl">${t('P-011')}</h3>
+      <div class="field"><label>${t('P-045')} 1</label><input type="date" id="r1" max="${tk()}" value="${S.sel.from||key(addD(TODAY,-30))}"></div>
+      <div class="field"><label>${t('P-045')} 2</label><input type="date" id="r2" max="${tk()}" value="${S.sel.to||tk()}"></div>
+      <button class="btn w" style="margin-top:12px" id="rok">${t('T-059')}</button>`);
+    $('rok').onclick=()=>{ let a=$('r1').value,b=$('r2').value; if(!a||!b) return; if(a>b) [a,b]=[b,a]; Object.assign(S.sel,{from:a,to:b,period:'range'}); closeSheet(); render(); }; return; }
+  S.sel.period=p; render(); const b=document.querySelector('.bignum'); if (b && !RM.matches) countUp(b);
+}
+
+/* ===== 3.7 המסלולים שלי ===== */
+const ST = {active:'P-013', paused:'P-014', archived:'T-062'};
+const FREQ = {daily:'P-047', weekly:'P-048', monthly:'P-056', days:'P-057', occasional:'P-049'};
+TEXTS['P-056']={n:'חודשית'}; TEXTS['P-057']={n:'ימים נבחרים'};
+function sTracks(){
+  const list = S.tracks.filter(x=>x.status===S.sel.tstatus);
+  return `<section class="screen">${topbar(t('T-036'),{backBtn:false,large:true,actions:settingsBtn})}
+    <div class="scroll">
+      <div class="chips" style="margin-bottom:12px">${Object.entries(ST).map(([k,l])=>`<button class="chip" aria-pressed="${S.sel.tstatus===k}" onclick="S.sel.tstatus='${k}';render()">${S.sel.tstatus===k?ic('check'):''}${t(l)} · ${fmt(S.tracks.filter(x=>x.status===k).length)}</button>`).join('')}</div>
+      ${!S.tracks.length ? `<div class="empty"><div class="empty art">${shape(5,.15,'var(--sfh)')}</div><p class="bl">${t('T-019')}</p></div>` : ''}
+      ${list.length?`<div class="list">${list.map(tr=>`<button class="li" onclick="trackMenu('${tr.id}')"><span class="lead">${ic(tr.custom?'person':CAT_IC[tr.ci]||'star')}</span>
+        <span class="txt"><b>${esc(tr.name)}</b><span>${esc(tr.cat)} · ${t(FREQ[tr.freq]||'P-047')}</span></span><span class="trail">${num(tr.unit?trackTotal(tr.id):trackEvents(tr.id))} ${esc(unitOf(tr))}</span></button>`).join('')}</div>`:''}
+    </div>
+    <button class="fab" onclick="go('catalog')">${ic('add')}${t('T-013')}</button></section>`;
+}
+function trackMenu(id){
+  const tr=findTrack(id);
+  const acts = [['edit','P-018',()=>openNewTrack(id)]];
+  if (tr.status!=='active') acts.push(['play_arrow','P-016',()=>setStatus(id,'active')]);
+  if (tr.status==='active') acts.push(['pause','P-015',()=>setStatus(id,'paused')]);
+  if (tr.status!=='archived') acts.push(['inventory_2','P-017',()=>setStatus(id,'archived')]);
+  openSheet(`<h3 class="tl" style="margin-bottom:10px">${esc(tr.name)}</h3><div class="list">${acts.map((a,i)=>`<button class="li" data-a="${i}"><span class="lead">${ic(a[0])}</span><span class="txt"><b>${t(a[1])}</b></span></button>`).join('')}</div>`);
+  document.querySelectorAll('#sheet [data-a]').forEach(b=>b.onclick=()=>acts[b.dataset.a][2]());
+}
+function setStatus(id,st){
+  closeSheet();
+  if (S.saveResult==='fail'){ snack(t('T-004'),'err'); return; }
+  findTrack(id).status=st; snack(t('T-037')); render();
+}
+
+/* ===== 3.8 מסלול אישי חדש / עריכה ===== */
+function openNewTrack(id){ S.edit = id ? {...findTrack(id)} : {id:null,name:'',cat:t('P-050'),unit:'',step:1,isQty:false,freq:'occasional',remind:'',goal:'',custom:true}; if (id) S.edit.isQty=!!S.edit.unit; go('newtrack'); }
+function sNewTrack(){
+  const f = S.edit || {}; const isEdit = !!f.id;
+  const locked = isEdit; // CT-05: יחידה וסוג נעולים בעריכה
+  const nameLocked = isEdit && !f.custom;
+  after(()=>{
+    const nm=$('nf'), gl=$('gf'), sv=$('nsave');
+    const chk = () => {
+      f.name = nm.value; f.goal = gl.value; f.unit = $('uf')?.value ?? f.unit; f.step = +($('sf')?.value || 1);
+      const goalBad = f.goal!=='' && !(Number.isInteger(+f.goal) && +f.goal>0);
+      $('gh').textContent = goalBad ? t('T-028') : ''; $('gwrap').classList.toggle('err', goalBad);
+      $('nc').textContent = `${f.name.length}/${RULES.nameMax}`;
+      sv.disabled = !f.name.trim() || goalBad || (f.isQty && !String(f.unit).trim());
+    };
+    nm.oninput=chk; gl.oninput=chk; if($('uf')) $('uf').oninput=chk; if($('sf')) $('sf').oninput=chk; chk();
+    sv.onclick = () => {
+      if (S.saveResult==='fail'){ snack(t('T-004'),'err'); return; }
+      const data = {name:f.name.trim(), cat:$('cf').value, freq:$('ff').value, remind:$('rf').value||null, goal:f.goal?+f.goal:null};
+      if (isEdit) Object.assign(findTrack(f.id), nameLocked?{...data,name:findTrack(f.id).name}:data);
+      else S.tracks.push({id:'u'+Date.now(), ...data, ci:-1, unit:f.isQty?f.unit.trim():null, step:f.isQty?Math.max(1,f.step):1, custom:true, status:'active'});
+      S.onboarded = true; snack(t('T-003')); S.prev=[]; go(isEdit?'tracks':'today', false);
+    };
+  });
+  return `<section class="screen">${topbar(isEdit?t('P-018'):t('T-038'))}
+    <div class="scroll">
+      <div class="field"><label>${t('P-019')}</label><input id="nf" maxlength="${RULES.nameMax}" value="${esc(f.name)}" ${nameLocked?'disabled':''}></div><p class="help" id="nc" style="text-align:end"></p>
+      <div class="field"><label>${t('P-020')}</label><select id="cf">${[t('P-050'),...CATS].map(c=>`<option ${c===f.cat?'selected':''}>${c}</option>`).join('')}</select></div>
+      <p class="sect">${t('P-023')}</p>
+      <div class="bgroup" role="group">${[[false,'P-021','touch_app'],[true,'P-022','add_circle']].map(([v,l,i])=>`<button aria-pressed="${!!f.isQty===v}" ${locked?'disabled':''} onclick="S.edit.isQty=${v};render()">${ic(i)}${t(l)}</button>`).join('')}</div>
+      ${f.isQty?`<div class="row"><div class="field" style="flex:2"><label>${t('P-023')}</label><input id="uf" maxlength="${RULES.unitMax}" value="${esc(f.unit||'')}" ${locked?'disabled':''}></div>
+        <div class="field" style="flex:1"><label>${t('P-024')}</label><input id="sf" inputmode="numeric" value="${esc(f.step||1)}" ${locked?'disabled':''}></div></div><p class="help">${t('T-040')}</p>`:''}
+      <p class="sect">${t('P-025')}</p>
+      <div class="row"><div class="field" style="flex:1"><label>${t('P-025')}</label><select id="ff">${Object.entries(FREQ).map(([k,l])=>`<option value="${k}" ${f.freq===k?'selected':''}>${t(l)}</option>`).join('')}</select></div>
+        <div class="field" style="flex:1"><label>${t('P-033')}</label><input type="time" id="rf" value="${esc(f.remind||'')}"></div></div>
+      <div class="field" id="gwrap"><label>${t('P-026')}</label><input id="gf" inputmode="numeric" value="${esc(f.goal??'')}"></div><p class="help err" id="gh"></p>
+      ${f.custom?`<div class="card out row" style="margin-top:8px">${ic('info')}<span class="bm">${t('T-039')}</span></div>`:''}
+      <button class="btn w" id="nsave" style="margin-top:10px">${t('T-059')}</button>
+    </div></section>`;
+}
+
+/* ===== 3.9 קרדיטים וחנות פרסים ===== */
+function prizeState(p){
+  const usedThisMonth = S.redeemed.filter(r=>r.pid===p.id && hmonthKey(parse(r.k))===hmonthKey(TODAY)).length;
+  if (p.stock<=0) return 'out';
+  if (usedThisMonth>=RULES.monthlyRedeem) return 'limit';
+  if (available()<p.price) return 'short';
+  return 'ok';
+}
+function sCredits(){
+  const v = S.view.credits || 'normal';
+  const bal = balance(), av = available(), b = activeBonus();
+  const ps = [...livePrizes()].sort((a,b2)=>{ const o={ok:0,short:1,limit:2,out:3}; return o[prizeState(a)]-o[prizeState(b2)] || a.price-b2.price; });
+  const card = p => { const st=prizeState(p);
+    if (st==='out') return `<div class="pz2 out"><span class="pic" style="background:var(--sfh);color:var(--onv)">${ic(p.ic)}</span><span class="info"><b>${esc(p.name)}</b><span class="s">${esc(SPONSORS[p.sp])}</span><span class="s">${t('T-047')}</span></span></div>`;
+    const pic = `<span class="pic" style="background:var(--${p.tone});color:var(--on${p.tone})">${ic(p.ic,1)}</span>`;
+    if (st==='ok') return `<div class="pz2">${pic}<span class="info"><b>${esc(p.name)}</b><span class="s">${esc(SPONSORS[p.sp])}</span><span class="row" style="justify-content:space-between"><span class="badge t">${ic('stars',1)}${fmt(p.price)}</span><button class="btn sm" onclick="redeemStart('${p.id}')">${t('P-005')}</button></span></span></div>`;
+    if (st==='limit') return `<div class="pz2">${pic}<span class="info"><b>${esc(p.name)}</b><span class="s">${esc(SPONSORS[p.sp])} · ${fmt(p.price)}</span><span class="go" style="color:var(--onv)">${t('T-050')}</span></span></div>`;
+    return `<div class="pz2">${pic}<span class="info"><b>${esc(p.name)}</b><span class="s">${esc(SPONSORS[p.sp])} · ${fmt(p.price)}</span>${wavy(Math.max(av,0)/p.price*100).replace(/var\(--p\)/g,'var(--t)').replace('var(--sc)','var(--tc)')}<span class="go">${t('T-044',{N:fmt(p.price-Math.max(av,0))})}</span></span></div>`; };
+  const shop = v==='loading' ? '<div class="skel box" style="height:100px"></div>'.repeat(3)
+    : !livePrizes().length ? '' : ps.map(card).join('');
+  return `<section class="screen">${topbar(t('T-041'),{backBtn:true,large:true,actions:`<button class="ib" onclick="ledgerSheet()" aria-label="${t('P-027')}">${ic('history')}</button>`+settingsBtn})}
+    <div class="scroll">
+      <div class="balance">${shape(12,.06,'#fff')}<div class="lab" style="color:inherit;opacity:.9">${t('T-042',{N:''}).trim()}</div>
+        <div class="disp" style="${bal<0?'opacity:.85':''}">${num(av)}</div>
+        ${pendingCount()?`<span class="badge" style="margin-top:6px">${ic('cloud_upload')}${t('T-005')} · ${iso('+'+(bal-av))}</span>`:''}
+        ${bal<0?`<p class="bm" style="color:inherit;margin-top:6px">${t('T-049')}</p>`:''}</div>
+      ${b?`<div class="bonus"><div class="star">${shape(8,.16,'var(--t)')}</div><div class="tm">${t('T-025',{N:fmt(b.mult),'תאריך':hdate(parse(b.to)),'נותן חסות':SPONSORS[b.sp]})}</div></div>`:''}
+      ${livePrizes().length || v==='loading' ? `<p class="sect">${t('T-043')}</p>${shop}` : `<div class="card" style="font-size:14px;line-height:20px">${t('A-001')}</div>`}
+      ${S.redeemed.length?`<p class="sect">${t('P-028')}</p><div class="list">${S.redeemed.slice().reverse().map(r=>{ const p=S.prizes.find(x=>x.id===r.pid)||PRIZES0().find(x=>x.id===r.pid);
+        return `<div class="li"><span class="lead t">${ic(p.ic,1)}</span><span class="txt"><b>${esc(p.name)}</b><span dir="ltr" style="text-align:end">${esc(r.code)}</span></span><button class="btn sm txt" onclick="copyCode('${r.code}')">${t('P-029')}</button></div>`; }).join('')}</div>`:''}
+    </div></section>`;
+}
+function ledgerSheet(){
+  const L = S.ledger.slice().reverse().slice(0,40);
+  const lab = {report:'P-012', correction:'P-018', redeem:'P-005', refund:'T-051', admin:'P-003'};
+  openSheet(`<h3 class="tl" style="margin-bottom:10px">${t('P-027')}</h3><div class="list">${L.map(l=>`<div class="li"><span class="lead ${l.amt<0?'t':''}">${ic(l.amt<0?'redeem':'add',1)}</span>
+    <span class="txt"><b>${esc(l.ref)}</b><span>${hdate(parse(l.k))} · ${t(lab[l.src])}${l.pend?' · '+t('T-005'):''}</span></span><span class="trail">${iso((l.amt>0?'+':'')+l.amt)}</span></div>`).join('')}</div>`);
+}
+function copyCode(c){ try{ navigator.clipboard.writeText(c).then(()=>snack(t('P-030')),()=>snack(t('P-030'))); }catch(e){ snack(t('P-030')); } }
+function redeemStart(pid){
+  const p = S.prizes.find(x=>x.id===pid), st = prizeState(p);
+  if (st!=='ok') return;
+  if (!S.account) return dialog('person_add', t('T-048'), '', [[t('P-004'),closeSheet],[t('T-057'),()=>{closeSheet(); go('settings'); setTimeout(signup,250);},'']]);
+  if (!S.online) return snack(t('T-005'),'err');
+  dialog('redeem', t('T-045',{'פרס':esc(p.name),N:fmt(p.price)}), esc(SPONSORS[p.sp]), [[t('P-004'),closeSheet],[t('P-005'),()=>redeemGo(p),'']]);
+}
+function redeemGo(p){
+  const b = document.querySelector('#dialog .acts button:last-child'); b.disabled=true; b.innerHTML='<span class="loader" style="width:18px;height:18px;margin:0"></span>';
+  setTimeout(()=>{
+    closeSheet();
+    if (S.raceSoldOut){ p.stock=0; S.raceSoldOut=false; snack(t('T-047'),'err'); render(); renderPanel(); return; }
+    if (S.saveResult==='fail'){ snack(t('T-004'),'err'); return; }
+    S.ledger.push({k:tk(),src:'redeem',amt:-p.price,ref:p.name}); p.stock--;
+    if (S.deliveryFail){ S.ledger.push({k:tk(),src:'refund',amt:p.price,ref:p.name}); p.stock++; snack(t('T-051'),'err'); render(); return; }
+    const code = 'MOSIF-'+Math.random().toString(36).slice(2,6).toUpperCase()+'-'+String(1000+Math.floor(Math.random()*9000));
+    S.redeemed.push({pid:p.id,k:tk(),code}); render();
+    openSheet(`<div style="width:110px;height:110px;margin:4px auto 6px;position:relative;display:grid;place-items:center">${shape(9,.08,'var(--t)')}<span style="position:absolute;color:var(--tc)">${ic(p.ic,1).replace('class="ms f"','class="ms f" style="font-size:44px"')}</span></div>
+      <h3 class="hl" style="text-align:center">${t('T-046')}</h3><p class="bm" style="text-align:center;margin-top:4px">${esc(p.name)} · ${esc(SPONSORS[p.sp])}</p>
+      <div class="code">${esc(code)}</div><button class="btn w" onclick="copyCode('${code}')">${ic('content_copy')}${t('P-029')}</button>`);
+  }, 1100);
+}
+
+/* ===== 3.10 ריקאפ ===== */
+function recapMonths(){
+  const set = new Set([hmonthKey(TODAY)]);
+  Object.keys(S.entries).forEach(id=>set.add(hmonthKey(parse(id.split('|')[1]))));
+  return [...set].map(mk=>{ let d=null; for (const id of Object.keys(S.entries)){ const dd=parse(id.split('|')[1]); if (hmonthKey(dd)===mk && (!d||dd<d)) d=dd; } return {mk, d:d||TODAY}; })
+    .sort((a,b)=>b.d-a.d);
+}
+function sRecap(){
+  const months = recapMonths(); const mk = S.sel.recapMonth || hmonthKey(TODAY);
+  const m = months.find(x=>x.mk===mk) || months[0];
+  const ents = Object.entries(S.entries).filter(([id,e])=>e.q>0 && hmonthKey(parse(id.split('|')[1]))===mk);
+  const cur = mk===hmonthKey(TODAY);
+  const per = {}; ents.forEach(([id,e])=>{ const tid=id.split('|')[0]; per[tid]=(per[tid]||0)+e.q; });
+  const trs = Object.keys(per).map(findTrack).filter(Boolean);
+  const top = trs.filter(x=>x.unit).sort((a,b)=>per[b.id]-per[a.id])[0] || trs[0];
+  const crMonth = S.ledger.filter(l=>hmonthKey(parse(l.k))===mk && (l.src==='report'||l.src==='correction')).reduce((a,l)=>a+l.amt,0);
+  const red = S.redeemed.filter(r=>hmonthKey(parse(r.k))===mk).length;
+  const name = hmonthName(m.d);
+  let slides;
+  if (!ents.length) slides = [`<div class="slide on" style="background:var(--sc);color:var(--onsc)"><div class="deco">${shape(7,.1,'var(--sfh)')}</div><p class="lab" style="color:inherit">${name}</p><h2>${t('T-053')}</h2></div>`];
+  else slides = [
+    `<div class="slide" style="background:var(--p);color:var(--onp)"><div class="deco">${shape(9,.07,'color-mix(in srgb,var(--onp) 16%,transparent)')}</div><p class="tm">${name}${cur?' · '+t('T-063'):''}</p><div class="big">${num(ents.length)}</div><h2>${t('P-012')}</h2></div>`,
+    top?`<div class="slide" style="background:var(--tc);color:var(--ontc)"><div class="deco">${shape(4,.22,'var(--t)')}</div><p class="tm">${t('P-041')}</p><h2>${top.custom?t('T-064'):esc(top.name)}</h2><div class="big">${num(top.unit?per[top.id]:ents.filter(([id])=>id.startsWith(top.id+'|')).length)}</div><p>${esc(unitOf(top))}</p></div>`:'',
+    `<div class="slide" style="background:var(--sc);color:var(--onsc)"><div class="deco">${shape(12,.05,'var(--pc)')}</div><h2>${t('P-044')}</h2>${trs.filter(x=>x.unit).map(x=>`<p><b style="font-size:28px">${num(per[x.id])}</b> ${esc(x.unit)} · ${x.custom?t('T-064'):esc(x.name)}</p>`).join('')}</div>`,
+    `<div class="slide" style="background:var(--t);color:var(--tc)"><div class="deco">${shape(8,.16,'color-mix(in srgb,var(--tc) 25%,transparent)')}</div><p class="tm">${t('P-042')}</p><div class="big">${num(crMonth)}</div>${red?`<p>${t('P-028')} · ${fmt(red)}</p>`:''}</div>`,
+    `<div class="slide" style="background:var(--pc);color:var(--onpc)"><div class="deco">${shape(9,.07,'var(--p)')}</div><h2 style="font-size:40px;line-height:48px">${t('T-001')}</h2><button class="btn" style="align-self:flex-start" onclick="shareRecap()">${ic('ios_share')}${t('T-054')}</button></div>`,
+  ].filter(Boolean);
+  const i = Math.min(S.sel.slide, slides.length-1); slides[i] = slides[i].replace('class="slide"','class="slide on"');
+  const tone = !ents.length ? 'var(--onsc)' : ['var(--onp)','var(--ontc)','var(--onsc)','var(--tc)','var(--onpc)'][i];
+  return `<section class="screen" style="inset:0;z-index:8"><div class="slides">${slides.join('')}</div>
+    <div class="dots" style="color:${tone}">${slides.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>
+    <div class="slidebar" style="color:${tone};top:${70}px"><button class="ib" style="color:inherit" onclick="go('progress')" aria-label="${t('P-006')}">${ic('close')}</button><span style="flex:1"></span>
+      <select aria-label="${t('T-052')}" style="height:40px;border-radius:20px;border:1px solid currentColor;background:transparent;color:inherit;padding:0 12px" onchange="S.sel.recapMonth=this.value;S.sel.slide=0;render()">${months.map(x=>`<option value="${x.mk}" ${x.mk===mk?'selected':''} style="color:#000">${hmonthName(x.d)}</option>`).join('')}</select></div>
+    <button class="tapzone" style="inset-inline-start:0" onclick="slideBy(-1)" aria-label="הקודם"></button><button class="tapzone" style="inset-inline-end:0" onclick="slideBy(1)" aria-label="${t('P-054')}"></button>
+  </section>`;
+}
+function slideBy(d){ const n=document.querySelectorAll('.slide').length, nx=Math.max(0,Math.min(n-1,S.sel.slide+d)); if (nx===S.sel.slide) return; S.sel.slide=nx; render();
+  const s=document.querySelector('.slide.on'); if (s && !RM.matches){ s.animate([{transform:`translateX(${d>0?-24:24}%) scale(.94)`,opacity:0},{transform:'none',opacity:1}],{duration:520,easing:SPATIAL}); const b=s.querySelector('.big'); if(b) countUp(b); } }
+function countUp(el){ const bd=el.querySelector('bdi'); if(!bd) return; const target=Number(bd.textContent.replace(/[^0-9.-]/g,'')); if(!Number.isFinite(target)||target<2||/[A-Za-z]/.test(bd.textContent)) return;
+  const t0=performance.now(), D=700; const step=now=>{ const k=Math.min(1,(now-t0)/D), e=1-Math.pow(1-k,3); bd.textContent=Math.round(target*e).toLocaleString('he-IL'); if(k<1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+function shareRecap(){
+  const s = document.querySelector('.slide.on')?.cloneNode(true);
+  openSheet(`<h3 class="tl" style="margin-bottom:10px">${t('T-054')}</h3><div style="position:relative;height:300px;border-radius:28px;overflow:hidden" id="shp"></div><button class="btn w" style="margin-top:12px" id="shc">${ic('content_copy')}${t('P-029')}</button>`);
+  const box=$('shp'); const first = document.querySelector('.slide')?.cloneNode(true); if(first){ first.classList.add('on'); first.style.padding='40px 24px'; box.appendChild(first); }
+  $('shc').onclick=()=>{ const tx = first?first.innerText.replace(/\s+/g,' ').trim()+' · '+TEXTS['T-001'].n:''; try{ navigator.clipboard.writeText(tx).then(()=>snack(t('P-030')),()=>snack(t('P-030'))); }catch(e){ snack(t('P-030')); } closeSheet(); };
+}
+
+/* ===== 3.11 הגדרות וחשבון ===== */
+function sSettings(){
+  const sw = (k,l) => `<div class="li"><span class="txt"><b>${t(l)}</b></span><button class="sw" role="switch" aria-checked="${!!S[k]}" onclick="S['${k}']=!S['${k}'];render()" aria-label="${t(l)}"><i></i></button></div>`;
+  return `<section class="screen">${topbar(t('T-055'))}
+    <div class="scroll">
+      ${S.account ? `<div class="card pc row"><div style="width:56px;height:56px;position:relative;display:grid;place-items:center;flex:none">${shape(9,.07,'var(--p)')}<span style="position:absolute;color:var(--onp);font-weight:600;font-size:22px">פ</span></div>
+          <div class="col" style="flex:1"><b class="tm">פיני ו.</b><span class="bm" style="color:inherit" dir="ltr">piny@example.com</span><span class="lab" style="color:inherit">${pendingCount()?t('T-005'):t('P-051')+' · '+iso('09:40')}</span></div>
+          <button class="btn sm txt" onclick="S.account=false;snack(t('T-003'));render()">${t('P-052')}</button></div>`
+        : `<div class="card pc"><p class="tm" style="margin-bottom:10px">${t('T-048')}</p><button class="btn w" onclick="signup()">${ic('person_add')}${t('T-057')}</button></div>`}
+      <div class="list">
+        <div class="li"><span class="lead">${ic('translate')}</span><span class="txt"><b>${t('P-031')}</b></span><div class="bgroup" style="margin:0;width:170px"><button aria-pressed="true">עברית</button><button aria-pressed="false" onclick="snack(t('P-058'))">English</button></div></div>
+        <div class="li"><span class="lead">${ic('location_city')}</span><span class="txt"><b>${t('P-032')}</b></span><select style="height:40px;border-radius:12px;border:1px solid var(--ol);background:transparent;padding:0 10px">${['בית שמש','ירושלים','בני ברק','צפת','כפר חב״ד','ניו יורק'].map(c=>`<option>${c}</option>`).join('')}</select></div>
+      </div>
+      <div class="list">${sw('remind','P-033')}${sw('bonusNotif','P-034')}${sw('lock','P-035')}</div>
+      <div class="list">
+        <button class="li" onclick="exportData('csv')"><span class="lead">${ic('table')}</span><span class="txt"><b>${t('P-036')}</b></span></button>
+        <button class="li" onclick="exportData('pdf')"><span class="lead">${ic('picture_as_pdf')}</span><span class="txt"><b>${t('P-037')}</b></span></button>
+        <button class="li" onclick="wipeAsk()" style="color:var(--e)"><span class="lead" style="background:var(--ec);color:var(--onec)">${ic('delete')}</span><span class="txt"><b>${t('P-038')}</b></span></button>
+      </div>
+    </div></section>`;
+}
+TEXTS['P-058']={n:'תרגום לאנגלית עוד לא אושר'}; TEXTS['P-059']={n:'מעשים'};
+function signup(){
+  openSheet(`<h3 class="tl" style="margin-bottom:12px">${t('T-057')}</h3>
+    <button class="btn tonal w" id="g1">${ic('account_circle')}${t('P-039')}</button>
+    <p class="lab" style="text-align:center;margin:12px 0 2px">${t('P-040')}</p>
+    <div class="field"><label>Email</label><input id="em" type="email" dir="ltr"></div>
+    <div class="field"><label>••••</label><input id="pw" type="password" dir="ltr"></div>
+    <button class="btn w" id="g2" style="margin-top:10px">${t('T-057')}</button>`);
+  const done = () => { if (S.saveResult==='fail'){ snack(t('T-004'),'err'); return; } S.account=true; closeSheet(); snack(t('T-003')); render(); };
+  $('g1').onclick=done; $('g2').onclick=()=>{ if ($('em').value.includes('@') && $('pw').value.length>=6) done(); else $('em').focus(); };
+}
+function exportData(kind){
+  if (S.saveResult==='fail') return snack(t('T-004'),'err');
+  const b = event.currentTarget; b.querySelector('.lead').innerHTML='<span class="loader" style="width:20px;height:20px;margin:0;background:var(--onsc)"></span>';
+  setTimeout(()=>{ snack(t('T-003')); render(); }, 900);
+}
+function wipeAsk(){
+  dialog('delete_forever', t('P-038'), t('T-056'), [[t('P-004'),closeSheet],[t('P-038'),()=>{ closeSheet(); if (S.saveResult==='fail') return snack(t('T-004'),'err');
+    Object.assign(S,{tracks:[],entries:{},ledger:[],redeemed:[],account:false,onboarded:false,home:null}); S.prev=[]; go('welcome',false); },'err']]);
+}
+
+const SCREENS = {welcome:sWelcome, catalog:sCatalog, today:sToday, journal:sJournal, progress:sProgress, tracks:sTracks, newtrack:sNewTrack, credits:sCredits, recap:sRecap, settings:sSettings};
+
+/* ===== 3.3 מסך הבית: טבעת סה"כ, תקופות, כרטיסים ועריכה מלאה (אושר 03.12.2026) ===== */
+Object.assign(TEXTS, {
+  'P-060':{n:'יום'},'P-061':{n:'הוספות'},'P-062':{n:'ממוצע [N]'},'P-063':{n:'שבוע שעבר [N]'},'P-064':{n:'חודש שעבר [N]'},'P-065':{n:'שנה שעברה [N]'},'P-066':{n:'מתוך [N]'},
+  'P-067':{m:'עוד [N] ותגיע לממוצע היומי שלך',f:'עוד [N] ותגיעי לממוצע היומי שלך',n:'עוד [N] לממוצע היומי'},
+  'P-068':{m:'עברת את הממוצע היומי שלך ב-[N]',f:'עברת את הממוצע היומי שלך ב-[N]',n:'[N] מעל הממוצע היומי'},
+  'P-069':{m:'הגעת לממוצע היומי שלך',f:'הגעת לממוצע היומי שלך',n:'בדיוק בממוצע היומי'},
+  'P-070':{n:'עוד [N] להשתוות ל[תקופה]'},
+  'P-071':{m:'עברת את ה[תקופה] ב-[N]',f:'עברת את ה[תקופה] ב-[N]',n:'[N] מעבר ל[תקופה]'},
+  'P-072':{n:'בדיוק כמו ב[תקופה]'},
+  'P-073':{n:'עוד [N] לאבן הדרך [M]'},
+  'P-074':{n:'הממוצע היומי ייקבע אחרי כמה ימי דיווח'},
+  'P-075':{n:'דיווח'},'P-076':{n:'עריכת מסך הבית'},'P-077':{n:'שמירה'},'P-078':{n:'רגילה · [N]'},'P-079':{n:'מורחבת · [N]'},
+  'P-080':{n:'הוספת כרטיסים'},'P-081':{n:'הטבעת הגדולה'},'P-082':{n:'סה״כ הוספות'},'P-083':{n:'מסלול אחד'},
+  'P-084':{n:'חלקים במסך'},'P-085':{n:'מה נוסף היום'},'P-086':{n:'המסלולים עם הוספה מהירה'},'P-087':{n:'אתמול'},'P-088':{n:'מוצג רק אם נוסף משהו'},
+  'P-089':{n:'יחד'},'P-090':{n:'המונה הכללי'},'P-091':{n:'פרס קרוב'},'P-092':{n:'הפרס שהכי קרוב אליך'},'P-093':{n:'סדר המסלולים ברשימה'},'P-094':{n:'חזרה לברירת המחדל'},
+  'P-095':{m:'אין מקום פנוי. הסר קודם כרטיס.',f:'אין מקום פנוי. הסירי קודם כרטיס.',n:'אין מקום פנוי. קודם מסירים כרטיס.'},
+  'P-096':{n:'כבר מוצג'},'P-097':{n:'יחד היום'},'P-098':{n:'בונוס פעיל'},'P-099':{n:'פי [N] עד [תאריך]'},'P-100':{n:'פעמים'},'P-101':{n:'מסך הבית עודכן'},
+  'P-102':{n:'בחירת מסלול לטבעת'},'P-103':{n:'דיווח להיום'},'P-104':{n:'עוד [N] קרדיטים'},'P-105':{n:'אפשר לממש עכשיו'},'P-107':{n:'מקום פנוי'},
+  'P-108':{n:'חודש'},'P-109':{n:'שנה'},'P-110':{n:'אין בונוס כרגע'},'P-111':{n:'מוצג כשיש מספיק משתתפים'},
+});
+const HP = [['day','P-060'],['week','P-008'],['month','P-108'],['year','P-109'],['all','P-007']];
+const PREV = {week:'שבוע שעבר', month:'חודש שעבר', year:'שנה שעברה'};   // משמש בתוך P-070..P-072
+const PREVLAB = {week:'P-063', month:'P-064', year:'P-065'};
+const hp = () => S.sel.hp || 'day';
+const AVG_DAYS = 28, AVG_MIN = 3;   // HM-02, HM-03 · [הצעה]
+
+/* --- חישובים --- */
+const adds = (tid, from, to) => entriesIn(from,to).filter(([id])=>!tid || id.split('|')[0]===tid).reduce((a,[,e])=>a+e.q,0); // HM-01: כל יחידה ומעשה = 1
+function startOf(p, d=TODAY){
+  if (p==='week') return addD(d,-d.getDay());
+  if (p==='month'){ const mk=hmonthKey(d); while (hmonthKey(addD(d,-1))===mk) d=addD(d,-1); return d; }
+  if (p==='year'){ const y=hyear(d); while (hyear(addD(d,-1))===y) d=addD(d,-1); return d; }
+  return d;
+}
+function dayAvg(tid){
+  let sum=0, n=0;
+  for (let i=1;i<=AVG_DAYS;i++){ const k=key(addD(TODAY,-i)), v=adds(tid,k,k); if (v>0){ sum+=v; n++; } }   // ימים בלי דיווח (שבת, חג) לא נספרים
+  return n>=AVG_MIN ? Math.round(sum/n) : null;
+}
+function nextMs(n){
+  const r = RULES.milestones.find(x=>x>n); if (r) return r;
+  let m = RULES.milestones[RULES.milestones.length-1], i = 0; const f=[2,2.5,2];   // אחרי הרשימה: 2,000, 5,000, 10,000, 20,000...
+  while (m<=n){ m*=f[i%3]; i++; } return m;
+}
+/* HM-04: יום מול ממוצע, שבוע/חודש/שנה מול התקופה הקודמת, הכל לאבן הדרך הבאה */
+function stats(p, tid){
+  const tr = tid && findTrack(tid);
+  if (p==='day'){ const cur=adds(tid,tk(),tk()); return {cur, ref:dayAvg(tid), kind:'avg'}; }
+  if (p==='all'){ const cur=adds(tid); const goal=tr?.goal; return {cur, ref: goal || nextMs(cur), kind: goal?'goal':'ms'}; }
+  const s=startOf(p), ps=startOf(p, addD(s,-1));
+  return {cur:adds(tid,key(s),tk()), ref:adds(tid,key(ps),key(addD(s,-1))), kind:'prev'};
+}
+const fracOf = st => st.ref ? st.cur/st.ref : (st.cur>0?1:0);
+
+/* --- הטבעת --- */
+function ringSVG(st, p, word, small){
+  const R=80, C=2*Math.PI*R, f=fracOf(st), main=Math.min(f,1), over = st.kind!=='ms' && st.kind!=='goal' && st.ref>0 && st.cur>st.ref ? st.cur-st.ref : 0;
+  const lap = Math.min(Math.max(f-1,0),1);
+  const flip='transform="translate(200 0) scale(-1 1) rotate(-90 100 100)"';   // מתחיל ב-12 ומתקדם נגד כיוון השעון (RTL)
+  const sub = st.ref==null ? '' : p==='day' ? t('P-062',{N:st.ref.toLocaleString('he-IL')}) : (p==='all') ? t('P-066',{N:st.ref.toLocaleString('he-IL')}) : t(PREVLAB[p],{N:st.ref.toLocaleString('he-IL')});
+  const n = st.cur>=100000 ? new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(st.cur) : st.cur.toLocaleString('he-IL');
+    return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(word)} ${esc(n)} ${esc(sub)}">
+    <circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--sc)" stroke-width="30"/>
+    ${main>0?`<circle class="arc" cx="100" cy="100" r="${R}" fill="none" stroke="var(--p)" stroke-width="30" stroke-linecap="round" stroke-dasharray="${(C*main).toFixed(1)} ${C.toFixed(1)}" ${flip}/>`:''}
+    ${lap>0?`<circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--t)" stroke-width="30" stroke-linecap="round" stroke-dasharray="${(C*lap).toFixed(1)} ${C.toFixed(1)}" ${flip}/>`:''}
+    <circle cx="100" cy="100" r="62" fill="var(--pc)"/>
+    ${arcWord(word)}
+    <text x="100" y="116" text-anchor="middle" font-size="50" font-weight="700" fill="var(--onpc)" data-max="104" direction="ltr">${n}</text>
+    ${sub?`<text x="100" y="138" text-anchor="middle" font-size="13" font-weight="500" fill="var(--onpc)" data-max="96">${esc(sub)}</text>`:''}
+    ${over?`<g transform="translate(164 28)"><rect x="-27" y="-14" width="54" height="28" rx="14" fill="var(--t)"/><text y="5" text-anchor="middle" font-size="14" font-weight="600" fill="var(--tc)" direction="ltr" data-max="46">+${over.toLocaleString('he-IL')}</text></g>`:''}</svg>`;
+}
+/* מילה מעוקלת בראש העיגול הפנימי: כל אות ממוקמת ומסובבת לחוד, מימין לשמאל (לא תלוי בתמיכת textPath בעברית) */
+function arcWord(word, r=50, fs=14){
+  /* רוחב אמיתי לכל אות (canvas), כדי שהרווחים יהיו אחידים */
+  const cv = arcWord.c || (arcWord.c = document.createElement('canvas').getContext('2d'));
+  cv.font = `600 ${fs}px Rubik, "Arial Hebrew", Arial, sans-serif`;
+  const ch=[...word], ws=ch.map(c=>cv.measureText(c).width), gap=fs*.06, total=ws.reduce((a,b)=>a+b,0)+gap*(ch.length-1);
+  let s = -total/2;   // מרחק לאורך הקשת, מימין לשמאל
+  return '<g aria-hidden="true">'+ch.map((c,i)=>{ const mid=s+ws[i]/2; s+=ws[i]+gap;
+    const a=Math.PI/2 + mid/r, x=100+r*Math.cos(a), y=100-r*Math.sin(a), rot=90-a*180/Math.PI;
+    return `<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-size="${fs}" font-weight="600" fill="var(--onpc)" text-anchor="middle" transform="rotate(${rot.toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})">${esc(c)}</text>`; }).join('')+'</g>';
+}
+/* מקטין טקסט בתוך SVG עד שהוא נכנס לרוחב המותר */
+function fitPills(root=document){
+  root.querySelectorAll('.pill2 .tx b').forEach(el=>{ let fs=16; el.style.fontSize=''; while (el.scrollWidth>el.clientWidth+1 && fs>13){ fs--; el.style.fontSize=fs+'px'; } });
+}
+function fitSvg(root=document){ fitPills(root);
+  root.querySelectorAll('svg text[data-max]').forEach(el=>{ let fs=parseFloat(el.getAttribute('font-size')), mx=+el.dataset.max, g=0;
+    while (el.getComputedTextLength()>mx && fs>8 && g++<40){ fs-=1; el.setAttribute('font-size',fs); } });
+}
+function ringFor(H, p){
+  const tid = H.ring!=='total' && findTrack(H.ring) ? H.ring : null;
+  return ringSVG(stats(p, tid), p, tid ? findTrack(tid).unit || t('P-100') : t('P-061'));
+}
+
+/* --- כרטיסים --- */
+function defaultHome(){
+  const act = S.tracks.filter(x=>x.status==='active');
+  const q = act.filter(x=>x.unit && !x.custom).sort((a,b)=>trackTotal(b.id)-trackTotal(a.id)), d = act.filter(x=>!x.unit);
+  const tiles = [q[0]&&'tr:'+q[0].id, q[1]&&'tr:'+q[1].id, 'credits', 'community', 'bonus', q[2]&&'tr:'+q[2].id, d[0]&&'tr:'+d[0].id];
+  return {view:'std', ring:'total', tiles: tiles.map(x=>x||null), sec:[['today',1],['yesterday',1]], order:[]};
+}
+const H = () => S.home || (S.home = defaultHome());
+const unitWord = tr => tr.unit || t('P-100');
+const commOn = () => S.online && S.view.today!=='lowcount' && S.community>=RULES.counterFloor;
+function tileAvail(id){
+  if (!id) return false;
+  if (id==='community') return commOn();
+  if (id==='bonus') return !!activeBonus();
+  if (id.startsWith('tr:')){ const tr=findTrack(id.slice(3)); return !!tr && tr.status!=='archived'; }
+  return true;
+}
+function tileHTML(id, p, edit=''){
+  let cls='', ico='star', small='', big='', fill=null, click='';
+  if (id.startsWith('tr:')){
+    const tr = findTrack(id.slice(3)); if (!tr) return '';
+    const st = stats(p, tr.id); ico = tr.custom?'person':CAT_IC[tr.ci]||'star'; small = esc(tr.name);
+    big = p==='all' && tr.goal ? `${fmt(st.cur)} / ${fmt(tr.goal)}` : `${num(st.cur)} ${esc(unitWord(tr))}`;
+    fill = Math.min(fracOf(st),1)*100;
+    click = tr.unit ? `openQty(findTrack('${tr.id}'),tk())` : `openReport()`;
+  } else if (id==='credits'){
+    cls='t'; ico='stars'; small=t('P-003'); click=`go('credits')`;
+    if (p==='all') big = fmt(available());
+    else { const from = p==='day'?tk():key(startOf(p)); big = fmt(S.ledger.filter(l=>l.k>=from && l.k<=tk() && (l.src==='report'||l.src==='correction')).reduce((a,l)=>a+l.amt,0)); }
+  } else if (id==='community'){ ico='groups'; small=t('P-097'); big = commOn()? num(S.community) : '<span style="font-weight:500;font-size:13px">'+t('P-111')+'</span>'; }
+  else if (id==='bonus'){ const b=activeBonus(); cls='t'; ico='bolt'; small=t('P-098'); big = b ? t('P-099',{N:fmt(b.mult),'תאריך':hdate(parse(b.to))}) : '<span style="font-weight:500;font-size:13px">'+t('P-110')+'</span>'; }
+  const inner = `<span class="clip">${fill!=null?`<span class="fill" style="width:${fill.toFixed(0)}%"></span>`:''}</span><span class="ico">${ic(ico, cls==='t')}</span><span class="tx"><small>${small}</small><b>${big}</b></span>${edit}`;
+  return edit || !click ? `<div class="pill2 ${cls}">${inner}</div>` : `<button class="pill2 ${cls}" onclick="${click}">${inner}</button>`;
+}
+function visibleTiles(Hh){
+  const n = Hh.view==='exp' ? 7 : 3;
+  return Hh.tiles.slice(0,n).filter(tileAvail);
+}
+
+/* --- המסך --- */
+const byOrder = list => { const o=H().order; return list.slice().sort((a,b)=>{ const ia=o.indexOf(a.id), ib=o.indexOf(b.id); return (ia<0?999:ia)-(ib<0?999:ib); }); };
+function cmpLine(p, st){
+  const N = v => '<b>'+fmt(v)+'</b>';
+  if (p==='all') return t('P-073',{N:N(st.ref-st.cur), M:N(st.ref)});
+  if (p==='day'){
+    if (st.ref==null) return t('P-074');
+    if (st.cur<st.ref) return t('P-067',{N:N(st.ref-st.cur)});
+    return st.cur===st.ref ? t('P-069') : t('P-068',{N:N(st.cur-st.ref)});
+  }
+  if (!st.ref && !st.cur) return '';
+  if (st.cur<st.ref) return t('P-070',{N:N(st.ref-st.cur),'תקופה':PREV[p]});
+  return st.cur===st.ref ? t('P-072',{'תקופה':PREV[p]}) : t('P-071',{N:N(st.cur-st.ref),'תקופה':PREV[p]});
+}
+function secToday(){
+  const list = byOrder(S.tracks.filter(x=>x.status==='active' || E(x.id,tk())));
+  const qty = list.filter(x=>x.unit), taps = list.filter(x=>!x.unit);
+  if (!list.length) return `<div class="empty"><div class="empty art">${shape(5,.15,'var(--sfh)')}</div><button class="btn" onclick="go('catalog')">${ic('add')}${t('T-024')}</button></div>`;
+  return qty.map(tr=>{ const e=E(tr.id,tk()), q=e?.q||0;
+      return `<div class="qcard ${q?'done':''}"><button class="nm" data-open="${tr.id}" aria-label="${esc(tr.name)}"><b>${esc(tr.name)}</b><span>${num(trackTotal(tr.id))} ${esc(tr.unit)}${e?.pend?' · '+t('T-005'):''}</span></button>
+        <button class="big" data-open="${tr.id}">${num(q)}<small>${esc(tr.unit)}</small></button>
+        <button class="plus" data-plus="${tr.id}" aria-label="${t('T-027',{N:tr.step})} ${esc(tr.unit)}">${ic('add')}${iso(tr.step)}</button></div>`; }).join('')
+    + (taps.length?`<div class="bgrid">${taps.map(tr=>{ const e=E(tr.id,tk()), q=e?.q||0;
+      return `<button class="bcard ${q?'done':''}" data-tap="${tr.id}" aria-pressed="${!!q}"><span class="col" style="flex:1;align-items:flex-start;min-width:0"><b>${esc(tr.name)}</b><span class="lab">${num(trackEvents(tr.id))} ${t('P-100')}${e?.pend?' · '+t('T-005'):''}</span></span><span class="ck">${ic('check')}</span></button>`; }).join('')}</div>`:'')
+    + `<button class="btn tonal w" style="margin-top:12px" onclick="go('catalog')">${ic('add')}${t('T-024')}</button>`;
+}
+const waveSep = () => `<svg viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5 ${Array.from({length:61},(_,i)=>`L${i*2} ${(5+3*Math.sin(i*2/3.2)).toFixed(2)}`).join(' ')}" fill="none" stroke="var(--olv)" stroke-width="2" stroke-linecap="round"/></svg>`;
+function secYesterday(){
+  const y = key(addD(TODAY,-1));
+  const rows = byOrder(S.tracks.filter(tr=>E(tr.id,y)?.q));
+  if (!rows.length) return '';
+  return `<div class="wsep">${waveSep()}${t('P-087')}${waveSep()}</div><div class="y2">${rows.slice(0,6).map(tr=>`<div class="ycard"><small>${esc(tr.name)}</small><b>${fmt(E(tr.id,y).q)}</b><span>${esc(unitWord(tr))}</span></div>`).join('')}</div>`;
+}
+const secCommunity = () => commOn() ? `<div class="community">${ic('groups')}<span>${t('T-020',{N:'<b>'+fmt(S.community)+'</b>'})}</span></div>` : '';
+function secPrize(){
+  const av = available(), live = S.prizes.filter(p=>p.status!=='paused' && p.status!=='draft' && p.stock>0);
+  if (!live.length) return '';
+  const above = live.filter(p=>p.price>av).sort((a,b)=>a.price-b.price)[0];
+  const p = above || live.sort((a,b)=>b.price-a.price)[0], ready = !above;
+  return `<button class="nearp" onclick="go('credits')"><span class="pic">${ic(p.ic,1)}</span><span class="col"><b>${esc(p.name)}</b>${ready?'':wavy(av/p.price*100)}<span class="lab">${ready?t('P-105'):t('P-104',{N:fmt(p.price-av)})}</span></span>${ic('chevron_left')}</button>`;
+}
+const SEC = {today:secToday, yesterday:secYesterday, community:secCommunity, prize:secPrize};
+
+function sToday(){
+  const Hh = H(), p = hp(), tiles = visibleTiles(Hh);
+  const tid = Hh.ring!=='total' && findTrack(Hh.ring) ? Hh.ring : null, st = stats(p, tid);
+  const b = activeBonus();
+  const burst = S.anim ? ' burst' : ''; S.anim = false;
+  const bonus = b ? `<div class="bonus"><div class="star">${shape(8,.16,'var(--t)')}</div><div class="tm">${t('T-025',{N:fmt(b.mult),'תאריך':hdate(parse(b.to)),'נותן חסות':SPONSORS[b.sp]})}</div></div>` : '';
+  const body = Hh.sec.filter(s=>s[1]).map(s=>SEC[s[0]]()).join('');
+  after(bindCards); after(()=>fitSvg($('app')));
+  return `<section class="screen">
+    <div class="hbar"><button class="dt" onclick="go('journal')" aria-label="${t('T-031')}"><b>${hdate(TODAY,true)}</b><span class="lab">${HW.format(TODAY)} · ${iso(GF.format(TODAY))}</span></button>${settingsBtn}</div>
+    <div class="scroll" style="padding-bottom:100px">
+      <div class="top2"><div class="hring${burst}">${ringSVG(st, p, tid ? unitWord(findTrack(tid)) : t('P-061'))}</div>
+        <div class="pills">${tiles.slice(0,3).map(x=>tileHTML(x,p)).join('')}</div></div>
+      ${tiles.length>3?`<div class="xgrid">${tiles.slice(3).map(x=>tileHTML(x,p)).join('')}</div>`:''}
+      <div class="per" role="group">${HP.map(([k,l])=>`<button aria-pressed="${p===k}" onclick="S.sel.hp='${k}';render()">${t(l)}</button>`).join('')}</div>
+      <p class="cmp">${cmpLine(p, st)}</p>
+      <div class="acts"><button class="btn" onclick="openReport()">${ic('add')}${t('P-075')}</button><button class="btn" onclick="go('journal')">${ic('calendar_month')}${t('T-031')}</button><button class="ib" onclick="openHomeEdit()" aria-label="${t('P-076')}">${ic('edit')}</button></div>
+      ${bonus}
+      <div class="sheet2">${body}</div>
+    </div></section>`;
+}
+function openReport(){
+  const list = byOrder(S.tracks.filter(x=>x.status==='active'));
+  openSheet(`<h3 class="tl" style="margin-bottom:12px">${t('P-103')}</h3>${list.length?`<div class="list">${list.map(tr=>{ const q=E(tr.id,tk())?.q||0;
+    const trail = tr.unit ? `<button class="btn sm ${q?'tert':'tonal'}" onclick="openQty(findTrack('${tr.id}'),tk())">${fmt(q)} ${esc(tr.unit)}</button>`
+      : `<button class="sw" role="switch" aria-checked="${!!q}" aria-label="${esc(tr.name)}" onclick="record(findTrack('${tr.id}'),tk(),${q?0:1});openReport()"><i></i></button>`;
+    return `<div class="li"><span class="lead">${ic(tr.custom?'person':CAT_IC[tr.ci]||'star')}</span><span class="txt"><b>${esc(tr.name)}</b><span>${esc(tr.cat)}</span></span>${trail}</div>`; }).join('')}</div>`
+    : `<button class="btn w" onclick="go('catalog')">${ic('add')}${t('T-024')}</button>`}`);
+}
+
+/* --- עריכת מסך הבית --- */
+function openHomeEdit(){ S.hdraft = JSON.parse(JSON.stringify(H())); go('homeEdit'); }
+const D = () => S.hdraft || (S.hdraft = JSON.parse(JSON.stringify(H())));
+function sHomeEdit(){
+  const d = D(), p = hp(), n = d.view==='exp'?7:3;
+  const slot = i => { const id=d.tiles[i];
+    return id && findTile(id) ? tileHTML(id,p,`<button class="badgeb" onclick="hRemove(${i})" aria-label="הסרה">${ic('remove')}</button>`) : `<div class="slot">${t('P-107')}</div>`; };
+  const used = new Set(d.tiles.slice(0,n).filter(Boolean));
+  const cands = [...byOrder(S.tracks.filter(x=>x.status==='active')).map(x=>'tr:'+x.id), 'credits'];
+  const rtid = d.ring!=='total' && findTrack(d.ring) ? d.ring : null;
+  const trackOpt = rtid || (S.tracks.find(x=>x.status==='active' && x.unit)?.id);
+  const secName = {today:['P-085','P-086'], yesterday:['P-087','P-088'], community:['P-089','P-090'], prize:['P-091','P-092']};
+  after(()=>{ fitSvg($('app')); dragList('secl', i=>d.sec, a=>d.sec=a); dragList('ordl', ()=>d.order, a=>d.order=a); });
+  return `<section class="screen">
+    <div class="edh"><button class="ib" onclick="S.hdraft=null;back()" aria-label="חזרה">${ic('arrow_forward')}</button><h1>${t('P-076')}</h1><button class="btn" onclick="hSave()">${t('P-077')}</button></div>
+    <div class="scroll ed">
+      <div class="top2"><div class="hring">${ringSVG(stats(p,rtid),p,rtid?unitWord(findTrack(rtid)):t('P-061'))}<button class="badgeb" onclick="document.getElementById('bigs').scrollIntoView({behavior:'smooth',block:'center'})" aria-label="${t('P-081')}">${ic('swap_horiz')}</button></div>
+        <div class="pills">${[0,1,2].map(slot).join('')}</div></div>
+      ${d.view==='exp'?`<div class="xgrid">${[3,4,5,6].map(slot).join('')}</div>`:''}
+      <div class="vt" role="group"><button aria-pressed="${d.view==='std'}" onclick="D().view='std';render()">${ic(d.view==='std'?'check':'view_agenda')}${t('P-078',{N:iso(3)})}</button><button aria-pressed="${d.view==='exp'}" onclick="D().view='exp';render()">${ic(d.view==='exp'?'check':'grid_view')}${t('P-079',{N:iso(7)})}</button></div>
+      <h2 class="edsect">${t('P-080')}</h2>
+      <div class="addg">${cands.map(id=>{ const u=used.has(id);
+        return u ? tileHTML(id,p,'').replace('class="pill2','class="pill2 used').replace(/<b>.*?<\/b>/, '<b>'+t('P-096')+'</b>')
+          : tileHTML(id,p,`<button class="badgeb add" onclick="hAdd('${id}')" aria-label="הוספה">${ic('add')}</button>`); }).join('')}</div>
+      <h2 class="edsect" id="bigs">${t('P-081')}</h2>
+      <div class="bigs">
+        <button aria-pressed="${!rtid}" onclick="D().ring='total';render()"><span class="hring">${ringSVG(stats(p,null),p,t('P-061'))}</span>${t('P-082')}<span class="lab2"></span>${!rtid?`<span class="badgeb add">${ic('check')}</span>`:''}</button>
+        ${trackOpt?`<button aria-pressed="${!!rtid}" onclick="pickRingTrack()"><span class="hring">${ringSVG(stats(p,trackOpt),p,unitWord(findTrack(trackOpt)))}</span>${t('P-083')}<span class="lab2">${esc(findTrack(trackOpt).name)}</span>${rtid?`<span class="badgeb add">${ic('check')}</span>`:''}</button>`:''}
+      </div>
+      <h2 class="edsect">${t('P-084')}</h2>
+      <div class="secl" id="secl">${d.sec.map(([k,on],i)=>`<div class="r" data-i="${i}"><span class="h" aria-label="גרירה">${ic('drag_indicator')}</span><span class="tx2"><b>${t(secName[k][0])}</b><small>${t(secName[k][1])}</small></span><button class="sw" role="switch" aria-checked="${!!on}" aria-label="${t(secName[k][0])}" onclick="D().sec[${i}][1]=${on?0:1};render()"><i></i></button></div>`).join('')}</div>
+      <h2 class="edsect">${t('P-093')}</h2>
+      <div class="secl" id="ordl">${byOrderD(d).map(tr=>`<div class="r" data-id="${tr.id}"><span class="h" aria-label="גרירה">${ic('drag_indicator')}</span><span class="tx2"><b>${esc(tr.name)}</b><small>${esc(unitWord(tr))}</small></span></div>`).join('')}</div>
+      <div style="text-align:center;margin:18px 0 24px"><button class="btn txt" onclick="S.hdraft=defaultHome();render();snack(t('T-003'))">${ic('restart_alt')}${t('P-094')}</button></div>
+    </div></section>`;
+}
+const findTile = id => id && (!id.startsWith('tr:') || findTrack(id.slice(3)));
+const byOrderD = d => S.tracks.filter(x=>x.status==='active').sort((a,b)=>{ const ia=d.order.indexOf(a.id), ib=d.order.indexOf(b.id); return (ia<0?999:ia)-(ib<0?999:ib); });
+function hRemove(i){ D().tiles[i]=null; render(); }
+function hAdd(id){ const d=D(), n=d.view==='exp'?7:3; const i=d.tiles.slice(0,n).findIndex(x=>!x||!findTile(x)); if (i<0) return snack(t('P-095'),'err'); d.tiles[i]=id; render(); }
+function hSave(){ if (S.saveResult==='fail'){ snack(t('T-004'),'err'); return; } S.home=D(); S.hdraft=null; back(); snack(t('P-101')); }
+function pickRingTrack(){
+  const q = S.tracks.filter(x=>x.status==='active' && x.unit);
+  openSheet(`<h3 class="tl" style="margin-bottom:12px">${t('P-102')}</h3><div class="list">${q.map(tr=>`<button class="li" onclick="D().ring='${tr.id}';closeSheet();render()"><span class="lead">${ic(tr.custom?'person':CAT_IC[tr.ci]||'star')}</span><span class="txt"><b>${esc(tr.name)}</b><span>${num(trackTotal(tr.id))} ${esc(tr.unit)}</span></span>${D().ring===tr.id?ic('check'):''}</button>`).join('')}</div>`);
+}
+/* גרירה לסידור: מחזיקים את הידית וגוררים למעלה או למטה */
+function dragList(id, get, set){
+  const box=$(id); if (!box) return;
+  box.querySelectorAll('.h').forEach(h=>h.onpointerdown=e=>{
+    const row=h.closest('.r'); row.classList.add('drag'); h.setPointerCapture(e.pointerId); e.preventDefault();
+    h.onpointermove=ev=>{ const rows=[...box.children].filter(r=>r!==row);
+      const tgt = rows.find(r=>{ const b=r.getBoundingClientRect(); return ev.clientY>b.top && ev.clientY<b.bottom; });
+      if (!tgt) return; const b=tgt.getBoundingClientRect();
+      box.insertBefore(row, ev.clientY < b.top+b.height/2 ? tgt : tgt.nextSibling); };
+    h.onpointerup=h.onpointercancel=()=>{ h.onpointermove=null; row.classList.remove('drag');
+      const rows=[...box.children];
+      if (id==='secl'){ const old=get(); set(rows.map(r=>old[+r.dataset.i])); } else set(rows.map(r=>r.dataset.id));
+      render(); };
+  });
+}
+SCREENS.homeEdit = sHomeEdit;
+
+/* ===== מוסיף · שכבת האפליקציה =====
+   כל הנתונים נשמרים במכשיר בלבד (localStorage). אין חשבון, אין שרת, אין מעקב.
+   הקובץ הזה בא אחרי קבצי המסכים, ומחליף את לוח המצבים של הפרוטוטייפ. */
+const APP_VERSION = '2.0.0';
+const STORE_KEY = 'mosif.v2';
+const REPO_URL = 'https://github.com/pinywinner/mosif';
+
+Object.assign(TEXTS, {
+  'A-001':{n:'חנות הפרסים תיפתח כשיצטרפו נותני חסות. הקרדיטים שלך נשמרים ומחכים לך.'},
+  'A-002':{n:'מראה'},'A-003':{n:'לפי המכשיר'},'A-004':{n:'בהיר'},'A-005':{n:'כהה'},
+  'A-006':{n:'פנייה'},'A-007':{n:'זכר'},'A-008':{n:'נקבה'},'A-009':{n:'ללא'},
+  'A-010':{n:'גיבוי הנתונים'},'A-011':{n:'שחזור מגיבוי'},'A-012':{n:'ייצוא לטבלה (CSV)'},
+  'A-013':{n:'כל הנתונים נשמרים רק במכשיר שלך. אין חשבון, אין שרת ואין מעקב. כדאי לשמור גיבוי מדי פעם.'},
+  'A-014':{n:'גרסה [N]'},'A-015':{n:'קוד המקור ב-GitHub'},
+  'A-016':{n:'הגיבוי שוחזר'},'A-017':{n:'הקובץ הזה לא נראה כמו גיבוי של מוסיף'},
+  'A-018':{n:'שחזור ימחק את מה שיש עכשיו במכשיר ויחליף אותו בגיבוי.'},'A-019':{n:'שחזור'},
+  'A-020':{n:'הקובץ נשמר'},'A-021':{n:'נתונים ופרטיות'},'A-022':{n:'הקובץ לא נשמר'},
+});
+
+/* --- מצב התחלתי: ריק, בלי נתוני דמו --- */
+function freshState(){
+  return {
+    screen:'welcome', prev:[], gender:'n', theme:'light', themePref:'system', online:true, saveResult:'ok', account:false,
+    onboarded:false, bonus:null, remind:false, bonusNotif:false, lock:false, community:0,
+    tracks:[], entries:{}, ledger:[], redeemed:[], prizes:[], home:null,
+    view:{}, sel:{date:key(TODAY), period:'all', hp:'day', tstatus:'active', search:'', openCat:null, recapMonth:null, slide:0, from:null, to:null},
+    admin:{tab:'params', role:'main', draft:{}, pendingApproval:false}, deliveryFail:false, raceSoldOut:false,
+  };
+}
+const KEEP = ['tracks','entries','ledger','redeemed','onboarded','gender','themePref','home'];
+function loadState(){
+  const s = freshState();
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw){ const d = JSON.parse(raw); KEEP.forEach(k=>{ if (d[k]!==undefined) s[k]=d[k]; }); if (d.hp) s.sel.hp=d.hp; if (s.onboarded) s.screen='today'; }
+  } catch(e){}
+  return s;
+}
+function saveState(){
+  try { const d={v:1, savedAt:new Date().toISOString(), hp:S.sel.hp}; KEEP.forEach(k=>d[k]=S[k]); localStorage.setItem(STORE_KEY, JSON.stringify(d)); return true; }
+  catch(e){ return false; }
+}
+function applyTheme(){
+  const dark = S.themePref==='dark' || (S.themePref==='system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  S.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.theme = S.theme;
+  try { window.MosifAndroid && MosifAndroid.setDark(dark); } catch(e){}
+}
+
+/* --- מה שהיה בפרוטוטייפ ואין לו מקום באפליקציה --- */
+function renderPanel(){}
+const livePrizes = () => S.prizes.filter(p=>!p.status || p.status==='live');
+function renderAdmin(){}
+
+/* --- ברירת מחדל למסך הבית (HM-05), בלי כרטיסים שדורשים שרת --- */
+function defaultHome(){
+  const act = S.tracks.filter(x=>x.status==='active');
+  const q = act.filter(x=>x.unit && !x.custom).sort((a,b)=>trackTotal(b.id)-trackTotal(a.id)), d = act.filter(x=>!x.unit);
+  const list = [q[0]&&'tr:'+q[0].id, q[1]&&'tr:'+q[1].id, 'credits', q[2]&&'tr:'+q[2].id, d[0]&&'tr:'+d[0].id, q[3]&&'tr:'+q[3].id, d[1]&&'tr:'+d[1].id].filter(Boolean);
+  while (list.length<7) list.push(null);
+  return {view:'std', ring:'total', tiles:list.slice(0,7), sec:[['today',1],['yesterday',1]], order:[]};
+}
+/* מסלול שנוסף אחרי שמסך הבית נקבע: נכנס למקום הפנוי הראשון */
+const _addTrack = addTrack;
+addTrack = function(cid){ _addTrack(cid); const h=S.home; if (!h) return; const id='tr:'+cid; if (h.tiles.includes(id)) return; const n=h.view==='exp'?7:3, i=h.tiles.slice(0,n).findIndex(x=>!x||!tileAvail(x)); if (i>=0){ h.tiles[i]=id; saveState(); } };
+
+/* --- שמירה אחרי כל שינוי --- */
+const _render = render;
+render = function(){ _render(); if (!saveState()) snack(t('T-004'),'err'); };
+
+/* --- תאריך אמיתי, ומעבר יום כשהאפליקציה פתוחה --- */
+const dayNow = () => { const d=new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+function checkDay(){ const d=dayNow(); if (key(d)!==key(TODAY)){ TODAY=d; S.sel.date=key(d); render(); } }
+setInterval(checkDay, 60000);
+document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) checkDay(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', ()=>{ applyTheme(); render(); });
+
+/* --- כפתור "חזרה" של Android --- */
+window.mosifBack = function(){
+  if ($('sheet').classList.contains('on') || $('dialog').classList.contains('on')){ closeSheet(); return true; }
+  if (S.screen==='homeEdit'){ S.hdraft=null; back(); return true; }
+  if (S.screen==='recap'){ go('progress', false); return true; }
+  if (S.prev.length){ back(); return true; }
+  if (S.onboarded && S.screen!=='today'){ go('today', false); return true; }
+  return false;
+};
+
+/* --- קבצים: גיבוי, שחזור, CSV --- */
+function saveFile(name, mime, text){
+  if (window.MosifAndroid && MosifAndroid.saveFile){ MosifAndroid.saveFile(name, mime, text); return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:mime})); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000); snack(t('A-020'));
+}
+window.mosifFileSaved = ok => snack(t(ok?'A-020':'A-022'), ok?'':'err');
+const stamp = () => key(TODAY);
+function backupNow(){
+  const d={app:'mosif', v:1, exportedAt:new Date().toISOString(), hp:S.sel.hp}; KEEP.forEach(k=>d[k]=S[k]);
+  saveFile(`mosif-backup-${stamp()}.json`, 'application/json', JSON.stringify(d,null,1));
+}
+function csvNow(){
+  const q = v => '"'+String(v).replace(/"/g,'""')+'"';
+  const rows = [['תאריך','תאריך עברי','מסלול','כמות','יחידה','קרדיטים']];
+  Object.entries(S.entries).sort().forEach(([id,e])=>{ const [tid,k]=id.split('|'), tr=findTrack(tid); if (!tr||!e.q) return;
+    rows.push([k, hdate(parse(k),true), tr.name, e.q, tr.unit||t('P-100'), e.cr||0]); });
+  saveFile(`mosif-${stamp()}.csv`, 'text/csv', '﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'));
+}
+function restorePick(){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='application/json,.json';
+  inp.onchange=()=>{ const f=inp.files[0]; if (!f) return; const r=new FileReader();
+    r.onload=()=>{ let d; try{ d=JSON.parse(r.result); }catch(e){}
+      if (!d || d.app!=='mosif' || !Array.isArray(d.tracks) || typeof d.entries!=='object') return snack(t('A-017'),'err');
+      dialog('restore', t('A-011'), t('A-018'), [[t('P-004'),closeSheet],[t('A-019'),()=>{ closeSheet();
+        KEEP.forEach(k=>{ if (d[k]!==undefined) S[k]=d[k]; }); if (d.hp) S.sel.hp=d.hp; S.prev=[]; applyTheme(); snack(t('A-016')); go(S.onboarded?'today':'welcome', false); },'']]); };
+    r.readAsText(f); };
+  inp.click();
+}
+
+/* --- 3.11 הגדרות (גרסת אפליקציה: בלי חשבון ובלי שרת) --- */
+function sSettings(){
+  const seg = (cur, opts, fn) => `<div class="bgroup" role="group" style="margin:0;width:100%">${opts.map(([v,l])=>`<button aria-pressed="${cur===v}" onclick="${fn}('${v}')">${t(l)}</button>`).join('')}</div>`;
+  return `<section class="screen">${topbar(t('T-055'))}
+    <div class="scroll">
+      <p class="sect">${t('A-002')}</p>${seg(S.themePref,[['system','A-003'],['light','A-004'],['dark','A-005']],'setThemePref')}
+      <p class="sect">${t('A-006')}</p>${seg(S.gender,[['m','A-007'],['f','A-008'],['n','A-009']],'setGender')}
+      <p class="sect">${t('A-021')}</p>
+      <div class="card" style="font-size:14px;line-height:20px;color:var(--onv)">${t('A-013')}</div>
+      <div class="list">
+        <button class="li" onclick="backupNow()"><span class="lead">${ic('download')}</span><span class="txt"><b>${t('A-010')}</b></span></button>
+        <button class="li" onclick="restorePick()"><span class="lead">${ic('upload')}</span><span class="txt"><b>${t('A-011')}</b></span></button>
+        <button class="li" onclick="csvNow()"><span class="lead">${ic('table')}</span><span class="txt"><b>${t('A-012')}</b></span></button>
+        <button class="li" onclick="wipeAsk()" style="color:var(--e)"><span class="lead" style="background:var(--ec);color:var(--onec)">${ic('delete')}</span><span class="txt"><b>${t('P-038')}</b></span></button>
+      </div>
+      <div class="list">
+        <button class="li" onclick="openLink('${REPO_URL}')"><span class="lead">${ic('code')}</span><span class="txt"><b>${t('A-015')}</b><span>${t('A-014',{N:iso(APP_VERSION)})}</span></span>${ic('open_in_new')}</button>
+      </div>
+    </div></section>`;
+}
+function setThemePref(v){ S.themePref=v; applyTheme(); render(); }
+function setGender(v){ S.gender=v; render(); }
+function openLink(u){ if (window.MosifAndroid && MosifAndroid.openUrl) MosifAndroid.openUrl(u); else window.open(u,'_blank','noopener'); }
+
+/* --- הפעלה --- */
+S = loadState();
+applyTheme();
+render();
+
+</script>
+</body>
+</html>

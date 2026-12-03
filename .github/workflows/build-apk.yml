@@ -1,0 +1,51 @@
+name: בניית APK
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'web/**', 'tools/**', 'signing/**', '*.gradle.kts', 'gradle/**', '.github/workflows/build-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: בניית אפליקציית הווב
+        run: python3 tools/build_web.py
+
+      - name: בניית APK חתום
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          cp app/build/outputs/apk/release/app-release.apk Mosif.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mosif-apk
+          path: Mosif.apk
+
+      - name: פרסום גרסה להורדה
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: מוסיף ${{ env.VERSION }}
+          make_latest: true
+          files: Mosif.apk
+          body: |
+            להורדה: Mosif.apk למטה, תחת Assets.
+            ההתקנה דורשת לאשר "התקנה ממקורות לא ידועים" לדפדפן או למנהל הקבצים.
+            כל הנתונים נשמרים רק בטלפון שלך. פרטים מלאים ב-README.
