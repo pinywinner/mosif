@@ -1,3 +1,5 @@
+<div dir="rtl">
+
 # מוסיף
 
 **אפליקציה ל-Android למעקב אחרי לימוד, תפילה ומעשים טובים, שסופרת את מה שהוספת ולא את מה שהחסרת.**
@@ -89,6 +91,8 @@
 
 האפליקציה היא אפליקציית ווב בקובץ HTML אחד, עטופה במעטפת Android דקה (WebView).
 
+<div dir="ltr">
+
 ```
 web/src/            קוד המסכים (HTML, CSS ו-JavaScript בלי ספריות חיצוניות)
   p1.html           מבנה, עיצוב Material 3 Expressive, משתני צבע לבהיר ולכהה
@@ -103,6 +107,8 @@ signing/            מפתח החתימה של הגרסאות הציבוריות
 design/             האייקון בפורמט SVG
 ```
 
+</div>
+
 - **שמירה:** `localStorage` בתוך ה-WebView. הדף נטען מכתובת מקומית (`WebViewAssetLoader`), כך שהנתונים נשמרים בין הפעלות.
 - **עיצוב:** Material 3 Expressive: צורות "עוגייה", פסי התקדמות גליים, אנימציות קפיץ, גופן Rubik ואייקוני Material Symbols Rounded. הכול כלול בתוך ה-APK.
 - **תאריכים:** לוח שנה עברי מובנה של הדפדפן (`Intl`), עם מספרים בגימטריה.
@@ -110,10 +116,14 @@ design/             האייקון בפורמט SVG
 
 ### בנייה בעצמך
 
+<div dir="ltr">
+
 ```sh
 python3 tools/build_web.py      # בונה את אפליקציית הווב
 ./gradlew assembleRelease       # JDK 17 ו-Android SDK 35
 ```
+
+</div>
 
 ה-APK נוצר ב-`app/build/outputs/apk/release/app-release.apk`. בכל דחיפה ל-`main`, GitHub Actions בונה APK חתום ומפרסם אותו בעמוד הגרסאות.
 
@@ -143,3 +153,5 @@ python3 tools/build_web.py      # בונה את אפליקציית הווב
   - גיבוי ושחזור.
   - מצב כהה ופנייה מותאמת.
 - **0.1.0:** גרסה ראשונה ב-Kotlin וב-Jetpack Compose. הקוד שלה זמין בהיסטוריית ה-commits.
+
+</div>
