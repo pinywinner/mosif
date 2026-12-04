@@ -2,7 +2,7 @@
 /* ===== מוסיף · שכבת האפליקציה =====
    כל הנתונים נשמרים במכשיר בלבד (localStorage). אין חשבון, אין שרת, אין מעקב.
    הקובץ הזה בא אחרי קבצי המסכים, ומחליף את לוח המצבים של הפרוטוטייפ. */
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.2.1';
 const STORE_KEY = 'mosif.v2';
 const REPO_URL = 'https://github.com/pinywinner/mosif';
 
@@ -15,7 +15,7 @@ Object.assign(TEXTS, {
   'A-014':{n:'גרסה [N]'},'A-015':{n:'קוד המקור ב-GitHub'},
   'A-016':{n:'הגיבוי שוחזר'},'A-017':{n:'הקובץ הזה לא נראה כמו גיבוי של מוסיף'},
   'A-018':{n:'שחזור ימחק את מה שיש עכשיו במכשיר ויחליף אותו בגיבוי.'},'A-019':{n:'שחזור'},
-  'A-020':{n:'הקובץ נשמר'},'A-021':{n:'נתונים ופרטיות'},'A-022':{n:'הקובץ לא נשמר'},
+  'A-020':{n:'הקובץ נשמר'},'A-023':{n:'כללי'},'A-021':{n:'נתונים ופרטיות'},'A-022':{n:'הקובץ לא נשמר'},
 });
 
 /* --- מצב התחלתי: ריק, בלי נתוני דמו --- */
@@ -114,9 +114,10 @@ function restorePick(){
 function sSettings(){
   const seg = (cur, opts, fn) => `<div class="bgroup" role="group" style="margin:0;width:100%">${opts.map(([v,l])=>`<button aria-pressed="${cur===v}" onclick="${fn}('${v}')">${t(l)}</button>`).join('')}</div>`;
   return `<section class="screen">${topbar(t('T-055'))}
-    <div class="scroll">
+    <div class="scroll" style="padding-bottom:32px">
       <p class="sect">${t('A-002')}</p>${seg(S.themePref,[['system','A-003'],['light','A-004'],['dark','A-005']],'setThemePref')}
       <p class="sect">${t('A-006')}</p>${seg(S.gender,[['m','A-007'],['f','A-008'],['n','A-009']],'setGender')}
+      <p class="sect">${t('A-023')}</p>
       <div class="list"><button class="li" onclick="S.sel.intro=0;go('welcome')"><span class="lead">${ic('help')}</span><span class="txt"><b>${t('P-131')}</b></span>${ic('chevron_left')}</button><button class="li" onclick="openHomeEdit()"><span class="lead">${ic('tune')}</span><span class="txt"><b>${t('P-076')}</b></span>${ic('chevron_left')}</button></div>
       <p class="sect">${t('A-021')}</p>
       <div class="card" style="font-size:14px;line-height:20px;color:var(--onv)">${t('A-013')}</div>
