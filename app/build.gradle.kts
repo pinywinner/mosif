@@ -11,8 +11,8 @@ android {
         applicationId = "com.mosif.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "2.2.2"
+        versionCode = 8
+        versionName = "2.3.0"
     }
 
     // מפתח חתימה קבוע, כדי שגרסה חדשה תותקן מעל הקודמת בלי למחוק נתונים.
