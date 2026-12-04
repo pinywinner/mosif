@@ -152,22 +152,6 @@ const topbar = (title, {backBtn=true, actions='', large=false}={}) =>
 const settingsBtn = `<button class="ib" onclick="go('settings')" aria-label="${t('T-055')}">${ic('settings')}</button>`;
 
 /* ===== 3.1 קבלת פנים ===== */
-function sWelcome(){
-  return `<section class="screen"><div class="scroll" style="padding-top:20px;display:flex;flex-direction:column">
-    <div style="position:relative;height:300px;margin:0 -16px">
-      <div style="position:absolute;width:210px;height:210px;top:10px;inset-inline-start:20px">${shape(9,.07,'var(--pc)')}</div>
-      <div style="position:absolute;width:140px;height:140px;top:130px;inset-inline-end:28px;animation:spin 30s linear infinite reverse">${shape(4,.22,'var(--tc)')}</div>
-      <div style="position:absolute;width:96px;height:96px;top:30px;inset-inline-end:60px;animation:spin 18s linear infinite">${shape(12,.05,'var(--p)')}</div>
-      <div style="position:absolute;top:84px;inset-inline-start:84px;font-size:72px;font-weight:700;color:var(--onpc)">${iso('+1')}</div>
-      <div style="position:absolute;top:166px;inset-inline-end:76px;color:var(--ontc)">${ic('volunteer_activism',1).replace('class="ms f"','class="ms f" style="font-size:44px"')}</div>
-    </div>
-    <h1 class="disp" style="font-size:44px;line-height:50px;text-wrap:balance">${t('T-010')}</h1>
-    <p class="bl" style="margin:14px 0 8px;color:var(--onv)">${t('T-011')}</p>
-    <p class="tm" style="color:var(--p)">${t('T-002')}</p>
-    <span class="grow" style="flex:1;min-height:24px"></span>
-    <button class="btn w" onclick="go('catalog')">${t('T-012')}${ic('arrow_back')}</button>
-  </div></section>`;
-}
 
 /* ===== 3.2 קטלוג ===== */
 function sCatalog(){

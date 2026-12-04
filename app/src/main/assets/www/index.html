@@ -522,6 +522,23 @@ html,body{touch-action:manipulation}
 .pgrid .pill2.ed{overflow:visible}
 .slot.big{height:72px;border-radius:28px}
 
+/* ===== מסך הסבר בכניסה ===== */
+.intro{position:absolute;inset:0;display:flex;flex-direction:column;padding:8px 16px 24px}
+.itop{display:flex;justify-content:flex-end;min-height:48px}
+.islide{flex:1;display:flex;flex-direction:column;animation:islide .45s var(--spring)}
+@keyframes islide{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.iart{position:relative;height:300px;margin:0 -16px 8px}
+.ititle{font-size:40px;line-height:46px;text-wrap:balance;margin-top:8px}
+.ibody{margin:14px 0 0;color:var(--onv);font-size:17px;line-height:26px;text-wrap:pretty}
+.ifoot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px}
+.ifoot .btn{height:56px;padding:0 24px;font-size:16px}
+.idots{display:flex;gap:6px}
+.idots span{width:8px;height:8px;border-radius:4px;background:var(--olv);transition:width .4s var(--spring),background .2s}
+.idots span.on{width:24px;background:var(--p)}
+.itok{position:absolute;top:34px;inset-inline-end:58px;background:var(--p);color:var(--onp);font-weight:700;font-size:20px;padding:8px 14px;border-radius:20px;animation:itok 2.4s var(--spring) infinite}
+@keyframes itok{0%{transform:translate(0,40px) scale(.6);opacity:0}30%{opacity:1;transform:translate(0,0) scale(1)}70%{opacity:1}100%{transform:translate(0,-30px) scale(.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){.islide,.itok{animation:none}}
+
 /* ===== אפליקציה: מסך מלא, בלי מסגרת טלפון ובלי לוח ===== */
 html,body{height:100%;background:var(--sf,#f5fbf7);overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-select:none}
 input,textarea{user-select:text}
@@ -904,22 +921,6 @@ const topbar = (title, {backBtn=true, actions='', large=false}={}) =>
 const settingsBtn = `<button class="ib" onclick="go('settings')" aria-label="${t('T-055')}">${ic('settings')}</button>`;
 
 /* ===== 3.1 קבלת פנים ===== */
-function sWelcome(){
-  return `<section class="screen"><div class="scroll" style="padding-top:20px;display:flex;flex-direction:column">
-    <div style="position:relative;height:300px;margin:0 -16px">
-      <div style="position:absolute;width:210px;height:210px;top:10px;inset-inline-start:20px">${shape(9,.07,'var(--pc)')}</div>
-      <div style="position:absolute;width:140px;height:140px;top:130px;inset-inline-end:28px;animation:spin 30s linear infinite reverse">${shape(4,.22,'var(--tc)')}</div>
-      <div style="position:absolute;width:96px;height:96px;top:30px;inset-inline-end:60px;animation:spin 18s linear infinite">${shape(12,.05,'var(--p)')}</div>
-      <div style="position:absolute;top:84px;inset-inline-start:84px;font-size:72px;font-weight:700;color:var(--onpc)">${iso('+1')}</div>
-      <div style="position:absolute;top:166px;inset-inline-end:76px;color:var(--ontc)">${ic('volunteer_activism',1).replace('class="ms f"','class="ms f" style="font-size:44px"')}</div>
-    </div>
-    <h1 class="disp" style="font-size:44px;line-height:50px;text-wrap:balance">${t('T-010')}</h1>
-    <p class="bl" style="margin:14px 0 8px;color:var(--onv)">${t('T-011')}</p>
-    <p class="tm" style="color:var(--p)">${t('T-002')}</p>
-    <span class="grow" style="flex:1;min-height:24px"></span>
-    <button class="btn w" onclick="go('catalog')">${t('T-012')}${ic('arrow_back')}</button>
-  </div></section>`;
-}
 
 /* ===== 3.2 קטלוג ===== */
 function sCatalog(){
@@ -1579,12 +1580,64 @@ function dragList(id, get, set){
       render(); };
   });
 }
+
+/* ===== 3.1 מסך הסבר בכניסה: ארבעה שלבים (הצעה, 04.12.2026) ===== */
+Object.assign(TEXTS, {
+  'P-120':{n:'כל מעשה טוב נחשב.'},
+  'P-121':{n:'מוסיף סופרת כל דף, כל פרק וכל מעשה טוב שהוספת. לא את מה שפספסת.'},
+  'P-122':{n:'הכמות חשובה, לא הרצף.'},
+  'P-123':{n:'יום בלי דיווח לא מוחק כלום. כל מה שנצבר נשאר, והטבעת משווה רק אותך לעצמך: לממוצע שלך ולשבוע שעבר שלך.'},
+  'P-124':{n:'מוסיפים בלחיצה.'},
+  'P-125':{n:'"+" למסלול של כמות, וי למעשה טוב. שכחת לדווח? אפשר להשלים ביומן עד 7 ימים אחורה.'},
+  'P-126':{n:'קרדיטים, והכל נשאר אצלך.'},
+  'P-127':{n:'על כל הוספה נצברים קרדיטים. הפרסים יגיעו רק מתורמים ומנותני חסות, אף פעם לא מהכסף שלך. כל הנתונים נשמרים רק בטלפון.'},
+  'P-128':{n:'דילוג'},'P-129':{n:'הבא'},'P-130':{n:'בחירת המסלולים'},'P-131':{n:'איך מוסיף עובדת'},'P-132':{n:'סגירה'},
+});
+const INTRO = [['P-120','P-121'],['P-122','P-123'],['P-124','P-125'],['P-126','P-127']];
+function introArt(i){
+  if (i===0) return `<div class="iart">
+      <div style="position:absolute;width:200px;height:200px;top:14px;inset-inline-start:24px">${shape(9,.07,'var(--pc)')}</div>
+      <div style="position:absolute;width:128px;height:128px;top:128px;inset-inline-end:30px;animation:spin 30s linear infinite reverse">${shape(4,.22,'var(--tc)')}</div>
+      <div style="position:absolute;width:88px;height:88px;top:30px;inset-inline-end:62px;animation:spin 18s linear infinite">${shape(12,.05,'var(--p)')}</div>
+      <div style="position:absolute;top:80px;inset-inline-start:82px;font-size:72px;font-weight:700;color:var(--onpc)">${iso('+1')}</div>
+      <div style="position:absolute;top:166px;inset-inline-end:74px;color:var(--ontc)">${ic('volunteer_activism',1).replace('class="ms f"','class="ms f" style="font-size:44px"')}</div></div>`;
+  if (i===1) return `<div class="iart"><div class="hring" style="width:230px;height:230px;margin:0 auto">${ringSVG({cur:1240,ref:1000,kind:'prev'},'week',t('P-061'))}</div></div>`;
+  if (i===2) return `<div class="iart" style="display:flex;flex-direction:column;justify-content:center;gap:10px;padding:0 8px">
+      <div class="tlist"><div class="tl2"><span class="lead">${ic('auto_stories')}</span><span class="tx"><b>דף היומי</b><span>${t('P-115',{N:'379','יחידה':'דפים'})}</span></span><span class="amt">1<small>${t('P-116')}</small></span><span class="pl">${ic('add')}1</span></div>
+      <div class="tl2"><span class="lead">${ic('volunteer_activism')}</span><span class="tx"><b>נתינת צדקה</b><span>${t('P-115',{N:'247','יחידה':t('P-100')})}</span></span><span class="ck on">${ic('check')}</span></div></div>
+      <div class="itok">${iso('+1')}</div></div>`;
+  return `<div class="iart" style="display:grid;place-items:center">
+      <div style="position:absolute;width:210px;height:210px">${shape(10,.12,'var(--tc)')}</div>
+      <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ontc)">${ic('stars',1).replace('class="ms f"','class="ms f" style="font-size:64px"')}<b style="font-size:40px">${fmt(1240)}</b></div>
+      <div style="position:absolute;bottom:18px;inset-inline-end:44px;width:64px;height:64px;border-radius:22px;background:var(--sc);color:var(--onsc);display:grid;place-items:center">${ic('lock',1)}</div></div>`;
+}
+function sWelcome(){
+  const i = Math.min(S.sel.intro||0, INTRO.length-1), last = i===INTRO.length-1, again = S.onboarded;
+  const done = again ? `S.sel.intro=0;go('today',false)` : `S.sel.intro=0;go('catalog')`;
+  after(()=>fitSvg($('app')));
+  after(()=>{ const el=document.querySelector('#app .intro'); if (!el) return; let x0=null;
+    el.ontouchstart=e=>x0=e.touches[0].clientX;
+    el.ontouchend=e=>{ if (x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null;
+      if (Math.abs(dx)<50) return; introGo(i + (dx<0 ? -1 : 1)); };   // RTL: החלקה ימינה מתקדמת
+  });
+  return `<section class="screen"><div class="intro">
+    <div class="itop"><button class="btn txt" onclick="${done}">${t(again?'P-132':'P-128')}</button></div>
+    <div class="islide" key="${i}">${introArt(i)}
+      <h1 class="disp ititle">${t(INTRO[i][0])}</h1>
+      <p class="bl ibody">${t(INTRO[i][1])}</p></div>
+    <div class="ifoot"><div class="idots" aria-hidden="true">${INTRO.map((_,k)=>`<span class="${k===i?'on':''}"></span>`).join('')}</div>
+      ${last ? `<button class="btn" onclick="${done}">${t(again?'P-132':'P-130')}${ic('arrow_back')}</button>`
+             : `<button class="btn" onclick="introGo(${i+1})">${t('P-129')}${ic('arrow_back')}</button>`}</div>
+  </div></section>`;
+}
+function introGo(n){ if (n<0 || n>=INTRO.length) return; S.sel.intro=n; render(); }
+
 SCREENS.homeEdit = sHomeEdit;
 
 /* ===== מוסיף · שכבת האפליקציה =====
    כל הנתונים נשמרים במכשיר בלבד (localStorage). אין חשבון, אין שרת, אין מעקב.
    הקובץ הזה בא אחרי קבצי המסכים, ומחליף את לוח המצבים של הפרוטוטייפ. */
-const APP_VERSION = '2.1.1';
+const APP_VERSION = '2.2.0';
 const STORE_KEY = 'mosif.v2';
 const REPO_URL = 'https://github.com/pinywinner/mosif';
 
@@ -1699,7 +1752,7 @@ function sSettings(){
     <div class="scroll">
       <p class="sect">${t('A-002')}</p>${seg(S.themePref,[['system','A-003'],['light','A-004'],['dark','A-005']],'setThemePref')}
       <p class="sect">${t('A-006')}</p>${seg(S.gender,[['m','A-007'],['f','A-008'],['n','A-009']],'setGender')}
-      <div class="list"><button class="li" onclick="openHomeEdit()"><span class="lead">${ic('tune')}</span><span class="txt"><b>${t('P-076')}</b></span>${ic('chevron_left')}</button></div>
+      <div class="list"><button class="li" onclick="S.sel.intro=0;go('welcome')"><span class="lead">${ic('help')}</span><span class="txt"><b>${t('P-131')}</b></span>${ic('chevron_left')}</button><button class="li" onclick="openHomeEdit()"><span class="lead">${ic('tune')}</span><span class="txt"><b>${t('P-076')}</b></span>${ic('chevron_left')}</button></div>
       <p class="sect">${t('A-021')}</p>
       <div class="card" style="font-size:14px;line-height:20px;color:var(--onv)">${t('A-013')}</div>
       <div class="list">

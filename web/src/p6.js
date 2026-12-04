@@ -295,4 +295,56 @@ function dragList(id, get, set){
       render(); };
   });
 }
+
+/* ===== 3.1 מסך הסבר בכניסה: ארבעה שלבים (הצעה, 04.12.2026) ===== */
+Object.assign(TEXTS, {
+  'P-120':{n:'כל מעשה טוב נחשב.'},
+  'P-121':{n:'מוסיף סופרת כל דף, כל פרק וכל מעשה טוב שהוספת. לא את מה שפספסת.'},
+  'P-122':{n:'הכמות חשובה, לא הרצף.'},
+  'P-123':{n:'יום בלי דיווח לא מוחק כלום. כל מה שנצבר נשאר, והטבעת משווה רק אותך לעצמך: לממוצע שלך ולשבוע שעבר שלך.'},
+  'P-124':{n:'מוסיפים בלחיצה.'},
+  'P-125':{n:'"+" למסלול של כמות, וי למעשה טוב. שכחת לדווח? אפשר להשלים ביומן עד 7 ימים אחורה.'},
+  'P-126':{n:'קרדיטים, והכל נשאר אצלך.'},
+  'P-127':{n:'על כל הוספה נצברים קרדיטים. הפרסים יגיעו רק מתורמים ומנותני חסות, אף פעם לא מהכסף שלך. כל הנתונים נשמרים רק בטלפון.'},
+  'P-128':{n:'דילוג'},'P-129':{n:'הבא'},'P-130':{n:'בחירת המסלולים'},'P-131':{n:'איך מוסיף עובדת'},'P-132':{n:'סגירה'},
+});
+const INTRO = [['P-120','P-121'],['P-122','P-123'],['P-124','P-125'],['P-126','P-127']];
+function introArt(i){
+  if (i===0) return `<div class="iart">
+      <div style="position:absolute;width:200px;height:200px;top:14px;inset-inline-start:24px">${shape(9,.07,'var(--pc)')}</div>
+      <div style="position:absolute;width:128px;height:128px;top:128px;inset-inline-end:30px;animation:spin 30s linear infinite reverse">${shape(4,.22,'var(--tc)')}</div>
+      <div style="position:absolute;width:88px;height:88px;top:30px;inset-inline-end:62px;animation:spin 18s linear infinite">${shape(12,.05,'var(--p)')}</div>
+      <div style="position:absolute;top:80px;inset-inline-start:82px;font-size:72px;font-weight:700;color:var(--onpc)">${iso('+1')}</div>
+      <div style="position:absolute;top:166px;inset-inline-end:74px;color:var(--ontc)">${ic('volunteer_activism',1).replace('class="ms f"','class="ms f" style="font-size:44px"')}</div></div>`;
+  if (i===1) return `<div class="iart"><div class="hring" style="width:230px;height:230px;margin:0 auto">${ringSVG({cur:1240,ref:1000,kind:'prev'},'week',t('P-061'))}</div></div>`;
+  if (i===2) return `<div class="iart" style="display:flex;flex-direction:column;justify-content:center;gap:10px;padding:0 8px">
+      <div class="tlist"><div class="tl2"><span class="lead">${ic('auto_stories')}</span><span class="tx"><b>דף היומי</b><span>${t('P-115',{N:'379','יחידה':'דפים'})}</span></span><span class="amt">1<small>${t('P-116')}</small></span><span class="pl">${ic('add')}1</span></div>
+      <div class="tl2"><span class="lead">${ic('volunteer_activism')}</span><span class="tx"><b>נתינת צדקה</b><span>${t('P-115',{N:'247','יחידה':t('P-100')})}</span></span><span class="ck on">${ic('check')}</span></div></div>
+      <div class="itok">${iso('+1')}</div></div>`;
+  return `<div class="iart" style="display:grid;place-items:center">
+      <div style="position:absolute;width:210px;height:210px">${shape(10,.12,'var(--tc)')}</div>
+      <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ontc)">${ic('stars',1).replace('class="ms f"','class="ms f" style="font-size:64px"')}<b style="font-size:40px">${fmt(1240)}</b></div>
+      <div style="position:absolute;bottom:18px;inset-inline-end:44px;width:64px;height:64px;border-radius:22px;background:var(--sc);color:var(--onsc);display:grid;place-items:center">${ic('lock',1)}</div></div>`;
+}
+function sWelcome(){
+  const i = Math.min(S.sel.intro||0, INTRO.length-1), last = i===INTRO.length-1, again = S.onboarded;
+  const done = again ? `S.sel.intro=0;go('today',false)` : `S.sel.intro=0;go('catalog')`;
+  after(()=>fitSvg($('app')));
+  after(()=>{ const el=document.querySelector('#app .intro'); if (!el) return; let x0=null;
+    el.ontouchstart=e=>x0=e.touches[0].clientX;
+    el.ontouchend=e=>{ if (x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null;
+      if (Math.abs(dx)<50) return; introGo(i + (dx<0 ? -1 : 1)); };   // RTL: החלקה ימינה מתקדמת
+  });
+  return `<section class="screen"><div class="intro">
+    <div class="itop"><button class="btn txt" onclick="${done}">${t(again?'P-132':'P-128')}</button></div>
+    <div class="islide" key="${i}">${introArt(i)}
+      <h1 class="disp ititle">${t(INTRO[i][0])}</h1>
+      <p class="bl ibody">${t(INTRO[i][1])}</p></div>
+    <div class="ifoot"><div class="idots" aria-hidden="true">${INTRO.map((_,k)=>`<span class="${k===i?'on':''}"></span>`).join('')}</div>
+      ${last ? `<button class="btn" onclick="${done}">${t(again?'P-132':'P-130')}${ic('arrow_back')}</button>`
+             : `<button class="btn" onclick="introGo(${i+1})">${t('P-129')}${ic('arrow_back')}</button>`}</div>
+  </div></section>`;
+}
+function introGo(n){ if (n<0 || n>=INTRO.length) return; S.sel.intro=n; render(); }
+
 SCREENS.homeEdit = sHomeEdit;

@@ -2,7 +2,7 @@
 /* ===== מוסיף · שכבת האפליקציה =====
    כל הנתונים נשמרים במכשיר בלבד (localStorage). אין חשבון, אין שרת, אין מעקב.
    הקובץ הזה בא אחרי קבצי המסכים, ומחליף את לוח המצבים של הפרוטוטייפ. */
-const APP_VERSION = '2.1.1';
+const APP_VERSION = '2.2.0';
 const STORE_KEY = 'mosif.v2';
 const REPO_URL = 'https://github.com/pinywinner/mosif';
 
@@ -117,7 +117,7 @@ function sSettings(){
     <div class="scroll">
       <p class="sect">${t('A-002')}</p>${seg(S.themePref,[['system','A-003'],['light','A-004'],['dark','A-005']],'setThemePref')}
       <p class="sect">${t('A-006')}</p>${seg(S.gender,[['m','A-007'],['f','A-008'],['n','A-009']],'setGender')}
-      <div class="list"><button class="li" onclick="openHomeEdit()"><span class="lead">${ic('tune')}</span><span class="txt"><b>${t('P-076')}</b></span>${ic('chevron_left')}</button></div>
+      <div class="list"><button class="li" onclick="S.sel.intro=0;go('welcome')"><span class="lead">${ic('help')}</span><span class="txt"><b>${t('P-131')}</b></span>${ic('chevron_left')}</button><button class="li" onclick="openHomeEdit()"><span class="lead">${ic('tune')}</span><span class="txt"><b>${t('P-076')}</b></span>${ic('chevron_left')}</button></div>
       <p class="sect">${t('A-021')}</p>
       <div class="card" style="font-size:14px;line-height:20px;color:var(--onv)">${t('A-013')}</div>
       <div class="list">
