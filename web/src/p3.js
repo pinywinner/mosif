@@ -139,7 +139,11 @@ function back(){ go(S.prev.pop() || 'today', false); }
 
 function render(){
   const d = $('device'); d.classList.toggle('dark', S.theme==='dark'); $('adevice').classList.toggle('dark', S.theme==='dark');
+  // אותו מסך: שומרים את מיקום הגלילה, כדי שהוספה או סימון לא יקפיצו למעלה
+  const old = $('app').querySelector('.scroll'), keep = old && render.last===S.screen ? old.scrollTop : 0;
   const fn = SCREENS[S.screen]; $('app').innerHTML = fn ? fn() : '';
+  if (keep){ const sc=$('app').querySelector('.scroll'); if (sc) sc.scrollTop = keep; }
+  render.last = S.screen;
   const main = TABS.some(x=>x[0]===S.screen);
   $('nav').classList.toggle('hide', !main);
   $('nav').innerHTML = TABS.map(([k,i,txt])=>`<button class="${S.screen===k?'on':''}" onclick="go('${k}')" aria-current="${S.screen===k}"><span class="pill">${ic(i)}</span>${t(txt)}</button>`).join('');

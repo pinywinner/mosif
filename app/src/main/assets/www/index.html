@@ -448,10 +448,10 @@ bdi{unicode-bidi:isolate}
 .bigs .badgeb{top:-6px;inset-inline-end:-4px}
 .bigs .lab2{font-size:13px;color:var(--onv);min-height:18px}
 .secl{background:var(--sfc);border-radius:24px;overflow:hidden}
-.secl .r{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:60px;border-bottom:1px solid color-mix(in srgb,var(--olv) 50%,transparent);background:var(--sfc);touch-action:none;transition:background .2s}
+.secl .r{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:60px;border-bottom:1px solid color-mix(in srgb,var(--olv) 50%,transparent);background:var(--sfc);transition:background .2s}
 .secl .r:last-child{border-bottom:0}
 .secl .r.drag{background:var(--sc);box-shadow:0 6px 16px rgba(0,0,0,.14);position:relative;z-index:3;border-radius:16px}
-.secl .r .h{width:36px;height:44px;display:grid;place-items:center;color:var(--onv);cursor:grab;flex:none}
+.secl .r .h{width:44px;height:48px;display:grid;place-items:center;color:var(--onv);cursor:grab;flex:none;touch-action:none}
 .secl .r .tx2{flex:1;min-width:0;display:flex;flex-direction:column}
 .secl .r .tx2 b{font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .secl .r .tx2 small{font-size:13px;color:var(--onv)}
@@ -908,7 +908,11 @@ function back(){ go(S.prev.pop() || 'today', false); }
 
 function render(){
   const d = $('device'); d.classList.toggle('dark', S.theme==='dark'); $('adevice').classList.toggle('dark', S.theme==='dark');
+  // אותו מסך: שומרים את מיקום הגלילה, כדי שהוספה או סימון לא יקפיצו למעלה
+  const old = $('app').querySelector('.scroll'), keep = old && render.last===S.screen ? old.scrollTop : 0;
   const fn = SCREENS[S.screen]; $('app').innerHTML = fn ? fn() : '';
+  if (keep){ const sc=$('app').querySelector('.scroll'); if (sc) sc.scrollTop = keep; }
+  render.last = S.screen;
   const main = TABS.some(x=>x[0]===S.screen);
   $('nav').classList.toggle('hide', !main);
   $('nav').innerHTML = TABS.map(([k,i,txt])=>`<button class="${S.screen===k?'on':''}" onclick="go('${k}')" aria-current="${S.screen===k}"><span class="pill">${ic(i)}</span>${t(txt)}</button>`).join('');
@@ -1637,7 +1641,7 @@ SCREENS.homeEdit = sHomeEdit;
 /* ===== מוסיף · שכבת האפליקציה =====
    כל הנתונים נשמרים במכשיר בלבד (localStorage). אין חשבון, אין שרת, אין מעקב.
    הקובץ הזה בא אחרי קבצי המסכים, ומחליף את לוח המצבים של הפרוטוטייפ. */
-const APP_VERSION = '2.2.1';
+const APP_VERSION = '2.2.2';
 const STORE_KEY = 'mosif.v2';
 const REPO_URL = 'https://github.com/pinywinner/mosif';
 
