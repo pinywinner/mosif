@@ -2,7 +2,7 @@
 /* ===== מוסיף · שכבת האפליקציה =====
    כל הנתונים נשמרים במכשיר בלבד (localStorage). אין חשבון, אין שרת, אין מעקב.
    הקובץ הזה בא אחרי קבצי המסכים, ומחליף את לוח המצבים של הפרוטוטייפ. */
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.1.0';
 const STORE_KEY = 'mosif.v2';
 const REPO_URL = 'https://github.com/pinywinner/mosif';
 
@@ -33,12 +33,14 @@ function loadState(){
   const s = freshState();
   try {
     const raw = localStorage.getItem(STORE_KEY);
-    if (raw){ const d = JSON.parse(raw); KEEP.forEach(k=>{ if (d[k]!==undefined) s[k]=d[k]; }); if (d.hp) s.sel.hp=d.hp; if (s.onboarded) s.screen='today'; }
+    if (raw){ const d = JSON.parse(raw); KEEP.forEach(k=>{ if (d[k]!==undefined) s[k]=d[k]; }); if (d.hp) s.sel.hp=d.hp; if (d.pp) s.sel.pp=d.pp; if (s.onboarded) s.screen='today'; }
+    const RENAMED = {'שלושה פרקים ביום':'רמב״ם שלושה פרקים','פרק אחד ביום':'רמב״ם פרק אחד'};   // 2.1: שמות ברורים יותר
+    s.tracks.forEach(x=>{ if (!x.custom && RENAMED[x.name]) x.name=RENAMED[x.name]; });
   } catch(e){}
   return s;
 }
 function saveState(){
-  try { const d={v:1, savedAt:new Date().toISOString(), hp:S.sel.hp}; KEEP.forEach(k=>d[k]=S[k]); localStorage.setItem(STORE_KEY, JSON.stringify(d)); return true; }
+  try { const d={v:1, savedAt:new Date().toISOString(), hp:S.sel.hp, pp:S.sel.pp}; KEEP.forEach(k=>d[k]=S[k]); localStorage.setItem(STORE_KEY, JSON.stringify(d)); return true; }
   catch(e){ return false; }
 }
 function applyTheme(){
@@ -53,17 +55,9 @@ function renderPanel(){}
 const livePrizes = () => S.prizes.filter(p=>!p.status || p.status==='live');
 function renderAdmin(){}
 
-/* --- ברירת מחדל למסך הבית (HM-05), בלי כרטיסים שדורשים שרת --- */
-function defaultHome(){
-  const act = S.tracks.filter(x=>x.status==='active');
-  const q = act.filter(x=>x.unit && !x.custom).sort((a,b)=>trackTotal(b.id)-trackTotal(a.id)), d = act.filter(x=>!x.unit);
-  const list = [q[0]&&'tr:'+q[0].id, q[1]&&'tr:'+q[1].id, 'credits', q[2]&&'tr:'+q[2].id, d[0]&&'tr:'+d[0].id, q[3]&&'tr:'+q[3].id, d[1]&&'tr:'+d[1].id].filter(Boolean);
-  while (list.length<7) list.push(null);
-  return {view:'std', ring:'total', tiles:list.slice(0,7), sec:[['today',1],['yesterday',1]], order:[]};
-}
 /* מסלול שנוסף אחרי שמסך הבית נקבע: נכנס למקום הפנוי הראשון */
 const _addTrack = addTrack;
-addTrack = function(cid){ _addTrack(cid); const h=S.home; if (!h) return; const id='tr:'+cid; if (h.tiles.includes(id)) return; const n=h.view==='exp'?7:3, i=h.tiles.slice(0,n).findIndex(x=>!x||!tileAvail(x)); if (i>=0){ h.tiles[i]=id; saveState(); } };
+addTrack = function(cid){ _addTrack(cid); const h=S.home; if (!h) return; const id='tr:'+cid; if (h.tiles.includes(id)) return; const n=TILE_SLOTS; while (h.tiles.length<n) h.tiles.push(null); const i=h.tiles.slice(0,n).findIndex(x=>!x||!tileAvail(x)); if (i>=0){ h.tiles[i]=id; saveState(); } };
 
 /* --- שמירה אחרי כל שינוי --- */
 const _render = render;
@@ -123,6 +117,7 @@ function sSettings(){
     <div class="scroll">
       <p class="sect">${t('A-002')}</p>${seg(S.themePref,[['system','A-003'],['light','A-004'],['dark','A-005']],'setThemePref')}
       <p class="sect">${t('A-006')}</p>${seg(S.gender,[['m','A-007'],['f','A-008'],['n','A-009']],'setGender')}
+      <div class="list"><button class="li" onclick="openHomeEdit()"><span class="lead">${ic('tune')}</span><span class="txt"><b>${t('P-076')}</b></span>${ic('chevron_left')}</button></div>
       <p class="sect">${t('A-021')}</p>
       <div class="card" style="font-size:14px;line-height:20px;color:var(--onv)">${t('A-013')}</div>
       <div class="list">

@@ -465,6 +465,62 @@ html,body{touch-action:manipulation}
   .device{border-radius:0}
   .panel{margin:12px;max-height:none}
 }
+
+/* ===== גרסה 4: מסך בית נקי + התקדמות עם כרטיסים (אושר 04.12.2026) ===== */
+
+.vh{display:flex;align-items:center;gap:2px;padding:8px 8px 0 4px;min-height:60px}
+.vh .dt{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:0 12px;text-align:start}
+.vh .dt b{font-size:22px;line-height:28px;font-weight:600}
+.chips{display:flex;gap:6px;justify-content:center;margin:2px 0 6px}
+.chips button{height:32px;padding:0 12px;border-radius:16px;font-size:14px;font-weight:500;color:var(--onv);transition:background .2s,color .2s}
+.chips button[aria-pressed=true]{background:var(--sc);color:var(--onsc)}
+.vcmp{font-size:14px;line-height:20px;color:var(--onv);text-align:center;margin:0 0 16px}
+.vcmp b{color:var(--on);font-weight:600}
+.tlist{background:var(--sfc);border-radius:28px;overflow:hidden}
+.tl2{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;min-height:68px;border-bottom:1px solid color-mix(in srgb,var(--olv) 45%,transparent)}
+.tl2:last-child{border-bottom:0}
+.tl2 .lead{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--sc);color:var(--onsc);flex:none}
+.tl2 .tx{flex:1;min-width:0;display:flex;flex-direction:column;text-align:start}
+.tl2 .tx b{font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl2 .tx span{font-size:13px;color:var(--onv)}
+.tl2 .amt{font-size:22px;font-weight:600;min-width:28px;text-align:center}
+.tl2 .amt small{display:block;font-size:12px;font-weight:400;color:var(--onv);line-height:12px}
+.tl2 .pl{height:44px;min-width:60px;padding:0 12px;border-radius:22px;background:var(--p);color:var(--onp);display:inline-flex;align-items:center;justify-content:center;gap:2px;font-weight:600}
+.tl2 .ck{width:44px;height:44px;border-radius:50%;border:2px solid var(--ol);display:grid;place-items:center;color:transparent}
+.tl2 .ck.on{background:var(--p);border-color:var(--p);color:var(--onp);border-radius:14px}
+.lhead{display:flex;align-items:center;justify-content:space-between;margin:4px 4px 10px;font-size:16px;font-weight:600}
+.lhead .btn{height:36px;padding:0 12px;font-size:14px}
+.ctr{display:flex;flex-direction:column;align-items:center;margin-top:4px}
+.ctr .hring{width:212px;height:212px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.trio .tc{background:var(--sfc);border-radius:20px;padding:10px 10px 8px;display:flex;flex-direction:column;gap:2px;position:relative;overflow:hidden;text-align:start}
+.trio .tc .fill{position:absolute;inset-block:0;inset-inline-start:0;background:var(--pc)}
+.trio .tc>*{position:relative}
+.trio .tc small{font-size:13px;color:var(--onv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trio .tc b{font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trio .tc.t{background:var(--tc);color:var(--ontc)}.trio .tc.t small{color:var(--ontc)}
+
+
+.crchip{height:36px;padding:0 12px 0 10px;border-radius:18px;background:var(--tc);color:var(--ontc);display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;margin-inline-end:4px}
+.crchip .ms{font-size:20px}
+.tl2 .gbar{margin-top:6px}
+.tl2 .gbar svg{display:block;width:100%;height:8px}
+.ctr2{display:flex;justify-content:center;margin:8px 0 2px}.ctr2 .hring{width:224px;height:224px}
+
+
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+.pgrid .pill2{height:72px;border-radius:28px}
+.pgrid .pill2 .tx b{font-size:18px}
+.phead{display:flex;align-items:center;gap:4px;padding:8px 8px 0 16px;min-height:64px}
+.phead h1{flex:1;font-size:28px;font-weight:500}
+.ptot{display:flex;align-items:baseline;gap:10px;margin:2px 4px 8px}
+.ptot>b{font-size:44px;font-weight:600;line-height:1}
+.ptot>span b{color:var(--on);font-weight:600}
+.ptot{flex-wrap:wrap;row-gap:4px}
+.ptot span{color:var(--onv);font-size:15px}
+
+.pgrid .pill2.ed{overflow:visible}
+.slot.big{height:72px;border-radius:28px}
 </style>
 </head>
 <body>

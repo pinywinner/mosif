@@ -306,33 +306,3 @@ function periodRange(){
   if (p==='range') return [S.sel.from||key(addD(today,-30)), S.sel.to||tk()];
   return [null,null];
 }
-function sProgress(){
-  const v = S.view.progress || 'normal';
-  const [from,to] = periodRange();
-  const ev = entriesIn(from,to).length, all = entriesIn().length;
-  const ms = RULES.milestones.filter(m=>m<=all).pop();
-  const rows = S.tracks.filter(x=>trackEvents(x.id,from,to)>0);
-  const P = [['all','P-007'],['week','P-008'],['month','P-009'],['year','P-010'],['range','P-011']];
-  let body;
-  if (v==='loading') body = '<div class="skel" style="height:72px;width:60%"></div>'+'<div class="skel box" style="height:76px"></div>'.repeat(4);
-  else body = `<div class="card" style="padding:22px">
-      <div class="bignum">${num(ev)}</div><div class="tm" style="color:var(--onv)">${t('P-012')}${S.sel.period==='range'?' · '+iso(GF.format(parse(from)))+' – '+iso(GF.format(parse(to))):''}</div></div>
-    ${ms && ev ? `<div class="card tc ms-bad"><div class="burst">${shape(10,.12,'var(--t)')}${ic('military_tech',1)}</div><div class="tm">${t('T-034',{N:fmt(ms)})}</div></div>` : ''}
-    ${!all ? `<div class="empty"><div class="empty art">${shape(7,.1,'var(--sfh)')}</div><p class="bl">${t('T-019')}</p><button class="btn tonal" style="margin-top:12px" onclick="go('today')">${t('P-001')}</button></div>` : ''}
-    ${rows.map(tr=>{ const sum = tr.unit ? trackTotal(tr.id,from,to) : trackEvents(tr.id,from,to), allSum = tr.unit?trackTotal(tr.id):trackEvents(tr.id);
-      return `<div class="card"><div class="row"><span class="lead" style="width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--sc);color:var(--onsc)">${ic(tr.custom?'person':CAT_IC[tr.ci]||'star')}</span>
-        <div class="col" style="flex:1"><b class="tm">${esc(tr.name)}</b>${tr.status==='archived'?`<span><span class="badge">${t('T-062')}</span></span>`:''}</div>
-        <span class="tl" style="white-space:nowrap">${num(sum)} <span class="lab">${esc(unitOf(tr))}</span></span></div>
-        ${tr.goal?`${wavy(allSum/tr.goal*100)}<span class="lab">${t('T-035',{N:[fmt(allSum),fmt(tr.goal)],'יחידה':esc(unitOf(tr))})}</span>`:''}</div>`; }).join('')}
-    ${all?`<button class="btn tert w" style="margin-top:6px" onclick="go('recap')">${ic('auto_awesome',1)}${t('T-052')}</button>`:''}`;
-  return `<section class="screen">${topbar(t('T-033'),{backBtn:false,large:true,actions:settingsBtn})}
-    <div class="scroll"><button class="credrow" onclick="go('credits')">${ic('stars',1)}<span class="tm" style="flex:1">${t('T-042',{N:fmt(available())})}</span>${ic('chevron_left')}</button><div class="bgroup" role="group">${P.map(([k,l])=>`<button aria-pressed="${S.sel.period===k}" onclick="setPeriod('${k}')">${t(l)}</button>`).join('')}</div>${body}</div></section>`;
-}
-function setPeriod(p){
-  if (p==='range'){ openSheet(`<h3 class="tl">${t('P-011')}</h3>
-      <div class="field"><label>${t('P-045')} 1</label><input type="date" id="r1" max="${tk()}" value="${S.sel.from||key(addD(TODAY,-30))}"></div>
-      <div class="field"><label>${t('P-045')} 2</label><input type="date" id="r2" max="${tk()}" value="${S.sel.to||tk()}"></div>
-      <button class="btn w" style="margin-top:12px" id="rok">${t('T-059')}</button>`);
-    $('rok').onclick=()=>{ let a=$('r1').value,b=$('r2').value; if(!a||!b) return; if(a>b) [a,b]=[b,a]; Object.assign(S.sel,{from:a,to:b,period:'range'}); closeSheet(); render(); }; return; }
-  S.sel.period=p; render(); const b=document.querySelector('.bignum'); if (b && !RM.matches) countUp(b);
-}

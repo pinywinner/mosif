@@ -10,14 +10,14 @@ Object.assign(TEXTS, {
   'P-072':{n:'בדיוק כמו ב[תקופה]'},
   'P-073':{n:'עוד [N] לאבן הדרך [M]'},
   'P-074':{n:'הממוצע היומי ייקבע אחרי כמה ימי דיווח'},
-  'P-075':{n:'דיווח'},'P-076':{n:'עריכת מסך הבית'},'P-077':{n:'שמירה'},'P-078':{n:'רגילה · [N]'},'P-079':{n:'מורחבת · [N]'},
+  'P-075':{n:'דיווח'},'P-076':{n:'התאמה אישית'},'P-077':{n:'שמירה'},'P-078':{n:'רגילה · [N]'},'P-079':{n:'מורחבת · [N]'},
   'P-080':{n:'הוספת כרטיסים'},'P-081':{n:'הטבעת הגדולה'},'P-082':{n:'סה״כ הוספות'},'P-083':{n:'מסלול אחד'},
   'P-084':{n:'חלקים במסך'},'P-085':{n:'מה נוסף היום'},'P-086':{n:'המסלולים עם הוספה מהירה'},'P-087':{n:'אתמול'},'P-088':{n:'מוצג רק אם נוסף משהו'},
   'P-089':{n:'יחד'},'P-090':{n:'המונה הכללי'},'P-091':{n:'פרס קרוב'},'P-092':{n:'הפרס שהכי קרוב אליך'},'P-093':{n:'סדר המסלולים ברשימה'},'P-094':{n:'חזרה לברירת המחדל'},
   'P-095':{m:'אין מקום פנוי. הסר קודם כרטיס.',f:'אין מקום פנוי. הסירי קודם כרטיס.',n:'אין מקום פנוי. קודם מסירים כרטיס.'},
   'P-096':{n:'כבר מוצג'},'P-097':{n:'יחד היום'},'P-098':{n:'בונוס פעיל'},'P-099':{n:'פי [N] עד [תאריך]'},'P-100':{n:'פעמים'},'P-101':{n:'מסך הבית עודכן'},
   'P-102':{n:'בחירת מסלול לטבעת'},'P-103':{n:'דיווח להיום'},'P-104':{n:'עוד [N] קרדיטים'},'P-105':{n:'אפשר לממש עכשיו'},'P-107':{n:'מקום פנוי'},
-  'P-108':{n:'חודש'},'P-109':{n:'שנה'},'P-110':{n:'אין בונוס כרגע'},'P-111':{n:'מוצג כשיש מספיק משתתפים'},
+  'P-112':{n:'כרטיסי ההתקדמות'},'P-113':{n:'הטבעת במסך הבית'},'P-114':{n:'חלקים במסך הבית'},'P-115':{n:'[N] [יחידה] עד היום'},'P-116':{n:'היום'},'P-117':{n:'[מ] עד [עד]'},'P-108':{n:'חודש'},'P-109':{n:'שנה'},'P-110':{n:'אין בונוס כרגע'},'P-111':{n:'מוצג כשיש מספיק משתתפים'},
 });
 const HP = [['day','P-060'],['week','P-008'],['month','P-108'],['year','P-109'],['all','P-007']];
 const PREV = {week:'שבוע שעבר', month:'חודש שעבר', year:'שנה שעברה'};   // משמש בתוך P-070..P-072
@@ -47,10 +47,14 @@ function nextMs(n){
 function stats(p, tid){
   const tr = tid && findTrack(tid);
   if (p==='day'){ const cur=adds(tid,tk(),tk()); return {cur, ref:dayAvg(tid), kind:'avg'}; }
+  if (p==='range'){ const [f,to]=rangeOf(); return {cur:adds(tid,f,to), ref:null, kind:'range'}; }
   if (p==='all'){ const cur=adds(tid); const goal=tr?.goal; return {cur, ref: goal || nextMs(cur), kind: goal?'goal':'ms'}; }
   const s=startOf(p), ps=startOf(p, addD(s,-1));
   return {cur:adds(tid,key(s),tk()), ref:adds(tid,key(ps),key(addD(s,-1))), kind:'prev'};
 }
+const rangeOf = () => { let a=S.sel.from||key(addD(TODAY,-30)), b=S.sel.to||tk(); return a>b?[b,a]:[a,b]; };
+/* "379 / 1,000" נשאר בסדר הזה גם בתוך טקסט עברי */
+const ofGoal = (a,b) => `<bdi dir="ltr">${Number(a).toLocaleString('he-IL')} / ${Number(b).toLocaleString('he-IL')}</bdi>`;
 const fracOf = st => st.ref ? st.cur/st.ref : (st.cur>0?1:0);
 
 /* --- הטבעת --- */
@@ -58,7 +62,7 @@ function ringSVG(st, p, word, small){
   const R=80, C=2*Math.PI*R, f=fracOf(st), main=Math.min(f,1), over = st.kind!=='ms' && st.kind!=='goal' && st.ref>0 && st.cur>st.ref ? st.cur-st.ref : 0;
   const lap = Math.min(Math.max(f-1,0),1);
   const flip='transform="translate(200 0) scale(-1 1) rotate(-90 100 100)"';   // מתחיל ב-12 ומתקדם נגד כיוון השעון (RTL)
-  const sub = st.ref==null ? '' : p==='day' ? t('P-062',{N:st.ref.toLocaleString('he-IL')}) : (p==='all') ? t('P-066',{N:st.ref.toLocaleString('he-IL')}) : t(PREVLAB[p],{N:st.ref.toLocaleString('he-IL')});
+  const sub = st.ref==null || p==='range' ? '' : p==='day' ? t('P-062',{N:st.ref.toLocaleString('he-IL')}) : (p==='all') ? t('P-066',{N:st.ref.toLocaleString('he-IL')}) : t(PREVLAB[p],{N:st.ref.toLocaleString('he-IL')});
   const n = st.cur>=100000 ? new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(st.cur) : st.cur.toLocaleString('he-IL');
     return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(word)} ${esc(n)} ${esc(sub)}">
     <circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--sc)" stroke-width="30"/>
@@ -96,11 +100,12 @@ function ringFor(H, p){
 
 /* --- כרטיסים --- */
 function defaultHome(){
-  const act = S.tracks.filter(x=>x.status==='active');
-  const q = act.filter(x=>x.unit && !x.custom).sort((a,b)=>trackTotal(b.id)-trackTotal(a.id)), d = act.filter(x=>!x.unit);
-  const tiles = [q[0]&&'tr:'+q[0].id, q[1]&&'tr:'+q[1].id, 'credits', 'community', 'bonus', q[2]&&'tr:'+q[2].id, d[0]&&'tr:'+d[0].id];
-  return {view:'std', ring:'total', tiles: tiles.map(x=>x||null), sec:[['today',1],['yesterday',1],['community',1],['prize',0]], order:[]};
+  const act = S.tracks.filter(x=>x.status==='active').sort((a,b)=>(b.unit?trackTotal(b.id):trackEvents(b.id))-(a.unit?trackTotal(a.id):trackEvents(a.id)));
+  const list = ['credits', ...act.map(x=>'tr:'+x.id)].slice(0,TILE_SLOTS);
+  while (list.length<TILE_SLOTS) list.push(null);
+  return {ring:'total', tiles:list, sec:[['today',1],['yesterday',1],['community',1],['prize',0]], order:[]};   // HM-05
 }
+const TILE_SLOTS = 8;   // HM-06: עד 8 כרטיסים במסך ההתקדמות
 const H = () => S.home || (S.home = defaultHome());
 const unitWord = tr => tr.unit || t('P-100');
 const commOn = () => S.online && S.view.today!=='lowcount' && S.community>=RULES.counterFloor;
@@ -116,28 +121,26 @@ function tileHTML(id, p, edit=''){
   if (id.startsWith('tr:')){
     const tr = findTrack(id.slice(3)); if (!tr) return '';
     const st = stats(p, tr.id); ico = tr.custom?'person':CAT_IC[tr.ci]||'star'; small = esc(tr.name);
-    big = p==='all' && tr.goal ? `${fmt(st.cur)} / ${fmt(tr.goal)}` : `${num(st.cur)} ${esc(unitWord(tr))}`;
-    fill = Math.min(fracOf(st),1)*100;
+    big = p==='all' && tr.goal ? ofGoal(st.cur, tr.goal) : `${num(st.cur)} ${esc(unitWord(tr))}`;
+    fill = st.ref!=null ? Math.min(fracOf(st),1)*100 : null;
     click = tr.unit ? `openQty(findTrack('${tr.id}'),tk())` : `openReport()`;
   } else if (id==='credits'){
     cls='t'; ico='stars'; small=t('P-003'); click=`go('credits')`;
     if (p==='all') big = fmt(available());
-    else { const from = p==='day'?tk():key(startOf(p)); big = fmt(S.ledger.filter(l=>l.k>=from && l.k<=tk() && (l.src==='report'||l.src==='correction')).reduce((a,l)=>a+l.amt,0)); }
+    else { const from = p==='day'?tk():p==='range'?rangeOf()[0]:key(startOf(p)); big = fmt(S.ledger.filter(l=>l.k>=from && l.k<=tk() && (l.src==='report'||l.src==='correction')).reduce((a,l)=>a+l.amt,0)); }
   } else if (id==='community'){ ico='groups'; small=t('P-097'); big = commOn()? num(S.community) : '<span style="font-weight:500;font-size:13px">'+t('P-111')+'</span>'; }
   else if (id==='bonus'){ const b=activeBonus(); cls='t'; ico='bolt'; small=t('P-098'); big = b ? t('P-099',{N:fmt(b.mult),'תאריך':hdate(parse(b.to))}) : '<span style="font-weight:500;font-size:13px">'+t('P-110')+'</span>'; }
   const inner = `<span class="clip">${fill!=null?`<span class="fill" style="width:${fill.toFixed(0)}%"></span>`:''}</span><span class="ico">${ic(ico, cls==='t')}</span><span class="tx"><small>${small}</small><b>${big}</b></span>${edit}`;
   return edit || !click ? `<div class="pill2 ${cls}">${inner}</div>` : `<button class="pill2 ${cls}" onclick="${click}">${inner}</button>`;
 }
-function visibleTiles(Hh){
-  const n = Hh.view==='exp' ? 7 : 3;
-  return Hh.tiles.slice(0,n).filter(tileAvail);
-}
+const visibleTiles = Hh => (Hh.tiles||[]).slice(0,TILE_SLOTS).filter(tileAvail);
 
 /* --- המסך --- */
 const byOrder = list => { const o=H().order; return list.slice().sort((a,b)=>{ const ia=o.indexOf(a.id), ib=o.indexOf(b.id); return (ia<0?999:ia)-(ib<0?999:ib); }); };
 function cmpLine(p, st){
   const N = v => '<b>'+fmt(v)+'</b>';
   if (p==='all') return t('P-073',{N:N(st.ref-st.cur), M:N(st.ref)});
+  if (p==='range'){ const [a,b]=rangeOf(); return t('P-117',{'מ':iso(GF.format(parse(a))),'עד':iso(GF.format(parse(b)))}); }
   if (p==='day'){
     if (st.ref==null) return t('P-074');
     if (st.cur<st.ref) return t('P-067',{N:N(st.ref-st.cur)});
@@ -146,18 +149,6 @@ function cmpLine(p, st){
   if (!st.ref && !st.cur) return '';
   if (st.cur<st.ref) return t('P-070',{N:N(st.ref-st.cur),'תקופה':PREV[p]});
   return st.cur===st.ref ? t('P-072',{'תקופה':PREV[p]}) : t('P-071',{N:N(st.cur-st.ref),'תקופה':PREV[p]});
-}
-function secToday(){
-  const list = byOrder(S.tracks.filter(x=>x.status==='active' || E(x.id,tk())));
-  const qty = list.filter(x=>x.unit), taps = list.filter(x=>!x.unit);
-  if (!list.length) return `<div class="empty"><div class="empty art">${shape(5,.15,'var(--sfh)')}</div><button class="btn" onclick="go('catalog')">${ic('add')}${t('T-024')}</button></div>`;
-  return qty.map(tr=>{ const e=E(tr.id,tk()), q=e?.q||0;
-      return `<div class="qcard ${q?'done':''}"><button class="nm" data-open="${tr.id}" aria-label="${esc(tr.name)}"><b>${esc(tr.name)}</b><span>${num(trackTotal(tr.id))} ${esc(tr.unit)}${e?.pend?' · '+t('T-005'):''}</span></button>
-        <button class="big" data-open="${tr.id}">${num(q)}<small>${esc(tr.unit)}</small></button>
-        <button class="plus" data-plus="${tr.id}" aria-label="${t('T-027',{N:tr.step})} ${esc(tr.unit)}">${ic('add')}${iso(tr.step)}</button></div>`; }).join('')
-    + (taps.length?`<div class="bgrid">${taps.map(tr=>{ const e=E(tr.id,tk()), q=e?.q||0;
-      return `<button class="bcard ${q?'done':''}" data-tap="${tr.id}" aria-pressed="${!!q}"><span class="col" style="flex:1;align-items:flex-start;min-width:0"><b>${esc(tr.name)}</b><span class="lab">${num(trackEvents(tr.id))} ${t('P-100')}${e?.pend?' · '+t('T-005'):''}</span></span><span class="ck">${ic('check')}</span></button>`; }).join('')}</div>`:'')
-    + `<button class="btn tonal w" style="margin-top:12px" onclick="go('catalog')">${ic('add')}${t('T-024')}</button>`;
 }
 const waveSep = () => `<svg viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5 ${Array.from({length:61},(_,i)=>`L${i*2} ${(5+3*Math.sin(i*2/3.2)).toFixed(2)}`).join(' ')}" fill="none" stroke="var(--olv)" stroke-width="2" stroke-linecap="round"/></svg>`;
 function secYesterday(){
@@ -174,28 +165,68 @@ function secPrize(){
   const p = above || live.sort((a,b)=>b.price-a.price)[0], ready = !above;
   return `<button class="nearp" onclick="go('credits')"><span class="pic">${ic(p.ic,1)}</span><span class="col"><b>${esc(p.name)}</b>${ready?'':wavy(av/p.price*100)}<span class="lab">${ready?t('P-105'):t('P-104',{N:fmt(p.price-av)})}</span></span>${ic('chevron_left')}</button>`;
 }
-const SEC = {today:secToday, yesterday:secYesterday, community:secCommunity, prize:secPrize};
 
+/* רשימת הדיווח: שורה אחידה לכל מסלול, + לכמותי ווי למעשה */
+function reportRows(){
+  const list = byOrder(S.tracks.filter(x=>x.status==='active' || E(x.id,tk())));
+  if (!list.length) return `<div class="empty"><div class="empty art">${shape(5,.15,'var(--sfh)')}</div><button class="btn" onclick="go('catalog')">${ic('add')}${t('T-024')}</button></div>`;
+  return `<div class="lhead"><span>${t('P-085')}</span><button class="btn txt" onclick="go('catalog')">${ic('add')}${t('T-024')}</button></div>
+  <div class="tlist">${list.map(x=>{ const e=E(x.id,tk()), q=e?.q||0, i=ic(x.custom?'person':CAT_IC[x.ci]||'star'), tot=x.unit?trackTotal(x.id):trackEvents(x.id), u=esc(unitWord(x));
+    const sub = (x.goal ? `${ofGoal(tot, x.goal)} ${u}` : t('P-115',{N:num(tot),'יחידה':u})) + (e?.pend?' · '+t('T-005'):'');
+    const bar = x.goal ? `<div class="gbar">${wavy(Math.min(tot/x.goal,1)*100)}</div>` : '';
+    const name = `<button class="tx" data-open="${x.id}" ${x.unit?'':'disabled'}><b>${esc(x.name)}</b><span>${sub}</span>${bar}</button>`;
+    return x.unit
+      ? `<div class="tl2"><span class="lead">${i}</span>${name}<button class="amt" data-open="${x.id}" aria-label="${esc(x.name)}: ${q} ${u} ${t('P-116')}">${num(q)}<small>${t('P-116')}</small></button><button class="pl" data-plus="${x.id}" aria-label="${t('T-027',{N:x.step})} ${u}">${ic('add')}${iso(x.step)}</button></div>`
+      : `<div class="tl2"><span class="lead">${i}</span>${name}<button class="ck ${q?'on':''}" data-tap="${x.id}" aria-pressed="${!!q}" aria-label="${esc(x.name)}">${ic('check')}</button></div>`; }).join('')}</div>`;
+}
+const SEC = {today:reportRows, yesterday:secYesterday, community:secCommunity, prize:secPrize};
+
+/* 3.3 היום: דשבורד נקי - טבעת אחת ורשימה אחת (אושר 04.12.2026) */
 function sToday(){
-  const Hh = H(), p = hp(), tiles = visibleTiles(Hh);
+  const Hh = H(), p = HP.some(x=>x[0]===hp()) ? hp() : 'day';
   const tid = Hh.ring!=='total' && findTrack(Hh.ring) ? Hh.ring : null, st = stats(p, tid);
   const b = activeBonus();
   const burst = S.anim ? ' burst' : ''; S.anim = false;
   const bonus = b ? `<div class="bonus"><div class="star">${shape(8,.16,'var(--t)')}</div><div class="tm">${t('T-025',{N:fmt(b.mult),'תאריך':hdate(parse(b.to)),'נותן חסות':SPONSORS[b.sp]})}</div></div>` : '';
-  const body = Hh.sec.filter(s=>s[1]).map(s=>SEC[s[0]]()).join('');
   after(bindCards); after(()=>fitSvg($('app')));
   return `<section class="screen">
-    <div class="hbar"><button class="dt" onclick="go('journal')" aria-label="${t('T-031')}"><b>${hdate(TODAY,true)}</b><span class="lab">${HW.format(TODAY)} · ${iso(GF.format(TODAY))}</span></button>${settingsBtn}</div>
+    <div class="vh"><button class="dt" onclick="go('journal')" aria-label="${t('T-031')}"><b>${hdate(TODAY,true)}</b><span class="lab">${HW.format(TODAY)} · ${iso(GF.format(TODAY))}</span></button>
+      <button class="crchip" onclick="go('credits')" aria-label="${t('P-003')}">${ic('stars',1)}${fmt(available())}</button>${settingsBtn}</div>
     <div class="scroll" style="padding-bottom:100px">
-      <div class="top2"><div class="hring${burst}">${ringSVG(st, p, tid ? unitWord(findTrack(tid)) : t('P-061'))}</div>
-        <div class="pills">${tiles.slice(0,3).map(x=>tileHTML(x,p)).join('')}</div></div>
-      ${tiles.length>3?`<div class="xgrid">${tiles.slice(3).map(x=>tileHTML(x,p)).join('')}</div>`:''}
-      <div class="per" role="group">${HP.map(([k,l])=>`<button aria-pressed="${p===k}" onclick="S.sel.hp='${k}';render()">${t(l)}</button>`).join('')}</div>
-      <p class="cmp">${cmpLine(p, st)}</p>
-      <div class="acts"><button class="btn" onclick="openReport()">${ic('add')}${t('P-075')}</button><button class="btn" onclick="go('journal')">${ic('calendar_month')}${t('T-031')}</button><button class="ib" onclick="openHomeEdit()" aria-label="${t('P-076')}">${ic('edit')}</button></div>
+      <div class="ctr2"><div class="hring${burst}">${ringSVG(st, p, tid ? unitWord(findTrack(tid)) : t('P-061'))}</div></div>
+      <div class="chips" role="group">${HP.map(([k,l])=>`<button aria-pressed="${p===k}" onclick="S.sel.hp='${k}';render()">${t(l)}</button>`).join('')}</div>
+      <p class="vcmp">${cmpLine(p, st)}</p>
       ${bonus}
-      <div class="sheet2">${body}</div>
+      ${Hh.sec.filter(s=>s[1]).map(s=>SEC[s[0]]()).join('')}
     </div></section>`;
+}
+
+/* 3.6 התקדמות: המספר הכולל ורשת כרטיסים בסגנון Fit (אושר 04.12.2026) */
+const pp = () => S.sel.pp || 'week';
+function sProgress(){
+  const p = pp(), st = stats(p, null), all = adds(null);
+  const tiles = visibleTiles(H());
+  const ms = RULES.milestones.filter(m=>m<=all).pop();
+  after(()=>fitSvg($('app')));
+  const body = !all
+    ? `<div class="empty"><div class="empty art">${shape(7,.1,'var(--sfh)')}</div><p class="bl">${t('T-019')}</p><button class="btn tonal" style="margin-top:12px" onclick="go('today')">${t('P-001')}</button></div>`
+    : `<div class="ptot"><b class="bignum">${fmt(st.cur)}</b><span>${t('P-061')} · ${cmpLine(p, st)}</span></div>
+       <div class="pgrid">${tiles.map(x=>tileHTML(x,p)).join('')}</div>
+       ${ms ? `<div class="card tc ms-bad"><div class="burst">${shape(10,.12,'var(--t)')}${ic('military_tech',1)}</div><div class="tm">${t('T-034',{N:fmt(ms)})}</div></div>` : ''}
+       <button class="btn tert w" style="margin-top:6px" onclick="go('recap')">${ic('auto_awesome',1)}${t('T-052')}</button>`;
+  return `<section class="screen"><div class="phead"><h1>${t('T-033')}</h1><button class="ib" onclick="openHomeEdit()" aria-label="${t('P-076')}">${ic('edit')}</button>${settingsBtn}</div>
+    <div class="scroll" style="padding-bottom:100px">
+      <div class="chips" role="group" style="justify-content:flex-start;flex-wrap:wrap">${[...HP,['range','P-011']].map(([k,l])=>`<button aria-pressed="${p===k}" onclick="setPeriod('${k}')">${t(l)}</button>`).join('')}</div>
+      ${body}
+    </div></section>`;
+}
+function setPeriod(p){
+  if (p==='range'){ openSheet(`<h3 class="tl">${t('P-011')}</h3>
+      <div class="field"><label>${t('P-045')} 1</label><input type="date" id="r1" max="${tk()}" value="${S.sel.from||key(addD(TODAY,-30))}"></div>
+      <div class="field"><label>${t('P-045')} 2</label><input type="date" id="r2" max="${tk()}" value="${S.sel.to||tk()}"></div>
+      <button class="btn w" style="margin-top:12px" id="rok">${t('T-059')}</button>`);
+    $('rok').onclick=()=>{ let a=$('r1').value,b=$('r2').value; if(!a||!b) return; if(a>b) [a,b]=[b,a]; Object.assign(S.sel,{from:a,to:b,pp:'range'}); closeSheet(); render(); }; return; }
+  S.sel.pp=p; render(); const b=document.querySelector('.bignum'); if (b && !RM.matches) countUp(b);
 }
 function openReport(){
   const list = byOrder(S.tracks.filter(x=>x.status==='active'));
@@ -210,32 +241,30 @@ function openReport(){
 function openHomeEdit(){ S.hdraft = JSON.parse(JSON.stringify(H())); go('homeEdit'); }
 const D = () => S.hdraft || (S.hdraft = JSON.parse(JSON.stringify(H())));
 function sHomeEdit(){
-  const d = D(), p = hp(), n = d.view==='exp'?7:3;
+  const d = D(), p = pp();
   const slot = i => { const id=d.tiles[i];
-    return id && findTile(id) ? tileHTML(id,p,`<button class="badgeb" onclick="hRemove(${i})" aria-label="הסרה">${ic('remove')}</button>`) : `<div class="slot">${t('P-107')}</div>`; };
-  const used = new Set(d.tiles.slice(0,n).filter(Boolean));
+    return id && findTile(id) ? tileHTML(id,p,`<button class="badgeb" onclick="hRemove(${i})" aria-label="הסרה">${ic('remove')}</button>`).replace('class="pill2','class="pill2 ed') : `<div class="slot big">${t('P-107')}</div>`; };
+  const used = new Set(d.tiles.filter(Boolean));
   const cands = [...byOrder(S.tracks.filter(x=>x.status==='active')).map(x=>'tr:'+x.id), 'credits','community','bonus'];
-  const rtid = d.ring!=='total' && findTrack(d.ring) ? d.ring : null;
+  const rtid = d.ring!=='total' && findTrack(d.ring) ? d.ring : null, hpp = HP.some(x=>x[0]===hp()) ? hp() : 'day';
   const trackOpt = rtid || (S.tracks.find(x=>x.status==='active' && x.unit)?.id);
   const secName = {today:['P-085','P-086'], yesterday:['P-087','P-088'], community:['P-089','P-090'], prize:['P-091','P-092']};
-  after(()=>{ fitSvg($('app')); dragList('secl', i=>d.sec, a=>d.sec=a); dragList('ordl', ()=>d.order, a=>d.order=a); });
+  after(()=>{ fitSvg($('app')); dragList('secl', ()=>d.sec, a=>d.sec=a); dragList('ordl', ()=>d.order, a=>d.order=a); });
   return `<section class="screen">
     <div class="edh"><button class="ib" onclick="S.hdraft=null;back()" aria-label="חזרה">${ic('arrow_forward')}</button><h1>${t('P-076')}</h1><button class="btn" onclick="hSave()">${t('P-077')}</button></div>
     <div class="scroll ed">
-      <div class="top2"><div class="hring">${ringSVG(stats(p,rtid),p,rtid?unitWord(findTrack(rtid)):t('P-061'))}<button class="badgeb" onclick="document.getElementById('bigs').scrollIntoView({behavior:'smooth',block:'center'})" aria-label="${t('P-081')}">${ic('swap_horiz')}</button></div>
-        <div class="pills">${[0,1,2].map(slot).join('')}</div></div>
-      ${d.view==='exp'?`<div class="xgrid">${[3,4,5,6].map(slot).join('')}</div>`:''}
-      <div class="vt" role="group"><button aria-pressed="${d.view==='std'}" onclick="D().view='std';render()">${ic(d.view==='std'?'check':'view_agenda')}${t('P-078',{N:iso(3)})}</button><button aria-pressed="${d.view==='exp'}" onclick="D().view='exp';render()">${ic(d.view==='exp'?'check':'grid_view')}${t('P-079',{N:iso(7)})}</button></div>
+      <h2 class="edsect" style="margin-top:6px">${t('P-112')}</h2>
+      <div class="pgrid">${Array.from({length:TILE_SLOTS},(_,i)=>slot(i)).join('')}</div>
       <h2 class="edsect">${t('P-080')}</h2>
       <div class="addg">${cands.map(id=>{ const u=used.has(id);
         return u ? tileHTML(id,p,'').replace('class="pill2','class="pill2 used').replace(/<b>.*?<\/b>/, '<b>'+t('P-096')+'</b>')
           : tileHTML(id,p,`<button class="badgeb add" onclick="hAdd('${id}')" aria-label="הוספה">${ic('add')}</button>`); }).join('')}</div>
-      <h2 class="edsect" id="bigs">${t('P-081')}</h2>
+      <h2 class="edsect" id="bigs">${t('P-113')}</h2>
       <div class="bigs">
-        <button aria-pressed="${!rtid}" onclick="D().ring='total';render()"><span class="hring">${ringSVG(stats(p,null),p,t('P-061'))}</span>${t('P-082')}<span class="lab2"></span>${!rtid?`<span class="badgeb add">${ic('check')}</span>`:''}</button>
-        ${trackOpt?`<button aria-pressed="${!!rtid}" onclick="pickRingTrack()"><span class="hring">${ringSVG(stats(p,trackOpt),p,unitWord(findTrack(trackOpt)))}</span>${t('P-083')}<span class="lab2">${esc(findTrack(trackOpt).name)}</span>${rtid?`<span class="badgeb add">${ic('check')}</span>`:''}</button>`:''}
+        <button aria-pressed="${!rtid}" onclick="D().ring='total';render()"><span class="hring">${ringSVG(stats(hpp,null),hpp,t('P-061'))}</span>${t('P-082')}<span class="lab2"></span>${!rtid?`<span class="badgeb add">${ic('check')}</span>`:''}</button>
+        ${trackOpt?`<button aria-pressed="${!!rtid}" onclick="pickRingTrack()"><span class="hring">${ringSVG(stats(hpp,trackOpt),hpp,unitWord(findTrack(trackOpt)))}</span>${t('P-083')}<span class="lab2">${esc(findTrack(trackOpt).name)}</span>${rtid?`<span class="badgeb add">${ic('check')}</span>`:''}</button>`:''}
       </div>
-      <h2 class="edsect">${t('P-084')}</h2>
+      <h2 class="edsect">${t('P-114')}</h2>
       <div class="secl" id="secl">${d.sec.map(([k,on],i)=>`<div class="r" data-i="${i}"><span class="h" aria-label="גרירה">${ic('drag_indicator')}</span><span class="tx2"><b>${t(secName[k][0])}</b><small>${t(secName[k][1])}</small></span><button class="sw" role="switch" aria-checked="${!!on}" aria-label="${t(secName[k][0])}" onclick="D().sec[${i}][1]=${on?0:1};render()"><i></i></button></div>`).join('')}</div>
       <h2 class="edsect">${t('P-093')}</h2>
       <div class="secl" id="ordl">${byOrderD(d).map(tr=>`<div class="r" data-id="${tr.id}"><span class="h" aria-label="גרירה">${ic('drag_indicator')}</span><span class="tx2"><b>${esc(tr.name)}</b><small>${esc(unitWord(tr))}</small></span></div>`).join('')}</div>
@@ -245,7 +274,7 @@ function sHomeEdit(){
 const findTile = id => id && (!id.startsWith('tr:') || findTrack(id.slice(3)));
 const byOrderD = d => S.tracks.filter(x=>x.status==='active').sort((a,b)=>{ const ia=d.order.indexOf(a.id), ib=d.order.indexOf(b.id); return (ia<0?999:ia)-(ib<0?999:ib); });
 function hRemove(i){ D().tiles[i]=null; render(); }
-function hAdd(id){ const d=D(), n=d.view==='exp'?7:3; const i=d.tiles.slice(0,n).findIndex(x=>!x||!findTile(x)); if (i<0) return snack(t('P-095'),'err'); d.tiles[i]=id; render(); }
+function hAdd(id){ const d=D(), n=TILE_SLOTS; while (d.tiles.length<n) d.tiles.push(null); const i=d.tiles.slice(0,n).findIndex(x=>!x||!findTile(x)); if (i<0) return snack(t('P-095'),'err'); d.tiles[i]=id; render(); }
 function hSave(){ if (S.saveResult==='fail'){ snack(t('T-004'),'err'); return; } S.home=D(); S.hdraft=null; back(); snack(t('P-101')); }
 function pickRingTrack(){
   const q = S.tracks.filter(x=>x.status==='active' && x.unit);
