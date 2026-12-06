@@ -16,6 +16,7 @@ import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -147,6 +148,23 @@ class MainActivity : ComponentActivity() {
                     .setType(mime)
                     .putExtra(Intent.EXTRA_TITLE, name)
                 createFile.launch(i)
+            }
+        }
+
+        @JavascriptInterface
+        fun shareImage(base64: String, name: String) {
+            runOnUiThread {
+                runCatching {
+                    val dir = java.io.File(cacheDir, "share").apply { mkdirs() }
+                    val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                    val file = java.io.File(dir, safe)
+                    file.writeBytes(android.util.Base64.decode(base64, android.util.Base64.DEFAULT))
+                    val uri = FileProvider.getUriForFile(this@MainActivity, "com.mosif.app.files", file)
+                    val send = Intent(Intent.ACTION_SEND).setType("image/png")
+                        .putExtra(Intent.EXTRA_STREAM, uri)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    startActivity(Intent.createChooser(send, null))
+                }
             }
         }
 

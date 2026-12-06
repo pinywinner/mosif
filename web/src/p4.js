@@ -139,45 +139,10 @@ function recapMonths(){
   return [...set].map(mk=>{ let d=null; for (const id of Object.keys(S.entries)){ const dd=parse(id.split('|')[1]); if (hmonthKey(dd)===mk && (!d||dd<d)) d=dd; } return {mk, d:d||TODAY}; })
     .sort((a,b)=>b.d-a.d);
 }
-function sRecap(){
-  const months = recapMonths(); const mk = S.sel.recapMonth || hmonthKey(TODAY);
-  const m = months.find(x=>x.mk===mk) || months[0];
-  const ents = Object.entries(S.entries).filter(([id,e])=>e.q>0 && hmonthKey(parse(id.split('|')[1]))===mk);
-  const cur = mk===hmonthKey(TODAY);
-  const per = {}; ents.forEach(([id,e])=>{ const tid=id.split('|')[0]; per[tid]=(per[tid]||0)+e.q; });
-  const trs = Object.keys(per).map(findTrack).filter(Boolean);
-  const top = trs.filter(x=>x.unit).sort((a,b)=>per[b.id]-per[a.id])[0] || trs[0];
-  const crMonth = S.ledger.filter(l=>hmonthKey(parse(l.k))===mk && (l.src==='report'||l.src==='correction')).reduce((a,l)=>a+l.amt,0);
-  const red = S.redeemed.filter(r=>hmonthKey(parse(r.k))===mk).length;
-  const name = hmonthName(m.d);
-  let slides;
-  if (!ents.length) slides = [`<div class="slide on" style="background:var(--sc);color:var(--onsc)"><div class="deco">${shape(7,.1,'var(--sfh)')}</div><p class="lab" style="color:inherit">${name}</p><h2>${t('T-053')}</h2></div>`];
-  else slides = [
-    `<div class="slide" style="background:var(--p);color:var(--onp)"><div class="deco">${shape(9,.07,'color-mix(in srgb,var(--onp) 16%,transparent)')}</div><p class="tm">${name}${cur?' · '+t('T-063'):''}</p><div class="big">${num(ents.length)}</div><h2>${t('P-012')}</h2></div>`,
-    top?`<div class="slide" style="background:var(--tc);color:var(--ontc)"><div class="deco">${shape(4,.22,'var(--t)')}</div><p class="tm">${t('P-041')}</p><h2>${top.custom?t('T-064'):esc(top.name)}</h2><div class="big">${num(top.unit?per[top.id]:ents.filter(([id])=>id.startsWith(top.id+'|')).length)}</div><p>${esc(unitOf(top))}</p></div>`:'',
-    `<div class="slide" style="background:var(--sc);color:var(--onsc)"><div class="deco">${shape(12,.05,'var(--pc)')}</div><h2>${t('P-044')}</h2>${trs.filter(x=>x.unit).map(x=>`<p><b style="font-size:28px">${num(per[x.id])}</b> ${esc(x.unit)} · ${x.custom?t('T-064'):esc(x.name)}</p>`).join('')}</div>`,
-    `<div class="slide" style="background:var(--t);color:var(--tc)"><div class="deco">${shape(8,.16,'color-mix(in srgb,var(--tc) 25%,transparent)')}</div><p class="tm">${t('P-042')}</p><div class="big">${num(crMonth)}</div>${red?`<p>${t('P-028')} · ${fmt(red)}</p>`:''}</div>`,
-    `<div class="slide" style="background:var(--pc);color:var(--onpc)"><div class="deco">${shape(9,.07,'var(--p)')}</div><h2 style="font-size:40px;line-height:48px">${t('T-001')}</h2><button class="btn" style="align-self:flex-start" onclick="shareRecap()">${ic('ios_share')}${t('T-054')}</button></div>`,
-  ].filter(Boolean);
-  const i = Math.min(S.sel.slide, slides.length-1); slides[i] = slides[i].replace('class="slide"','class="slide on"');
-  const tone = !ents.length ? 'var(--onsc)' : ['var(--onp)','var(--ontc)','var(--onsc)','var(--tc)','var(--onpc)'][i];
-  return `<section class="screen" style="inset:0;z-index:8"><div class="slides">${slides.join('')}</div>
-    <div class="dots" style="color:${tone}">${slides.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>
-    <div class="slidebar" style="color:${tone};top:${70}px"><button class="ib" style="color:inherit" onclick="go('progress')" aria-label="${t('P-006')}">${ic('close')}</button><span style="flex:1"></span>
-      <select aria-label="${t('T-052')}" style="height:40px;border-radius:20px;border:1px solid currentColor;background:transparent;color:inherit;padding:0 12px" onchange="S.sel.recapMonth=this.value;S.sel.slide=0;render()">${months.map(x=>`<option value="${x.mk}" ${x.mk===mk?'selected':''} style="color:#000">${hmonthName(x.d)}</option>`).join('')}</select></div>
-    <button class="tapzone" style="inset-inline-start:0" onclick="slideBy(-1)" aria-label="הקודם"></button><button class="tapzone" style="inset-inline-end:0" onclick="slideBy(1)" aria-label="${t('P-054')}"></button>
-  </section>`;
-}
 function slideBy(d){ const n=document.querySelectorAll('.slide').length, nx=Math.max(0,Math.min(n-1,S.sel.slide+d)); if (nx===S.sel.slide) return; S.sel.slide=nx; render();
   const s=document.querySelector('.slide.on'); if (s && !RM.matches){ s.animate([{transform:`translateX(${d>0?-24:24}%) scale(.94)`,opacity:0},{transform:'none',opacity:1}],{duration:520,easing:SPATIAL}); const b=s.querySelector('.big'); if(b) countUp(b); } }
 function countUp(el){ const bd=el.querySelector('bdi'); if(!bd) return; const target=Number(bd.textContent.replace(/[^0-9.-]/g,'')); if(!Number.isFinite(target)||target<2||/[A-Za-z]/.test(bd.textContent)) return;
   const t0=performance.now(), D=700; const step=now=>{ const k=Math.min(1,(now-t0)/D), e=1-Math.pow(1-k,3); bd.textContent=Math.round(target*e).toLocaleString('he-IL'); if(k<1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
-function shareRecap(){
-  const s = document.querySelector('.slide.on')?.cloneNode(true);
-  openSheet(`<h3 class="tl" style="margin-bottom:10px">${t('T-054')}</h3><div style="position:relative;height:300px;border-radius:28px;overflow:hidden" id="shp"></div><button class="btn w" style="margin-top:12px" id="shc">${ic('content_copy')}${t('P-029')}</button>`);
-  const box=$('shp'); const first = document.querySelector('.slide')?.cloneNode(true); if(first){ first.classList.add('on'); first.style.padding='40px 24px'; box.appendChild(first); }
-  $('shc').onclick=()=>{ const tx = first?first.innerText.replace(/\s+/g,' ').trim()+' · '+TEXTS['T-001'].n:''; try{ navigator.clipboard.writeText(tx).then(()=>snack(t('P-030')),()=>snack(t('P-030'))); }catch(e){ snack(t('P-030')); } closeSheet(); };
-}
 
 /* ===== 3.11 הגדרות וחשבון ===== */
 function sSettings(){

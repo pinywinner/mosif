@@ -62,9 +62,10 @@ p6 = (SRC / 'p6.js').read_text(encoding='utf-8')
 # אין עדיין שרת: בלי מונה קהילה ובלי בונוס כאפשרות כרטיס או כחלק במסך
 p6 = sub(p6, "'credits','community','bonus'];", "'credits'];")
 p6 = sub(p6, "sec:[['today',1],['yesterday',1],['community',1],['prize',0]]", "sec:[['today',1],['yesterday',1]]")
+recap = (SRC / 'recap.js').read_text(encoding='utf-8')
 app = (SRC / 'app.js').read_text(encoding='utf-8')
 
-html = head + p2 + p3 + p4 + p6 + app + '\n</script>\n</body>\n</html>\n'
+html = head + p2 + p3 + p4 + p6 + recap + app + '\n</script>\n</body>\n</html>\n'
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(html, encoding='utf-8')
 print(f'build_web: {OUT.relative_to(ROOT)} ({len(html)//1024} KB)')
