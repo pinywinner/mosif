@@ -11,26 +11,28 @@ android {
         applicationId = "com.mosif.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "2.3.0"
+        versionCode = 9
+        versionName = "2.3.1"
     }
 
-    // מפתח חתימה קבוע, כדי שגרסה חדשה תותקן מעל הקודמת בלי למחוק נתונים.
-    // הוא שמור בריפו בכוונה (פרויקט פתוח, הפצה מ-GitHub בלבד). אפשר להחליף אותו
-    // במשתני סביבה MOSIF_KEYSTORE / MOSIF_KEYSTORE_PASSWORD בלי לשנות קוד.
+    // מפתח החתימה לא שמור בריפו. הוא מגיע ממשתני סביבה, שב-GitHub Actions
+    // נטענים מ-Secrets. בלי המשתנים האלה גרסת release לא נחתמת.
+    val keystorePath = System.getenv("MOSIF_KEYSTORE")
     signingConfigs {
-        create("release") {
-            storeFile = file(System.getenv("MOSIF_KEYSTORE") ?: "../signing/mosif-release.jks")
-            storePassword = System.getenv("MOSIF_KEYSTORE_PASSWORD") ?: "mosif-open-source"
-            keyAlias = System.getenv("MOSIF_KEY_ALIAS") ?: "mosif"
-            keyPassword = System.getenv("MOSIF_KEY_PASSWORD") ?: "mosif-open-source"
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("MOSIF_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("MOSIF_KEY_ALIAS") ?: "mosif"
+                keyPassword = System.getenv("MOSIF_KEY_PASSWORD")
+            }
         }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
 

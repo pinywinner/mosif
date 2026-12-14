@@ -4,3 +4,8 @@
 local.properties
 .idea/
 *.iml
+
+# מפתחות חתימה לא נכנסים לריפו
+*.jks
+*.keystore
+signing/

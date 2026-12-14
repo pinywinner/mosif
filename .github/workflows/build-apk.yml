@@ -3,7 +3,7 @@ name: בניית APK
 on:
   push:
     branches: [main]
-    paths: ['app/**', 'web/**', 'tools/**', 'signing/**', '*.gradle.kts', 'gradle/**', '.github/workflows/build-apk.yml']
+    paths: ['app/**', 'web/**', 'tools/**', '*.gradle.kts', 'gradle/**', '.github/workflows/build-apk.yml']
   workflow_dispatch:
 
 permissions:
@@ -25,13 +25,25 @@ jobs:
       - name: בניית אפליקציית הווב
         run: python3 tools/build_web.py
 
+      - name: טעינת מפתח החתימה מ-Secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MOSIF_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "חסר Secret בשם MOSIF_KEYSTORE_BASE64"; exit 1; fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/mosif-release.jks"
+          echo "MOSIF_KEYSTORE=$RUNNER_TEMP/mosif-release.jks" >> "$GITHUB_ENV"
+
       - name: בניית APK חתום
+        env:
+          MOSIF_KEYSTORE_PASSWORD: ${{ secrets.MOSIF_KEYSTORE_PASSWORD }}
+          MOSIF_KEY_PASSWORD: ${{ secrets.MOSIF_KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease
           VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           cp app/build/outputs/apk/release/app-release.apk Mosif.apk
+          rm -f "$MOSIF_KEYSTORE"
 
       - uses: actions/upload-artifact@v4
         with:
