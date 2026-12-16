@@ -585,6 +585,31 @@ html,body{touch-action:manipulation}
 .mline svg{display:block;width:100%;height:auto}
 .mline .mlab{display:flex;justify-content:space-between;direction:ltr;font-size:13px;opacity:.75}
 .rcard .mline svg{max-height:110px}
+
+/* 2.3.1: אזורי לחיצה של 48px לפחות בלי לשנות את המראה */
+.chips button,.chip,.sw,.tl2 .amt,.mv .ib{position:relative}
+.chips button::after,.chip::after,.sw::after{content:"";position:absolute;inset:-8px -2px}
+.tl2 .amt::after{content:"";position:absolute;inset:-6px -10px}
+.badgeb::after{content:"";position:absolute;inset:-7px}
+/* כפתורי סידור */
+.secl .r{gap:4px}
+.mv{display:flex;gap:0;margin-inline-start:auto;flex:none}
+.mv .ib{width:44px;height:44px}
+.mv .ib .ms{font-size:20px}
+.mv .ib:disabled{opacity:.3}
+.secl .r .sw{margin-inline-start:8px}
+/* וי ביומן, כמו במסך הבית */
+.jck{width:44px;height:44px;border-radius:50%;border:2px solid var(--ol);display:grid;place-items:center;color:transparent;flex:none;transition:all .35s var(--spring)}
+.jck.on{background:var(--p);border-color:var(--p);color:var(--onp);border-radius:14px}
+/* שמות ארוכים: שתי שורות במקום חיתוך */
+.tl2 .tx b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pill2 .tx small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:16px}
+/* חלון אישור: כפתור הרסני בצבע שגיאה, ביטול כטקסט */
+.dialog .acts{flex-wrap:wrap}
+.dialog .acts .btn{flex:1 1 auto;height:44px}
+.dialog .acts .btn.txt{background:transparent;color:var(--p)}
+.dialog .acts .btn.err{background:var(--e);color:var(--sf)}
+.snack .sact{margin-inline-start:auto;color:var(--invp);font-weight:600;font-size:14px;min-height:44px;padding:0 8px}
 </style>
 </head>
 <body>

@@ -67,7 +67,8 @@ class MainActivity : ComponentActivity() {
             settings.allowFileAccess = false
             settings.allowContentAccess = false
             settings.setSupportZoom(false)
-            settings.textZoom = 100
+            // גודל הטקסט לפי הגדרת הגופן של המכשיר (נגישות)
+            settings.textZoom = (resources.configuration.fontScale * 100).toInt()
             overScrollMode = WebView.OVER_SCROLL_NEVER
             setBackgroundColor(Color.TRANSPARENT)
             webViewClient = object : WebViewClientCompat() {

@@ -60,7 +60,7 @@ function record(tr, k, q, opts={}){
   if (diffD(TODAY, parse(k)) < 0) return false;                              // TR-06
   if (!inWindow(k) || opts.expired){ snack(t('T-030',{N:fmt(RULES.windowDays)}),'err'); return false; } // TR-03
   if (S.saveResult==='fail'){ snack(t('T-004'),'err'); render(); return false; }
-  const id = tr.id+'|'+k, old = S.entries[id];
+  const id = tr.id+'|'+k, old = S.entries[id], ledN = S.ledger.length;
   const cr = creditsFor(tr, q, k);
   const delta = cr - (old?.cr || 0);
   if (q > (old?.q||0) && S.screen==='today') S.anim = true;
@@ -71,7 +71,8 @@ function record(tr, k, q, opts={}){
   else if (!S.online) snack(t('T-005'));
   else if (q === 0 || tr.custom || delta <= 0) snack(t('T-003'));
   else if (q*per > RULES.dailyCap) snack(t('T-023'));
-  else snack(t('T-022',{N:fmt(delta)}));
+  else snack(delta===1?t('T-022s'):t('T-022',{N:fmt(delta)}));
+  if (q > (old?.q||0)){ UNDO = {id, old, ledN}; snackUndo(); }
   render(); return true;
 }
 function goOnline(on){
@@ -81,6 +82,9 @@ function goOnline(on){
 }
 
 /* ===== תשתית UI ===== */
+let UNDO = null;
+function snackUndo(){ const el=$('snack'); el.insertAdjacentHTML('beforeend', `<button class="sact" onclick="undoLast()">${t('A-030')}</button>`); clearTimeout(el._h); el._h=setTimeout(()=>{ el.classList.remove('on'); UNDO=null; },5000); }
+function undoLast(){ const u=UNDO; if (!u) return; UNDO=null; if (u.old) S.entries[u.id]=u.old; else delete S.entries[u.id]; S.ledger.length=u.ledN; $('snack').classList.remove('on'); render(); }
 function snack(msg, kind){ const el=$('snack'); el.innerHTML = ic(kind==='err'?'error':'check_circle',1) + '<span>'+msg+'</span>'; el.classList.toggle('err', kind==='err'); el.classList.add('on'); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove('on'),2600); }
 function asnack(msg){ const el=$('asnack'); el.innerHTML = ic('check_circle',1)+'<span>'+msg+'</span>'; el.classList.add('on'); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove('on'),2400); }
 function openSheet(html){ const sh=$('sheet'); sh.innerHTML='<div class="handle"></div>'+html; sh.classList.add('on'); $('veil').classList.add('on'); $('dialog').classList.remove('on'); }
@@ -187,7 +191,7 @@ function sCatalog(){
       <button class="btn tonal w" style="margin-bottom:12px" onclick="openNewTrack()">${ic('add')}${t('T-016')}</button>
       ${body}
     </div>
-    <div style="position:absolute;bottom:0;inset-inline:0;padding:12px 16px 20px;background:var(--sfc)"><button class="btn w" ${active?'':'disabled'} onclick="S.onboarded=true;go('today')">${t('T-017',{N:active})}</button></div>
+    <div style="position:absolute;bottom:0;inset-inline:0;padding:12px 16px 20px;background:var(--sfc)">${active?'':`<p class="help" style="text-align:center;margin:0 0 8px">${t('A-039')}</p>`}<button class="btn w" ${active?'':'disabled'} onclick="S.onboarded=true;go('today')">${t('T-017',{N:active})}</button></div>
   </section>`;
 }
 function addTrack(cid){
@@ -248,7 +252,7 @@ function openQty(tr, k, preset, opts={}){
     sv.innerHTML = r.n===0 ? t('T-058') : t('T-059');
     sv.className = 'btn w' + (r.n===0 ? ' outl' : '');
     if (tr.custom) pv.innerHTML = t('T-039');
-    else if (!r.err){ const c=creditsFor(tr,r.n,k); pv.innerHTML = ic('stars',1)+t('T-021',{N:fmt(c)}) + (r.n*(tr.unitValue??RULES.unitValue)>RULES.dailyCap?' · '+iso('max'):''); }
+    else if (!r.err){ const c=creditsFor(tr,r.n,k); pv.innerHTML = ic('stars',1)+(c===1?t('T-021s'):t('T-021',{N:fmt(c)})) + (r.n*(tr.unitValue??RULES.unitValue)>RULES.dailyCap?' · '+iso('max'):''); }
     else pv.innerHTML='';
   };
   const bump = d => { const r=validQty(inp.value); const n=Math.max(0,(r.n??0)+d); inp.value = Math.min(n,RULES.maxQty); upd(); };
@@ -274,7 +278,7 @@ function sJournal(){
       ${rows.length?`<div class="list">${rows.map(tr=>{ const e=E(tr.id,k), q=e?.q||0;
         const trail = !editable ? `<span class="trail">${tr.unit?fmt(q)+' '+esc(tr.unit):ic('check')}</span>`
           : tr.unit ? `<button class="btn sm ${q?'tert':'tonal'}" onclick="openQty(findTrack('${tr.id}'),'${k}')">${fmt(q)} ${esc(tr.unit)}</button>`
-          : `<button class="sw" role="switch" aria-checked="${!!q}" aria-label="${esc(tr.name)}" onclick="record(findTrack('${tr.id}'),'${k}',${q?0:1})"><i></i></button>`;
+          : `<button class="jck ${q?'on':''}" aria-pressed="${!!q}" aria-label="${esc(tr.name)}" onclick="record(findTrack('${tr.id}'),'${k}',${q?0:1})">${ic('check')}</button>`;
         return `<div class="li"><span class="lead">${ic(tr.custom?'person':CAT_IC[tr.ci]||'star')}</span><span class="txt"><b>${esc(tr.name)}</b><span>${esc(tr.cat)}${e?.pend?' · '+t('T-005'):''}</span></span>${trail}</div>`; }).join('')}</div>`:''}
     </div></section>`;
 }

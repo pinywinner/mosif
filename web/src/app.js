@@ -2,7 +2,7 @@
 /* ===== מוסיף · שכבת האפליקציה =====
    כל הנתונים נשמרים במכשיר בלבד (localStorage). אין חשבון, אין שרת, אין מעקב.
    הקובץ הזה בא אחרי קבצי המסכים, ומחליף את לוח המצבים של הפרוטוטייפ. */
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '2.3.1';
 const STORE_KEY = 'mosif.v2';
 const REPO_URL = 'https://github.com/pinywinner/mosif';
 
@@ -16,6 +16,9 @@ Object.assign(TEXTS, {
   'A-016':{n:'הגיבוי שוחזר'},'A-017':{n:'הקובץ הזה לא נראה כמו גיבוי של מוסיף'},
   'A-018':{n:'שחזור ימחק את מה שיש עכשיו במכשיר ויחליף אותו בגיבוי.'},'A-019':{n:'שחזור'},
   'A-020':{n:'הקובץ נשמר'},'A-023':{n:'כללי'},'A-021':{n:'נתונים ופרטיות'},'A-022':{n:'הקובץ לא נשמר'},
+  'A-030':{n:'ביטול'},'A-031':{n:'העברה למעלה'},'A-032':{n:'העברה למטה'},
+  'A-033':{n:'לצאת בלי לשמור?'},'A-034':{n:'השינויים בהתאמה האישית לא יישמרו.'},'A-035':{n:'המשך עריכה'},'A-036':{n:'ביטול השינויים'},
+  'A-037':{n:'למחוק את כל הנתונים?'},'A-038':{n:'הנתונים שמורים רק במכשיר הזה, אז כדאי לשמור גיבוי לפני.'},'A-039':{m:'בחר לפחות מסלול אחד כדי להמשיך',f:'בחרי לפחות מסלול אחד כדי להמשיך',n:'צריך לבחור לפחות מסלול אחד כדי להמשיך'},
 });
 
 /* --- מצב התחלתי: ריק, בלי נתוני דמו --- */
@@ -73,7 +76,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', ()=>{ ap
 /* --- כפתור "חזרה" של Android --- */
 window.mosifBack = function(){
   if ($('sheet').classList.contains('on') || $('dialog').classList.contains('on')){ closeSheet(); return true; }
-  if (S.screen==='homeEdit'){ S.hdraft=null; back(); return true; }
+  if (S.screen==='homeEdit'){ hLeave(); return true; }
   if (S.screen==='recap'){ go('progress', false); return true; }
   if (S.prev.length){ back(); return true; }
   if (S.onboarded && S.screen!=='today'){ go('today', false); return true; }

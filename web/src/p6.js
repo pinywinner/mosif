@@ -251,12 +251,12 @@ function sHomeEdit(){
   const secName = {today:['P-085','P-086'], yesterday:['P-087','P-088'], community:['P-089','P-090'], prize:['P-091','P-092']};
   after(()=>{ fitSvg($('app')); dragList('secl', ()=>d.sec, a=>d.sec=a); dragList('ordl', ()=>d.order, a=>d.order=a); });
   return `<section class="screen">
-    <div class="edh"><button class="ib" onclick="S.hdraft=null;back()" aria-label="חזרה">${ic('arrow_forward')}</button><h1>${t('P-076')}</h1><button class="btn" onclick="hSave()">${t('P-077')}</button></div>
+    <div class="edh"><button class="ib" onclick="hLeave()" aria-label="חזרה">${ic('arrow_forward')}</button><h1>${t('P-076')}</h1><button class="btn" onclick="hSave()">${t('P-077')}</button></div>
     <div class="scroll ed">
       <h2 class="edsect" style="margin-top:6px">${t('P-112')}</h2>
       <div class="pgrid">${Array.from({length:TILE_SLOTS},(_,i)=>slot(i)).join('')}</div>
-      <h2 class="edsect">${t('P-080')}</h2>
-      <div class="addg">${cands.map(id=>{ const u=used.has(id);
+      ${cands.filter(tileAvail).every(id=>used.has(id)) ? '' : `<h2 class="edsect">${t('P-080')}</h2>`}
+      <div class="addg" ${cands.filter(tileAvail).every(id=>used.has(id))?'style="display:none"':''}>${cands.map(id=>{ const u=used.has(id);
         return u ? tileHTML(id,p,'').replace('class="pill2','class="pill2 used').replace(/<b>.*?<\/b>/, '<b>'+t('P-096')+'</b>')
           : tileHTML(id,p,`<button class="badgeb add" onclick="hAdd('${id}')" aria-label="הוספה">${ic('add')}</button>`); }).join('')}</div>
       <h2 class="edsect" id="bigs">${t('P-113')}</h2>
@@ -265,14 +265,19 @@ function sHomeEdit(){
         ${trackOpt?`<button aria-pressed="${!!rtid}" onclick="pickRingTrack()"><span class="hring">${ringSVG(stats(hpp,trackOpt),hpp,unitWord(findTrack(trackOpt)))}</span>${t('P-083')}<span class="lab2">${esc(findTrack(trackOpt).name)}</span>${rtid?`<span class="badgeb add">${ic('check')}</span>`:''}</button>`:''}
       </div>
       <h2 class="edsect">${t('P-114')}</h2>
-      <div class="secl" id="secl">${d.sec.map(([k,on],i)=>`<div class="r" data-i="${i}"><span class="h" aria-label="גרירה">${ic('drag_indicator')}</span><span class="tx2"><b>${t(secName[k][0])}</b><small>${t(secName[k][1])}</small></span><button class="sw" role="switch" aria-checked="${!!on}" aria-label="${t(secName[k][0])}" onclick="D().sec[${i}][1]=${on?0:1};render()"><i></i></button></div>`).join('')}</div>
+      <div class="secl" id="secl">${d.sec.map(([k,on],i)=>`<div class="r" data-i="${i}"><span class="h" aria-hidden="true">${ic('drag_indicator')}</span><span class="tx2"><b>${t(secName[k][0])}</b><small>${t(secName[k][1])}</small></span>${mvBtns('sec',i,d.sec.length)}<button class="sw" role="switch" aria-checked="${!!on}" aria-label="${t(secName[k][0])}" onclick="D().sec[${i}][1]=${on?0:1};render()"><i></i></button></div>`).join('')}</div>
       <h2 class="edsect">${t('P-093')}</h2>
-      <div class="secl" id="ordl">${byOrderD(d).map(tr=>`<div class="r" data-id="${tr.id}"><span class="h" aria-label="גרירה">${ic('drag_indicator')}</span><span class="tx2"><b>${esc(tr.name)}</b><small>${esc(unitWord(tr))}</small></span></div>`).join('')}</div>
+      <div class="secl" id="ordl">${byOrderD(d).map((tr,i,arr)=>`<div class="r" data-id="${tr.id}"><span class="h" aria-hidden="true">${ic('drag_indicator')}</span><span class="tx2"><b>${esc(tr.name)}</b><small>${esc(unitWord(tr))}</small></span>${mvBtns('ord',i,arr.length)}</div>`).join('')}</div>
       <div style="text-align:center;margin:18px 0 24px"><button class="btn txt" onclick="S.hdraft=defaultHome();render();snack(t('T-003'))">${ic('restart_alt')}${t('P-094')}</button></div>
     </div></section>`;
 }
 const findTile = id => id && (!id.startsWith('tr:') || findTrack(id.slice(3)));
 const byOrderD = d => S.tracks.filter(x=>x.status==='active').sort((a,b)=>{ const ia=d.order.indexOf(a.id), ib=d.order.indexOf(b.id); return (ia<0?999:ia)-(ib<0?999:ib); });
+const mvBtns = (list,i,n) => `<span class="mv"><button class="ib" ${i===0?'disabled':''} onclick="hMove('${list}',${i},-1)" aria-label="${t('A-031')}">${ic('arrow_upward')}</button><button class="ib" ${i===n-1?'disabled':''} onclick="hMove('${list}',${i},1)" aria-label="${t('A-032')}">${ic('arrow_downward')}</button></span>`;
+function hMove(list, i, dir){ const d=D(); const a = list==='sec' ? d.sec : byOrderD(d).map(x=>x.id); const j=i+dir; if (j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; if (list==='ord') d.order=a; render(); }
+const hDirty = () => !!S.hdraft && JSON.stringify(S.hdraft)!==JSON.stringify(H());
+function hLeave(){ if (!hDirty()){ S.hdraft=null; back(); return; }
+  dialog('edit_off', t('A-033'), t('A-034'), [[t('A-035'),closeSheet,'txt'],[t('A-036'),()=>{ closeSheet(); S.hdraft=null; back(); },'err']]); }
 function hRemove(i){ D().tiles[i]=null; render(); }
 function hAdd(id){ const d=D(), n=TILE_SLOTS; while (d.tiles.length<n) d.tiles.push(null); const i=d.tiles.slice(0,n).findIndex(x=>!x||!findTile(x)); if (i<0) return snack(t('P-095'),'err'); d.tiles[i]=id; render(); }
 function hSave(){ if (S.saveResult==='fail'){ snack(t('T-004'),'err'); return; } S.home=D(); S.hdraft=null; back(); snack(t('P-101')); }

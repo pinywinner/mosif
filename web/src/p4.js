@@ -47,7 +47,7 @@ function sNewTrack(){
     nm.oninput=chk; gl.oninput=chk; if($('uf')) $('uf').oninput=chk; if($('sf')) $('sf').oninput=chk; chk();
     sv.onclick = () => {
       if (S.saveResult==='fail'){ snack(t('T-004'),'err'); return; }
-      const data = {name:f.name.trim(), cat:$('cf').value, freq:$('ff').value, remind:$('rf').value||null, goal:f.goal?+f.goal:null};
+      const data = {name:f.name.trim(), cat:$('cf').value, freq:$('ff').value, remind:f.remind||null, goal:f.goal?+f.goal:null};
       if (isEdit) Object.assign(findTrack(f.id), nameLocked?{...data,name:findTrack(f.id).name}:data);
       else S.tracks.push({id:'u'+Date.now(), ...data, ci:-1, unit:f.isQty?f.unit.trim():null, step:f.isQty?Math.max(1,f.step):1, custom:true, status:'active'});
       S.onboarded = true; snack(t('T-003')); S.prev=[]; go(isEdit?'tracks':'today', false);
@@ -61,9 +61,7 @@ function sNewTrack(){
       <div class="bgroup" role="group">${[[false,'P-021','touch_app'],[true,'P-022','add_circle']].map(([v,l,i])=>`<button aria-pressed="${!!f.isQty===v}" ${locked?'disabled':''} onclick="S.edit.isQty=${v};render()">${ic(i)}${t(l)}</button>`).join('')}</div>
       ${f.isQty?`<div class="row"><div class="field" style="flex:2"><label>${t('P-023')}</label><input id="uf" maxlength="${RULES.unitMax}" value="${esc(f.unit||'')}" ${locked?'disabled':''}></div>
         <div class="field" style="flex:1"><label>${t('P-024')}</label><input id="sf" inputmode="numeric" value="${esc(f.step||1)}" ${locked?'disabled':''}></div></div><p class="help">${t('T-040')}</p>`:''}
-      <p class="sect">${t('P-025')}</p>
-      <div class="row"><div class="field" style="flex:1"><label>${t('P-025')}</label><select id="ff">${Object.entries(FREQ).map(([k,l])=>`<option value="${k}" ${f.freq===k?'selected':''}>${t(l)}</option>`).join('')}</select></div>
-        <div class="field" style="flex:1"><label>${t('P-033')}</label><input type="time" id="rf" value="${esc(f.remind||'')}"></div></div>
+      <div class="field"><label>${t('P-025')}</label><select id="ff">${Object.entries(FREQ).map(([k,l])=>`<option value="${k}" ${f.freq===k?'selected':''}>${t(l)}</option>`).join('')}</select></div>
       <div class="field" id="gwrap"><label>${t('P-026')}</label><input id="gf" inputmode="numeric" value="${esc(f.goal??'')}"></div><p class="help err" id="gh"></p>
       ${f.custom?`<div class="card out row" style="margin-top:8px">${ic('info')}<span class="bm">${t('T-039')}</span></div>`:''}
       <button class="btn w" id="nsave" style="margin-top:10px">${t('T-059')}</button>
@@ -182,7 +180,7 @@ function exportData(kind){
   setTimeout(()=>{ snack(t('T-003')); render(); }, 900);
 }
 function wipeAsk(){
-  dialog('delete_forever', t('P-038'), t('T-056'), [[t('P-004'),closeSheet],[t('P-038'),()=>{ closeSheet(); if (S.saveResult==='fail') return snack(t('T-004'),'err');
+  dialog('delete_forever', t('A-037'), t('T-056')+' '+t('A-038'), [[t('P-004'),closeSheet,'txt'],[t('A-010'),()=>{ closeSheet(); backupNow(); },'txt'],[t('P-038'),()=>{ closeSheet(); if (S.saveResult==='fail') return snack(t('T-004'),'err');
     Object.assign(S,{tracks:[],entries:{},ledger:[],redeemed:[],account:false,onboarded:false}); S.prev=[]; go('welcome',false); },'err']]);
 }
 

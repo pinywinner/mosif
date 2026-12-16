@@ -586,6 +586,31 @@ html,body{touch-action:manipulation}
 .mline .mlab{display:flex;justify-content:space-between;direction:ltr;font-size:13px;opacity:.75}
 .rcard .mline svg{max-height:110px}
 
+/* 2.3.1: אזורי לחיצה של 48px לפחות בלי לשנות את המראה */
+.chips button,.chip,.sw,.tl2 .amt,.mv .ib{position:relative}
+.chips button::after,.chip::after,.sw::after{content:"";position:absolute;inset:-8px -2px}
+.tl2 .amt::after{content:"";position:absolute;inset:-6px -10px}
+.badgeb::after{content:"";position:absolute;inset:-7px}
+/* כפתורי סידור */
+.secl .r{gap:4px}
+.mv{display:flex;gap:0;margin-inline-start:auto;flex:none}
+.mv .ib{width:44px;height:44px}
+.mv .ib .ms{font-size:20px}
+.mv .ib:disabled{opacity:.3}
+.secl .r .sw{margin-inline-start:8px}
+/* וי ביומן, כמו במסך הבית */
+.jck{width:44px;height:44px;border-radius:50%;border:2px solid var(--ol);display:grid;place-items:center;color:transparent;flex:none;transition:all .35s var(--spring)}
+.jck.on{background:var(--p);border-color:var(--p);color:var(--onp);border-radius:14px}
+/* שמות ארוכים: שתי שורות במקום חיתוך */
+.tl2 .tx b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pill2 .tx small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:16px}
+/* חלון אישור: כפתור הרסני בצבע שגיאה, ביטול כטקסט */
+.dialog .acts{flex-wrap:wrap}
+.dialog .acts .btn{flex:1 1 auto;height:44px}
+.dialog .acts .btn.txt{background:transparent;color:var(--p)}
+.dialog .acts .btn.err{background:var(--e);color:var(--sf)}
+.snack .sact{margin-inline-start:auto;color:var(--invp);font-weight:600;font-size:14px;min-height:44px;padding:0 8px}
+
 /* ===== אפליקציה: מסך מלא, בלי מסגרת טלפון ובלי לוח ===== */
 html,body{height:100%;background:var(--sf,#f5fbf7);overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-select:none}
 input,textarea{user-select:text}
@@ -653,7 +678,7 @@ const TEXTS = {
   'T-004':{n:'אפשר לנסות שוב'},
   'T-005':{n:'ממתין לסנכרון'},
   'T-006':{n:'אפשר להוסיף היום [שם המסלול].'},
-  'T-007':{n:'עד [תאריך], כל ביצוע שווה פי [N] קרדיטים, בזכות [נותן חסות].'},
+  'T-007':{n:'עד [תאריך], כל הוספה שווה פי [N] קרדיטים, בזכות [נותן חסות].'},
   'T-008':{n:'עוד [N] שעות לבונוס של [נותן חסות].'},
   'T-009':{n:'החודש שלך במוסיף מוכן.'},
   'T-010':{n:'כל מעשה טוב נחשב.'},
@@ -665,10 +690,10 @@ const TEXTS = {
   'T-016':{n:'הוספת מסלול אישי'},
   'T-017':{n:'סיום ([N])'},
   'T-018':{m:'היום הוספת [N]',f:'היום הוספת [N]',n:'היום נוספו [N]'},
-  'T-019':{m:'מה תוסיף היום?',f:'מה תוסיפי היום?',n:'כל ביצוע נחשב.'},
+  'T-019':{m:'מה תוסיף היום?',f:'מה תוסיפי היום?',n:'כל הוספה נחשבת.'},
   'T-020':{n:'היום הוסיפו יחד [N] מעשים טובים'},
-  'T-021':{n:'[N] קרדיטים'},
-  'T-022':{n:'נוסף. +[N] קרדיטים'},
+  'T-021':{n:'[N] קרדיטים'},'T-021s':{n:'קרדיט אחד'},
+  'T-022':{n:'נוסף. +[N] קרדיטים'},'T-022s':{n:'נוסף. +קרדיט אחד'},
   'T-023':{n:'הכמות נספרה במלואה. הקרדיטים למסלול הזה הגיעו לתקרה היומית.'},
   'T-024':{n:'הוספת מסלול'},
   'T-025':{n:'בונוס פי [N] עד [תאריך], בזכות [נותן חסות]'},
@@ -680,7 +705,7 @@ const TEXTS = {
   'T-031':{n:'היומן שלי'},
   'T-032':{n:'לצפייה בלבד'},
   'T-033':{m:'כל מה שהוספתי',f:'כל מה שהוספתי',n:'כל מה שנוסף'},
-  'T-034':{n:'[N] ביצועים. אבן דרך חדשה.'},
+  'T-034':{n:'[N] הוספות. אבן דרך חדשה.'},
   'T-035':{n:'[N] מתוך [N] [יחידה]'},
   'T-036':{n:'המסלולים שלי'},
   'T-037':{n:'כל מה שנצבר במסלול נשמר.'},
@@ -715,8 +740,8 @@ const TEXTS = {
   'P-001':{n:'היום'},'P-002':{n:'התקדמות'},'P-003':{n:'קרדיטים'},
   'P-004':{n:'ביטול'},'P-005':{n:'מימוש'},'P-006':{n:'סגירה'},
   'P-007':{n:'הכול'},'P-008':{n:'שבוע'},'P-009':{n:'חודש עברי'},'P-010':{n:'שנה עברית'},'P-011':{n:'טווח'},
-  'P-012':{n:'ביצועים'},'P-013':{n:'פעיל'},'P-014':{n:'מושהה'},'P-015':{n:'השהיה'},'P-016':{n:'חזרה לפעילות'},'P-017':{n:'ארכיון'},'P-018':{n:'עריכה'},
-  'P-019':{n:'שם'},'P-020':{n:'קטגוריה'},'P-021':{n:'בלחיצה'},'P-022':{n:'בכמות'},'P-023':{n:'יחידה'},'P-024':{n:'קפיצה'},'P-025':{n:'תזכורת'},'P-026':{n:'יעד מצטבר'},
+  'P-012':{n:'פעמים'},'P-013':{n:'פעיל'},'P-014':{n:'מושהה'},'P-015':{n:'השהיה'},'P-016':{n:'חזרה לפעילות'},'P-017':{n:'ארכיון'},'P-018':{n:'עריכה'},
+  'P-019':{n:'שם'},'P-020':{n:'קטגוריה'},'P-021':{n:'בלחיצה'},'P-022':{n:'בכמות'},'P-023':{n:'יחידה'},'P-024':{n:'קפיצה'},'P-025':{n:'תדירות'},'P-026':{n:'יעד מצטבר'},
   'P-027':{n:'תנועות'},'P-028':{n:'הפרסים שלי'},'P-029':{n:'העתקה'},'P-030':{n:'הקוד הועתק'},
   'P-031':{n:'שפה'},'P-032':{n:'עיר'},'P-033':{n:'תזכורות'},'P-034':{n:'הודעות בונוס'},'P-035':{n:'נעילה'},'P-036':{n:'ייצוא CSV'},'P-037':{n:'דוח PDF'},'P-038':{n:'מחיקת נתונים'},'P-039':{n:'התחברות עם Google'},'P-040':{n:'אימייל וסיסמה'},
   'P-041':{n:'המסלול שהוספת בו הכי הרבה'},'P-042':{n:'קרדיטים שנצברו'},'P-043':{n:'אבני דרך'},'P-044':{n:'החודש העברי'},'P-045':{n:'בחירת תאריך'},'P-046':{n:'אין'},'P-047':{n:'יומית'},'P-048':{n:'שבועית'},'P-049':{n:'מזדמנת'},'P-050':{n:'אישי'},
@@ -876,7 +901,7 @@ function record(tr, k, q, opts={}){
   if (diffD(TODAY, parse(k)) < 0) return false;                              // TR-06
   if (!inWindow(k) || opts.expired){ snack(t('T-030',{N:fmt(RULES.windowDays)}),'err'); return false; } // TR-03
   if (S.saveResult==='fail'){ snack(t('T-004'),'err'); render(); return false; }
-  const id = tr.id+'|'+k, old = S.entries[id];
+  const id = tr.id+'|'+k, old = S.entries[id], ledN = S.ledger.length;
   const cr = creditsFor(tr, q, k);
   const delta = cr - (old?.cr || 0);
   if (q > (old?.q||0) && S.screen==='today') S.anim = true;
@@ -887,7 +912,8 @@ function record(tr, k, q, opts={}){
   else if (!S.online) snack(t('T-005'));
   else if (q === 0 || tr.custom || delta <= 0) snack(t('T-003'));
   else if (q*per > RULES.dailyCap) snack(t('T-023'));
-  else snack(t('T-022',{N:fmt(delta)}));
+  else snack(delta===1?t('T-022s'):t('T-022',{N:fmt(delta)}));
+  if (q > (old?.q||0)){ UNDO = {id, old, ledN}; snackUndo(); }
   render(); return true;
 }
 function goOnline(on){
@@ -897,6 +923,9 @@ function goOnline(on){
 }
 
 /* ===== תשתית UI ===== */
+let UNDO = null;
+function snackUndo(){ const el=$('snack'); el.insertAdjacentHTML('beforeend', `<button class="sact" onclick="undoLast()">${t('A-030')}</button>`); clearTimeout(el._h); el._h=setTimeout(()=>{ el.classList.remove('on'); UNDO=null; },5000); }
+function undoLast(){ const u=UNDO; if (!u) return; UNDO=null; if (u.old) S.entries[u.id]=u.old; else delete S.entries[u.id]; S.ledger.length=u.ledN; $('snack').classList.remove('on'); render(); }
 function snack(msg, kind){ const el=$('snack'); el.innerHTML = ic(kind==='err'?'error':'check_circle',1) + '<span>'+msg+'</span>'; el.classList.toggle('err', kind==='err'); el.classList.add('on'); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove('on'),2600); }
 function asnack(msg){ const el=$('asnack'); el.innerHTML = ic('check_circle',1)+'<span>'+msg+'</span>'; el.classList.add('on'); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove('on'),2400); }
 function openSheet(html){ const sh=$('sheet'); sh.innerHTML='<div class="handle"></div>'+html; sh.classList.add('on'); $('veil').classList.add('on'); $('dialog').classList.remove('on'); }
@@ -1003,7 +1032,7 @@ function sCatalog(){
       <button class="btn tonal w" style="margin-bottom:12px" onclick="openNewTrack()">${ic('add')}${t('T-016')}</button>
       ${body}
     </div>
-    <div style="position:absolute;bottom:0;inset-inline:0;padding:12px 16px 20px;background:var(--sfc)"><button class="btn w" ${active?'':'disabled'} onclick="S.onboarded=true;go('today')">${t('T-017',{N:active})}</button></div>
+    <div style="position:absolute;bottom:0;inset-inline:0;padding:12px 16px 20px;background:var(--sfc)">${active?'':`<p class="help" style="text-align:center;margin:0 0 8px">${t('A-039')}</p>`}<button class="btn w" ${active?'':'disabled'} onclick="S.onboarded=true;go('today')">${t('T-017',{N:active})}</button></div>
   </section>`;
 }
 function addTrack(cid){
@@ -1064,7 +1093,7 @@ function openQty(tr, k, preset, opts={}){
     sv.innerHTML = r.n===0 ? t('T-058') : t('T-059');
     sv.className = 'btn w' + (r.n===0 ? ' outl' : '');
     if (tr.custom) pv.innerHTML = t('T-039');
-    else if (!r.err){ const c=creditsFor(tr,r.n,k); pv.innerHTML = ic('stars',1)+t('T-021',{N:fmt(c)}) + (r.n*(tr.unitValue??RULES.unitValue)>RULES.dailyCap?' · '+iso('max'):''); }
+    else if (!r.err){ const c=creditsFor(tr,r.n,k); pv.innerHTML = ic('stars',1)+(c===1?t('T-021s'):t('T-021',{N:fmt(c)})) + (r.n*(tr.unitValue??RULES.unitValue)>RULES.dailyCap?' · '+iso('max'):''); }
     else pv.innerHTML='';
   };
   const bump = d => { const r=validQty(inp.value); const n=Math.max(0,(r.n??0)+d); inp.value = Math.min(n,RULES.maxQty); upd(); };
@@ -1090,7 +1119,7 @@ function sJournal(){
       ${rows.length?`<div class="list">${rows.map(tr=>{ const e=E(tr.id,k), q=e?.q||0;
         const trail = !editable ? `<span class="trail">${tr.unit?fmt(q)+' '+esc(tr.unit):ic('check')}</span>`
           : tr.unit ? `<button class="btn sm ${q?'tert':'tonal'}" onclick="openQty(findTrack('${tr.id}'),'${k}')">${fmt(q)} ${esc(tr.unit)}</button>`
-          : `<button class="sw" role="switch" aria-checked="${!!q}" aria-label="${esc(tr.name)}" onclick="record(findTrack('${tr.id}'),'${k}',${q?0:1})"><i></i></button>`;
+          : `<button class="jck ${q?'on':''}" aria-pressed="${!!q}" aria-label="${esc(tr.name)}" onclick="record(findTrack('${tr.id}'),'${k}',${q?0:1})">${ic('check')}</button>`;
         return `<div class="li"><span class="lead">${ic(tr.custom?'person':CAT_IC[tr.ci]||'star')}</span><span class="txt"><b>${esc(tr.name)}</b><span>${esc(tr.cat)}${e?.pend?' · '+t('T-005'):''}</span></span>${trail}</div>`; }).join('')}</div>`:''}
     </div></section>`;
 }
@@ -1159,7 +1188,7 @@ function sNewTrack(){
     nm.oninput=chk; gl.oninput=chk; if($('uf')) $('uf').oninput=chk; if($('sf')) $('sf').oninput=chk; chk();
     sv.onclick = () => {
       if (S.saveResult==='fail'){ snack(t('T-004'),'err'); return; }
-      const data = {name:f.name.trim(), cat:$('cf').value, freq:$('ff').value, remind:$('rf').value||null, goal:f.goal?+f.goal:null};
+      const data = {name:f.name.trim(), cat:$('cf').value, freq:$('ff').value, remind:f.remind||null, goal:f.goal?+f.goal:null};
       if (isEdit) Object.assign(findTrack(f.id), nameLocked?{...data,name:findTrack(f.id).name}:data);
       else S.tracks.push({id:'u'+Date.now(), ...data, ci:-1, unit:f.isQty?f.unit.trim():null, step:f.isQty?Math.max(1,f.step):1, custom:true, status:'active'});
       S.onboarded = true; snack(t('T-003')); S.prev=[]; go(isEdit?'tracks':'today', false);
@@ -1173,9 +1202,7 @@ function sNewTrack(){
       <div class="bgroup" role="group">${[[false,'P-021','touch_app'],[true,'P-022','add_circle']].map(([v,l,i])=>`<button aria-pressed="${!!f.isQty===v}" ${locked?'disabled':''} onclick="S.edit.isQty=${v};render()">${ic(i)}${t(l)}</button>`).join('')}</div>
       ${f.isQty?`<div class="row"><div class="field" style="flex:2"><label>${t('P-023')}</label><input id="uf" maxlength="${RULES.unitMax}" value="${esc(f.unit||'')}" ${locked?'disabled':''}></div>
         <div class="field" style="flex:1"><label>${t('P-024')}</label><input id="sf" inputmode="numeric" value="${esc(f.step||1)}" ${locked?'disabled':''}></div></div><p class="help">${t('T-040')}</p>`:''}
-      <p class="sect">${t('P-025')}</p>
-      <div class="row"><div class="field" style="flex:1"><label>${t('P-025')}</label><select id="ff">${Object.entries(FREQ).map(([k,l])=>`<option value="${k}" ${f.freq===k?'selected':''}>${t(l)}</option>`).join('')}</select></div>
-        <div class="field" style="flex:1"><label>${t('P-033')}</label><input type="time" id="rf" value="${esc(f.remind||'')}"></div></div>
+      <div class="field"><label>${t('P-025')}</label><select id="ff">${Object.entries(FREQ).map(([k,l])=>`<option value="${k}" ${f.freq===k?'selected':''}>${t(l)}</option>`).join('')}</select></div>
       <div class="field" id="gwrap"><label>${t('P-026')}</label><input id="gf" inputmode="numeric" value="${esc(f.goal??'')}"></div><p class="help err" id="gh"></p>
       ${f.custom?`<div class="card out row" style="margin-top:8px">${ic('info')}<span class="bm">${t('T-039')}</span></div>`:''}
       <button class="btn w" id="nsave" style="margin-top:10px">${t('T-059')}</button>
@@ -1294,7 +1321,7 @@ function exportData(kind){
   setTimeout(()=>{ snack(t('T-003')); render(); }, 900);
 }
 function wipeAsk(){
-  dialog('delete_forever', t('P-038'), t('T-056'), [[t('P-004'),closeSheet],[t('P-038'),()=>{ closeSheet(); if (S.saveResult==='fail') return snack(t('T-004'),'err');
+  dialog('delete_forever', t('A-037'), t('T-056')+' '+t('A-038'), [[t('P-004'),closeSheet,'txt'],[t('A-010'),()=>{ closeSheet(); backupNow(); },'txt'],[t('P-038'),()=>{ closeSheet(); if (S.saveResult==='fail') return snack(t('T-004'),'err');
     Object.assign(S,{tracks:[],entries:{},ledger:[],redeemed:[],account:false,onboarded:false,home:null}); S.prev=[]; go('welcome',false); },'err']]);
 }
 
@@ -1552,12 +1579,12 @@ function sHomeEdit(){
   const secName = {today:['P-085','P-086'], yesterday:['P-087','P-088'], community:['P-089','P-090'], prize:['P-091','P-092']};
   after(()=>{ fitSvg($('app')); dragList('secl', ()=>d.sec, a=>d.sec=a); dragList('ordl', ()=>d.order, a=>d.order=a); });
   return `<section class="screen">
-    <div class="edh"><button class="ib" onclick="S.hdraft=null;back()" aria-label="חזרה">${ic('arrow_forward')}</button><h1>${t('P-076')}</h1><button class="btn" onclick="hSave()">${t('P-077')}</button></div>
+    <div class="edh"><button class="ib" onclick="hLeave()" aria-label="חזרה">${ic('arrow_forward')}</button><h1>${t('P-076')}</h1><button class="btn" onclick="hSave()">${t('P-077')}</button></div>
     <div class="scroll ed">
       <h2 class="edsect" style="margin-top:6px">${t('P-112')}</h2>
       <div class="pgrid">${Array.from({length:TILE_SLOTS},(_,i)=>slot(i)).join('')}</div>
-      <h2 class="edsect">${t('P-080')}</h2>
-      <div class="addg">${cands.map(id=>{ const u=used.has(id);
+      ${cands.filter(tileAvail).every(id=>used.has(id)) ? '' : `<h2 class="edsect">${t('P-080')}</h2>`}
+      <div class="addg" ${cands.filter(tileAvail).every(id=>used.has(id))?'style="display:none"':''}>${cands.map(id=>{ const u=used.has(id);
         return u ? tileHTML(id,p,'').replace('class="pill2','class="pill2 used').replace(/<b>.*?<\/b>/, '<b>'+t('P-096')+'</b>')
           : tileHTML(id,p,`<button class="badgeb add" onclick="hAdd('${id}')" aria-label="הוספה">${ic('add')}</button>`); }).join('')}</div>
       <h2 class="edsect" id="bigs">${t('P-113')}</h2>
@@ -1566,14 +1593,19 @@ function sHomeEdit(){
         ${trackOpt?`<button aria-pressed="${!!rtid}" onclick="pickRingTrack()"><span class="hring">${ringSVG(stats(hpp,trackOpt),hpp,unitWord(findTrack(trackOpt)))}</span>${t('P-083')}<span class="lab2">${esc(findTrack(trackOpt).name)}</span>${rtid?`<span class="badgeb add">${ic('check')}</span>`:''}</button>`:''}
       </div>
       <h2 class="edsect">${t('P-114')}</h2>
-      <div class="secl" id="secl">${d.sec.map(([k,on],i)=>`<div class="r" data-i="${i}"><span class="h" aria-label="גרירה">${ic('drag_indicator')}</span><span class="tx2"><b>${t(secName[k][0])}</b><small>${t(secName[k][1])}</small></span><button class="sw" role="switch" aria-checked="${!!on}" aria-label="${t(secName[k][0])}" onclick="D().sec[${i}][1]=${on?0:1};render()"><i></i></button></div>`).join('')}</div>
+      <div class="secl" id="secl">${d.sec.map(([k,on],i)=>`<div class="r" data-i="${i}"><span class="h" aria-hidden="true">${ic('drag_indicator')}</span><span class="tx2"><b>${t(secName[k][0])}</b><small>${t(secName[k][1])}</small></span>${mvBtns('sec',i,d.sec.length)}<button class="sw" role="switch" aria-checked="${!!on}" aria-label="${t(secName[k][0])}" onclick="D().sec[${i}][1]=${on?0:1};render()"><i></i></button></div>`).join('')}</div>
       <h2 class="edsect">${t('P-093')}</h2>
-      <div class="secl" id="ordl">${byOrderD(d).map(tr=>`<div class="r" data-id="${tr.id}"><span class="h" aria-label="גרירה">${ic('drag_indicator')}</span><span class="tx2"><b>${esc(tr.name)}</b><small>${esc(unitWord(tr))}</small></span></div>`).join('')}</div>
+      <div class="secl" id="ordl">${byOrderD(d).map((tr,i,arr)=>`<div class="r" data-id="${tr.id}"><span class="h" aria-hidden="true">${ic('drag_indicator')}</span><span class="tx2"><b>${esc(tr.name)}</b><small>${esc(unitWord(tr))}</small></span>${mvBtns('ord',i,arr.length)}</div>`).join('')}</div>
       <div style="text-align:center;margin:18px 0 24px"><button class="btn txt" onclick="S.hdraft=defaultHome();render();snack(t('T-003'))">${ic('restart_alt')}${t('P-094')}</button></div>
     </div></section>`;
 }
 const findTile = id => id && (!id.startsWith('tr:') || findTrack(id.slice(3)));
 const byOrderD = d => S.tracks.filter(x=>x.status==='active').sort((a,b)=>{ const ia=d.order.indexOf(a.id), ib=d.order.indexOf(b.id); return (ia<0?999:ia)-(ib<0?999:ib); });
+const mvBtns = (list,i,n) => `<span class="mv"><button class="ib" ${i===0?'disabled':''} onclick="hMove('${list}',${i},-1)" aria-label="${t('A-031')}">${ic('arrow_upward')}</button><button class="ib" ${i===n-1?'disabled':''} onclick="hMove('${list}',${i},1)" aria-label="${t('A-032')}">${ic('arrow_downward')}</button></span>`;
+function hMove(list, i, dir){ const d=D(); const a = list==='sec' ? d.sec : byOrderD(d).map(x=>x.id); const j=i+dir; if (j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; if (list==='ord') d.order=a; render(); }
+const hDirty = () => !!S.hdraft && JSON.stringify(S.hdraft)!==JSON.stringify(H());
+function hLeave(){ if (!hDirty()){ S.hdraft=null; back(); return; }
+  dialog('edit_off', t('A-033'), t('A-034'), [[t('A-035'),closeSheet,'txt'],[t('A-036'),()=>{ closeSheet(); S.hdraft=null; back(); },'err']]); }
 function hRemove(i){ D().tiles[i]=null; render(); }
 function hAdd(id){ const d=D(), n=TILE_SLOTS; while (d.tiles.length<n) d.tiles.push(null); const i=d.tiles.slice(0,n).findIndex(x=>!x||!findTile(x)); if (i<0) return snack(t('P-095'),'err'); d.tiles[i]=id; render(); }
 function hSave(){ if (S.saveResult==='fail'){ snack(t('T-004'),'err'); return; } S.home=D(); S.hdraft=null; back(); snack(t('P-101')); }
@@ -1828,7 +1860,7 @@ SCREENS.recap = sRecap;
 /* ===== מוסיף · שכבת האפליקציה =====
    כל הנתונים נשמרים במכשיר בלבד (localStorage). אין חשבון, אין שרת, אין מעקב.
    הקובץ הזה בא אחרי קבצי המסכים, ומחליף את לוח המצבים של הפרוטוטייפ. */
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '2.3.1';
 const STORE_KEY = 'mosif.v2';
 const REPO_URL = 'https://github.com/pinywinner/mosif';
 
@@ -1842,6 +1874,9 @@ Object.assign(TEXTS, {
   'A-016':{n:'הגיבוי שוחזר'},'A-017':{n:'הקובץ הזה לא נראה כמו גיבוי של מוסיף'},
   'A-018':{n:'שחזור ימחק את מה שיש עכשיו במכשיר ויחליף אותו בגיבוי.'},'A-019':{n:'שחזור'},
   'A-020':{n:'הקובץ נשמר'},'A-023':{n:'כללי'},'A-021':{n:'נתונים ופרטיות'},'A-022':{n:'הקובץ לא נשמר'},
+  'A-030':{n:'ביטול'},'A-031':{n:'העברה למעלה'},'A-032':{n:'העברה למטה'},
+  'A-033':{n:'לצאת בלי לשמור?'},'A-034':{n:'השינויים בהתאמה האישית לא יישמרו.'},'A-035':{n:'המשך עריכה'},'A-036':{n:'ביטול השינויים'},
+  'A-037':{n:'למחוק את כל הנתונים?'},'A-038':{n:'הנתונים שמורים רק במכשיר הזה, אז כדאי לשמור גיבוי לפני.'},'A-039':{m:'בחר לפחות מסלול אחד כדי להמשיך',f:'בחרי לפחות מסלול אחד כדי להמשיך',n:'צריך לבחור לפחות מסלול אחד כדי להמשיך'},
 });
 
 /* --- מצב התחלתי: ריק, בלי נתוני דמו --- */
@@ -1899,7 +1934,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', ()=>{ ap
 /* --- כפתור "חזרה" של Android --- */
 window.mosifBack = function(){
   if ($('sheet').classList.contains('on') || $('dialog').classList.contains('on')){ closeSheet(); return true; }
-  if (S.screen==='homeEdit'){ S.hdraft=null; back(); return true; }
+  if (S.screen==='homeEdit'){ hLeave(); return true; }
   if (S.screen==='recap'){ go('progress', false); return true; }
   if (S.prev.length){ back(); return true; }
   if (S.onboarded && S.screen!=='today'){ go('today', false); return true; }
