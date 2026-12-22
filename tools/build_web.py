@@ -31,7 +31,7 @@ FONTS = '''
 '''
 APP_CSS = '''
 /* ===== אפליקציה: מסך מלא, בלי מסגרת טלפון ובלי לוח ===== */
-html,body{height:100%;background:var(--sf,#edf4f0);overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;background:var(--sf,#f0f4fa);overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-select:none}
 input,textarea{user-select:text}
 body{padding:0!important;min-height:0}
 .wrap{display:block}
@@ -40,7 +40,7 @@ body{padding:0!important;min-height:0}
 .status{display:none}
 .screen{inset:0}
 .panel,#desk{display:none!important}
-:root[data-theme=dark] body{background:#0d1412}
+:root[data-theme=dark] body{background:#0e131a}
 '''
 head = sub(head, '<style>', '<style>' + FONTS)
 head = sub(head, '</style>', APP_CSS + '</style>')

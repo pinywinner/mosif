@@ -126,7 +126,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun setDark(dark: Boolean) {
-        val bg = if (dark) Color.parseColor("#0D1412") else Color.parseColor("#EDF4F0")
+        val bg = if (dark) Color.parseColor("#0E131A") else Color.parseColor("#F0F4FA")
         window.decorView.setBackgroundColor(bg)
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = !dark

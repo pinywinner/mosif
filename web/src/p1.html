@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>מוסיף 2.0 · פרוטוטייפ</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='26' fill='%230E4F43'/%3E%3Ctext x='54' y='74' text-anchor='middle' font-size='64' font-weight='800' fill='%23A6F2DB' font-family='sans-serif'%3E%D7%9E%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='26' fill='%23104273'/%3E%3Ctext x='54' y='74' text-anchor='middle' font-size='64' font-weight='800' fill='%23D2E7FF' font-family='sans-serif'%3E%D7%9E%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300..800&display=swap" rel="stylesheet">
@@ -16,12 +16,12 @@ MATERIAL 3 EXPRESSIVE (Android 16 M3E) — מוסיף
 - קפסולות רשימה מחוברות (26px חיצוני / 8px פנימי / 3px רווח)
 - קבוצות כפתורים מחוברות עם Shape Morphing בקפיץ מרחבי (Spatial Spring)
 - סרגל ניווט צף (Floating Pill Nav), מתגי M3 עם סימן וי, צורות עוגייה/תלתן, ופסים גליים
-- פלטה: ירוק־אמרלד עמוק (#0E5B4C) + זהב־ענבר חמים (#B36B00 / #F2BE5C)
+- פלטה: תכלת־ספיר צלול (#1A5C99 / #9BCAFF) + זהב חם (#BF7812 / #F4C668)
 */
 :root{
   color-scheme:light dark;
-  --page:light-dark(#dfe9e4,#070c0a);
-  --pink:light-dark(#131e1b,#e6efea);
+  --page:light-dark(#e3ebf5,#080c11);
+  --pink:light-dark(#141c26,#e4ebf5);
   /* M3E Motion: Expressive Spatial & Effects Springs */
   --spring:cubic-bezier(.38,1.38,.26,1);
   --spring-fast:cubic-bezier(.32,1.25,.32,1);
@@ -31,73 +31,73 @@ MATERIAL 3 EXPRESSIVE (Android 16 M3E) — מוסיף
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 
-/* ===== טוקני M3E — בהיר ===== */
+/* ===== טוקני M3E — בהיר (תכלת־ספיר + זהב) ===== */
 .m3{
-  --p:#0e5b4c;--p-deep:#084237;--onp:#ffffff;--pc:#b8f3df;--pc-soft:#dff7ef;--onpc:#00211a;
-  --s:#46635b;--sc:#cce8de;--onsc:#07201a;
-  --t:#a86400;--t-bright:#d68910;--ont:#ffffff;--tc:#ffebc2;--tc-soft:#fff5de;--ontc:#331c00;
+  --p:#1a5c99;--p-deep:#104273;--onp:#ffffff;--pc:#d2e7ff;--pc-soft:#e9f3ff;--onpc:#001d36;
+  --s:#526070;--sc:#d6e4f7;--onsc:#0f1d2a;
+  --t:#bf7812;--t-bright:#e09624;--ont:#ffffff;--tc:#ffefc7;--tc-soft:#fff7e2;--ontc:#3a2000;
   --e:#ba1a1a;--ec:#ffdad6;--onec:#410002;
 
   /* M3 Tonal Surface Ladder */
-  --sf:#edf4f0;     /* Surface */
-  --sf0:#ffffff;    /* Surface Container Lowest (קפסולות בהירות חדות על רקע טונאלי) */
-  --sfl:#f5faf7;    /* Surface Container Low */
-  --sfc:#e4eee8;    /* Surface Container */
-  --sfh:#dae6df;    /* Surface Container High */
-  --sfhh:#cfddd5;   /* Surface Container Highest */
-  --item-bg:#ffffff;/* צבע קפסולת רשימה בבהיר (Android 16 M3E pattern) */
+  --sf:#f0f4fa;     /* Surface */
+  --sf0:#ffffff;    /* Surface Container Lowest */
+  --sfl:#f6f9fe;    /* Surface Container Low */
+  --sfc:#e6edf7;    /* Surface Container */
+  --sfh:#dce5f2;    /* Surface Container High */
+  --sfhh:#d1dceb;   /* Surface Container Highest */
+  --item-bg:#ffffff;/* קפסולת רשימה בבהיר (Android 16 M3E pattern) */
 
-  --on:#141e1b;--onv:#41504b;--ol:#6d7d77;--olv:#c1cfc9;
-  --inv:#1c2925;--oninv:#eaf3ee;--invp:#7be0c2;
-  --scrim:rgba(8,22,18,.42);
-  --nav-bg:#e0ebe5;
-  --nav-shadow:0 8px 28px rgba(8,40,32,.14),0 2px 6px rgba(8,40,32,.07);
-  --ring-track:#d7e7e0;
+  --on:#141c26;--onv:#465364;--ol:#727f91;--olv:#c3cedd;
+  --inv:#1b2430;--oninv:#edf2fa;--invp:#9bcaff;
+  --scrim:rgba(10,18,30,.42);
+  --nav-bg:#e2eaf5;
+  --nav-shadow:0 8px 28px rgba(14,34,62,.14),0 2px 6px rgba(14,34,62,.07);
+  --ring-track:#dae4f2;
 
   /* גווני קטגוריה הרמוניים (Tonal Containers) */
-  --c0-bg:#ccf2e4;--c0-fg:#0b5d4d;
-  --c1-bg:#d5ecf7;--c1-fg:#165875;
-  --c2-bg:#fcebc8;--c2-fg:#915800;
-  --c3-bg:#d7f0dd;--c3-fg:#246334;
-  --c4-bg:#dde8f7;--c4-fg:#33507d;
+  --c0-bg:#d6e8ff;--c0-fg:#15538c;
+  --c1-bg:#d4f0f5;--c1-fg:#12606e;
+  --c2-bg:#fcebc8;--c2-fg:#965b00;
+  --c3-bg:#d9f0df;--c3-fg:#246336;
+  --c4-bg:#e1e4fa;--c4-fg:#3b498c;
   --c5-bg:#fae2d5;--c5-fg:#9c491c;
   --c6-bg:#f2ddea;--c6-fg:#733f5d;
   --c7-bg:#fadfe0;--c7-fg:#9e3c40;
-  --cu-bg:#dceae4;--cu-fg:#3d5b52;
+  --cu-bg:#dfe8f3;--cu-fg:#445870;
 }
 
-/* ===== טוקני M3E — כהה ===== */
+/* ===== טוקני M3E — כהה (תכלת־ספיר + זהב) ===== */
 .m3.dark{
-  --p:#76dfc0;--p-deep:#0c3f35;--onp:#00382d;--pc:#0c4d40;--pc-soft:#122e28;--onpc:#b8f3df;
-  --s:#acc8be;--sc:#213a34;--onsc:#cce8de;
-  --t:#f5c261;--t-bright:#f8cf7d;--ont:#3d2200;--tc:#4b330c;--tc-soft:#2d210b;--ontc:#ffebc2;
+  --p:#9bcaff;--p-deep:#0b3a66;--onp:#00325b;--pc:#0d457a;--pc-soft:#13263c;--onpc:#d2e7ff;
+  --s:#b9c8dc;--sc:#263649;--onsc:#d6e4f7;
+  --t:#f4c668;--t-bright:#fad484;--ont:#3b2000;--tc:#48310c;--tc-soft:#2c200b;--ontc:#ffefc7;
   --e:#ffb4ab;--ec:#93000a;--onec:#ffdad6;
 
   /* M3 Dark Tonal Surface Ladder */
-  --sf:#0d1412;
-  --sf0:#090f0d;
-  --sfl:#131c19;
-  --sfc:#18231f;
-  --sfh:#202e29;
-  --sfhh:#293933;
-  --item-bg:#18231f;
+  --sf:#0e131a;
+  --sf0:#090d12;
+  --sfl:#131a23;
+  --sfc:#17202b;
+  --sfh:#202b39;
+  --sfhh:#293647;
+  --item-bg:#17202b;
 
-  --on:#e4efe9;--onv:#a3b5ae;--ol:#768982;--olv:#2d3e38;
-  --inv:#e4efe9;--oninv:#141e1b;--invp:#0e5b4c;
-  --scrim:rgba(0,0,0,.62);
-  --nav-bg:#1e2c27;
+  --on:#e4ebf5;--onv:#a2afc0;--ol:#758396;--olv:#2d3a4b;
+  --inv:#e4ebf5;--oninv:#141c26;--invp:#1a5c99;
+  --scrim:rgba(0,0,0,.64);
+  --nav-bg:#1d2735;
   --nav-shadow:0 10px 30px rgba(0,0,0,.48),0 2px 8px rgba(0,0,0,.3);
-  --ring-track:#22352f;
+  --ring-track:#223042;
 
-  --c0-bg:#123b31;--c0-fg:#7be3c3;
-  --c1-bg:#143342;--c1-fg:#8ad0ec;
+  --c0-bg:#123354;--c0-fg:#96c7ff;
+  --c1-bg:#11363f;--c1-fg:#86d8e6;
   --c2-bg:#412d0e;--c2-fg:#f5c66e;
   --c3-bg:#163921;--c3-fg:#8be0a2;
-  --c4-bg:#1c2c45;--c4-fg:#a1bff5;
+  --c4-bg:#21284a;--c4-fg:#b1bcfa;
   --c5-bg:#402415;--c5-fg:#f2aa82;
   --c6-bg:#38202f;--c6-fg:#e3a7c8;
   --c7-bg:#401e20;--c7-fg:#f29fa2;
-  --cu-bg:#1f332d;--cu-fg:#aaccc1;
+  --cu-bg:#202e40;--cu-fg:#adc2db;
 }
 
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
@@ -572,7 +572,7 @@ button.ptile:active{transform:scale(.96);border-radius:18px}
 .mpick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
 .mpick::-webkit-scrollbar{display:none}
 .mpick button{height:38px;padding:0 16px;border-radius:19px;border:1.5px solid color-mix(in srgb,currentColor 45%,transparent);color:inherit;font-size:13.5px;font-weight:600;white-space:nowrap;flex:none;transition:all .25s var(--spring)}
-.mpick button[aria-pressed=true]{background:#ffffff;color:#0e5b4c;border-color:#ffffff;font-weight:700}
+.mpick button[aria-pressed=true]{background:#ffffff;color:#1a5c99;border-color:#ffffff;font-weight:700}
 .rcard{background:var(--item-bg);color:var(--on);border-radius:30px;padding:18px;position:relative;z-index:6}
 .rcard .rch{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;color:var(--onv)}
 .rcard .rcn{font-size:44px;font-weight:800;line-height:1.08;margin:4px 0 2px;color:var(--p);letter-spacing:-1px}
@@ -615,16 +615,16 @@ button.ptile:active{transform:scale(.96);border-radius:18px}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .kpi{border-radius:26px;padding:16px;background:var(--item-bg)}
 .kpi b{display:block;font-size:34px;font-weight:700;margin-top:4px}
-.panel{width:360px;background:#fff;color:#1b211f;border-radius:28px;box-shadow:0 2px 16px rgba(0,0,0,.08);padding:22px;max-height:844px;overflow:auto;flex:none}
-:root[data-theme=dark] .panel{background:#18231f;color:#e4efe9}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .panel{background:#18231f;color:#e4efe9}}
+.panel{width:360px;background:#fff;color:#141c26;border-radius:28px;box-shadow:0 2px 16px rgba(0,0,0,.08);padding:22px;max-height:844px;overflow:auto;flex:none}
+:root[data-theme=dark] .panel{background:#17202b;color:#e4ebf5}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .panel{background:#17202b;color:#e4ebf5}}
 .panel h2{font-size:20px;font-weight:700}
 .panel .intro{position:static;background:none;display:block;font-size:14px;opacity:.75;margin:6px 0 14px;line-height:1.5}
 .pg{margin-bottom:14px}
 .pg h4{font-size:13px;font-weight:600;margin-bottom:6px;opacity:.8}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
-.opts button{padding:7px 11px;border-radius:10px;background:rgba(14,91,76,.09);font-size:13px;color:inherit;transition:border-radius .3s var(--spring)}
-.opts button[aria-pressed=true]{background:#0e5b4c;color:#fff;border-radius:16px}
+.opts button{padding:7px 11px;border-radius:10px;background:rgba(26,92,153,.09);font-size:13px;color:inherit;transition:border-radius .3s var(--spring)}
+.opts button[aria-pressed=true]{background:#1a5c99;color:#fff;border-radius:16px}
 .reset{width:100%;padding:11px;border-radius:14px;border:1px solid rgba(0,0,0,.15);font-size:14px;margin-top:6px;color:inherit}
 .note{font-size:12px;opacity:.7;margin-top:10px;line-height:1.5}
 
