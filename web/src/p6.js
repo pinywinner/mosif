@@ -1,5 +1,5 @@
 
-/* ===== 3.3 מסך הבית: טבעת סה"כ, תקופות, כרטיסים ועריכה מלאה (אושר 03.12.2026) ===== */
+/* ===== 3.3 מסך הבית: טבעת סה"כ, תקופות, כרטיסים ועריכה מלאה ===== */
 Object.assign(TEXTS, {
   'P-060':{n:'יום'},'P-061':{n:'הוספות'},'P-062':{n:'ממוצע [N]'},'P-063':{n:'שבוע שעבר [N]'},'P-064':{n:'חודש שעבר [N]'},'P-065':{n:'שנה שעברה [N]'},'P-066':{n:'מתוך [N]'},
   'P-067':{m:'עוד [N] ותגיע לממוצע היומי שלך',f:'עוד [N] ותגיעי לממוצע היומי שלך',n:'עוד [N] לממוצע היומי'},
@@ -20,13 +20,13 @@ Object.assign(TEXTS, {
   'P-112':{n:'כרטיסי ההתקדמות'},'P-113':{n:'הטבעת במסך הבית'},'P-114':{n:'חלקים במסך הבית'},'P-115':{n:'[N] [יחידה] עד היום'},'P-116':{n:'היום'},'P-117':{n:'[מ] עד [עד]'},'P-108':{n:'חודש'},'P-109':{n:'שנה'},'P-110':{n:'אין בונוס כרגע'},'P-111':{n:'מוצג כשיש מספיק משתתפים'},
 });
 const HP = [['day','P-060'],['week','P-008'],['month','P-108'],['year','P-109'],['all','P-007']];
-const PREV = {week:'שבוע שעבר', month:'חודש שעבר', year:'שנה שעברה'};   // משמש בתוך P-070..P-072
+const PREV = {week:'שבוע שעבר', month:'חודש שעבר', year:'שנה שעברה'};
 const PREVLAB = {week:'P-063', month:'P-064', year:'P-065'};
 const hp = () => S.sel.hp || 'day';
-const AVG_DAYS = 28, AVG_MIN = 3;   // HM-02, HM-03 · [הצעה]
+const AVG_DAYS = 28, AVG_MIN = 3;
 
 /* --- חישובים --- */
-const adds = (tid, from, to) => entriesIn(from,to).filter(([id])=>!tid || id.split('|')[0]===tid).reduce((a,[,e])=>a+e.q,0); // HM-01: כל יחידה ומעשה = 1
+const adds = (tid, from, to) => entriesIn(from,to).filter(([id])=>!tid || id.split('|')[0]===tid).reduce((a,[,e])=>a+e.q,0);
 function startOf(p, d=TODAY){
   if (p==='week') return addD(d,-d.getDay());
   if (p==='month'){ const mk=hmonthKey(d); while (hmonthKey(addD(d,-1))===mk) d=addD(d,-1); return d; }
@@ -35,15 +35,14 @@ function startOf(p, d=TODAY){
 }
 function dayAvg(tid){
   let sum=0, n=0;
-  for (let i=1;i<=AVG_DAYS;i++){ const k=key(addD(TODAY,-i)), v=adds(tid,k,k); if (v>0){ sum+=v; n++; } }   // ימים בלי דיווח (שבת, חג) לא נספרים
+  for (let i=1;i<=AVG_DAYS;i++){ const k=key(addD(TODAY,-i)), v=adds(tid,k,k); if (v>0){ sum+=v; n++; } }
   return n>=AVG_MIN ? Math.round(sum/n) : null;
 }
 function nextMs(n){
   const r = RULES.milestones.find(x=>x>n); if (r) return r;
-  let m = RULES.milestones[RULES.milestones.length-1], i = 0; const f=[2,2.5,2];   // אחרי הרשימה: 2,000, 5,000, 10,000, 20,000...
+  let m = RULES.milestones[RULES.milestones.length-1], i = 0; const f=[2,2.5,2];
   while (m<=n){ m*=f[i%3]; i++; } return m;
 }
-/* HM-04: יום מול ממוצע, שבוע/חודש/שנה מול התקופה הקודמת, הכל לאבן הדרך הבאה */
 function stats(p, tid){
   const tr = tid && findTrack(tid);
   if (p==='day'){ const cur=adds(tid,tk(),tk()); return {cur, ref:dayAvg(tid), kind:'avg'}; }
@@ -53,43 +52,53 @@ function stats(p, tid){
   return {cur:adds(tid,key(s),tk()), ref:adds(tid,key(ps),key(addD(s,-1))), kind:'prev'};
 }
 const rangeOf = () => { let a=S.sel.from||key(addD(TODAY,-30)), b=S.sel.to||tk(); return a>b?[b,a]:[a,b]; };
-/* "379 / 1,000" נשאר בסדר הזה גם בתוך טקסט עברי */
 const ofGoal = (a,b) => `<bdi dir="ltr">${Number(a).toLocaleString('he-IL')} / ${Number(b).toLocaleString('he-IL')}</bdi>`;
 const fracOf = st => st.ref ? st.cur/st.ref : (st.cur>0?1:0);
 
-/* --- הטבעת --- */
-function ringSVG(st, p, word, small){
-  const R=80, C=2*Math.PI*R, f=fracOf(st), main=Math.min(f,1), over = st.kind!=='ms' && st.kind!=='goal' && st.ref>0 && st.cur>st.ref ? st.cur-st.ref : 0;
+/* --- הטבעת M3E: מסלול עם מרווח M3 אמיתי + מדליון עוגייה עדין במרכז --- */
+function ringSVG(st, p, word){
+  const R=81, C=2*Math.PI*R, f=fracOf(st), main=Math.min(f,1), over = st.kind!=='ms' && st.kind!=='goal' && st.ref>0 && st.cur>st.ref ? st.cur-st.ref : 0;
   const lap = Math.min(Math.max(f-1,0),1);
-  const flip='transform="translate(200 0) scale(-1 1) rotate(-90 100 100)"';   // מתחיל ב-12 ומתקדם נגד כיוון השעון (RTL)
+  const flip='transform="translate(200 0) scale(-1 1) rotate(-90 100 100)"';
   const sub = st.ref==null || p==='range' ? '' : p==='day' ? t('P-062',{N:st.ref.toLocaleString('he-IL')}) : (p==='all') ? t('P-066',{N:st.ref.toLocaleString('he-IL')}) : t(PREVLAB[p],{N:st.ref.toLocaleString('he-IL')});
   const n = st.cur>=100000 ? new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(st.cur) : st.cur.toLocaleString('he-IL');
-    return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(word)} ${esc(n)} ${esc(sub)}">
-    <circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--sc)" stroke-width="30"/>
-    ${main>0?`<circle class="arc" cx="100" cy="100" r="${R}" fill="none" stroke="var(--p)" stroke-width="30" stroke-linecap="round" stroke-dasharray="${(C*main).toFixed(1)} ${C.toFixed(1)}" ${flip}/>`:''}
-    ${lap>0?`<circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--t)" stroke-width="30" stroke-linecap="round" stroke-dasharray="${(C*lap).toFixed(1)} ${C.toFixed(1)}" ${flip}/>`:''}
-    <circle cx="100" cy="100" r="62" fill="var(--pc)"/>
+  // M3E track-gap: מרווח נקי בין הקשת הפעילה ליתרת המסלול
+  const gap = 36, rem = Math.max(0, C*(1-main) - gap*2);
+  const trackEl = main<=0.001
+    ? `<circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--ring-track)" stroke-width="24"/>`
+    : (rem>4 ? `<circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--ring-track)" stroke-width="24" stroke-linecap="round" stroke-dasharray="${rem.toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${-(C*main + gap).toFixed(1)}" ${flip}/>` : '');
+  // מדליון עוגייה M3E (12 צלעות עדינות) במרכז הטבעת
+  let cd=''; for (let i=0;i<=360;i+=3){ const th=i*Math.PI/180, r=62*(1+0.032*Math.cos(12*th)), x=100+r*Math.cos(th), y=100+r*Math.sin(th); cd+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1); }
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(word)} ${esc(n)} ${esc(sub)}">
+    ${trackEl}
+    ${main>0?`<circle class="arc" cx="100" cy="100" r="${R}" fill="none" stroke="var(--p)" stroke-width="24" stroke-linecap="round" stroke-dasharray="${(C*main).toFixed(1)} ${C.toFixed(1)}" ${flip}/>`:''}
+    ${lap>0?`<circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--t-bright)" stroke-width="24" stroke-linecap="round" stroke-dasharray="${(C*lap).toFixed(1)} ${C.toFixed(1)}" ${flip}/>`:''}
+    <path class="cookie-bg" d="${cd}Z" fill="var(--pc)"/>
     ${arcWord(word)}
-    <text x="100" y="116" text-anchor="middle" font-size="50" font-weight="700" fill="var(--onpc)" data-max="104" direction="ltr">${n}</text>
-    ${sub?`<text x="100" y="138" text-anchor="middle" font-size="13" font-weight="500" fill="var(--onpc)" data-max="96">${esc(sub)}</text>`:''}
-    ${over?`<g transform="translate(164 28)"><rect x="-27" y="-14" width="54" height="28" rx="14" fill="var(--t)"/><text y="5" text-anchor="middle" font-size="14" font-weight="600" fill="var(--tc)" direction="ltr" data-max="46">+${over.toLocaleString('he-IL')}</text></g>`:''}</svg>`;
+    <text x="100" y="116" text-anchor="middle" font-size="48" font-weight="800" fill="var(--onpc)" data-max="104" direction="ltr">${n}</text>
+    ${sub?`<text x="100" y="138" text-anchor="middle" font-size="12.5" font-weight="500" fill="var(--onpc)" opacity=".84" data-max="92">${esc(sub)}</text>`:''}
+    ${over?`<g transform="translate(162 28)"><rect x="-29" y="-15" width="58" height="30" rx="15" fill="var(--t)" stroke="var(--item-bg)" stroke-width="3"/><text y="5" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--ont)" direction="ltr" data-max="46">+${over.toLocaleString('he-IL')}</text></g>`:''}
+  </svg>`;
 }
-/* מילה מעוקלת בראש העיגול הפנימי: כל אות ממוקמת ומסובבת לחוד, מימין לשמאל (לא תלוי בתמיכת textPath בעברית) */
-function arcWord(word, r=50, fs=14){
-  /* רוחב אמיתי לכל אות (canvas), כדי שהרווחים יהיו אחידים */
+/* מילה מעוקלת בראש העיגול הפנימי — מתכווצת אוטומטית למילים ארוכות */
+function arcWord(word, r=52, fs=13.5){
   const cv = arcWord.c || (arcWord.c = document.createElement('canvas').getContext('2d'));
-  cv.font = `600 ${fs}px Rubik, "Arial Hebrew", Arial, sans-serif`;
-  const ch=[...word], ws=ch.map(c=>cv.measureText(c).width), gap=fs*.06, total=ws.reduce((a,b)=>a+b,0)+gap*(ch.length-1);
-  let s = -total/2;   // מרחק לאורך הקשת, מימין לשמאל
+  const ch=[...word];
+  let size = fs, ws, gap, total;
+  for (let tries=0; tries<8; tries++){
+    cv.font = `600 ${size}px Rubik, "Arial Hebrew", Arial, sans-serif`;
+    ws = ch.map(c=>cv.measureText(c).width);
+    gap = size*.06;
+    total = ws.reduce((a,b)=>a+b,0)+gap*(ch.length-1);
+    if (total <= r*1.65 || size <= 9) break;
+    size -= 1;
+  }
+  let s = -total/2;
   return '<g aria-hidden="true">'+ch.map((c,i)=>{ const mid=s+ws[i]/2; s+=ws[i]+gap;
     const a=Math.PI/2 + mid/r, x=100+r*Math.cos(a), y=100-r*Math.sin(a), rot=90-a*180/Math.PI;
-    return `<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-size="${fs}" font-weight="600" fill="var(--onpc)" text-anchor="middle" transform="rotate(${rot.toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})">${esc(c)}</text>`; }).join('')+'</g>';
+    return `<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-size="${size}" font-weight="600" fill="var(--onpc)" opacity=".88" text-anchor="middle" transform="rotate(${rot.toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})">${esc(c)}</text>`; }).join('')+'</g>';
 }
-/* מקטין טקסט בתוך SVG עד שהוא נכנס לרוחב המותר */
-function fitPills(root=document){
-  root.querySelectorAll('.pill2 .tx b').forEach(el=>{ let fs=16; el.style.fontSize=''; while (el.scrollWidth>el.clientWidth+1 && fs>13){ fs--; el.style.fontSize=fs+'px'; } });
-}
-function fitSvg(root=document){ fitPills(root);
+function fitSvg(root=document){
   root.querySelectorAll('svg text[data-max]').forEach(el=>{ let fs=parseFloat(el.getAttribute('font-size')), mx=+el.dataset.max, g=0;
     while (el.getComputedTextLength()>mx && fs>8 && g++<40){ fs-=1; el.setAttribute('font-size',fs); } });
 }
@@ -98,14 +107,14 @@ function ringFor(H, p){
   return ringSVG(stats(p, tid), p, tid ? findTrack(tid).unit || t('P-100') : t('P-061'));
 }
 
-/* --- כרטיסים --- */
+/* --- כרטיסים (התקדמות) --- */
 function defaultHome(){
   const act = S.tracks.filter(x=>x.status==='active').sort((a,b)=>(b.unit?trackTotal(b.id):trackEvents(b.id))-(a.unit?trackTotal(a.id):trackEvents(a.id)));
   const list = ['credits', ...act.map(x=>'tr:'+x.id)].slice(0,TILE_SLOTS);
   while (list.length<TILE_SLOTS) list.push(null);
-  return {ring:'total', tiles:list, sec:[['today',1],['yesterday',1],['community',1],['prize',0]], order:[]};   // HM-05
+  return {ring:'total', tiles:list, sec:[['today',1],['yesterday',1],['community',1],['prize',0]], order:[]};
 }
-const TILE_SLOTS = 8;   // HM-06: עד 8 כרטיסים במסך ההתקדמות
+const TILE_SLOTS = 8;
 const H = () => S.home || (S.home = defaultHome());
 const unitWord = tr => tr.unit || t('P-100');
 const commOn = () => S.online && S.view.today!=='lowcount' && S.community>=RULES.counterFloor;
@@ -117,25 +126,35 @@ function tileAvail(id){
   return true;
 }
 function tileHTML(id, p, edit=''){
-  let cls='', ico='star', small='', big='', fill=null, click='';
+  let cls='', ico='star', icoCls='', name='', val='', unit='', fill=null, click='';
   if (id.startsWith('tr:')){
     const tr = findTrack(id.slice(3)); if (!tr) return '';
-    const st = stats(p, tr.id); ico = tr.custom?'person':CAT_IC[tr.ci]||'star'; small = esc(tr.name);
-    big = p==='all' && tr.goal ? ofGoal(st.cur, tr.goal) : `${num(st.cur)} ${esc(unitWord(tr))}`;
+    const st = stats(p, tr.id);
+    ico = tr.custom?'person':CAT_IC[tr.ci]||'star';
+    icoCls = catCls(tr);
+    name = esc(tr.name);
+    if (p==='all' && tr.goal){ val = ofGoal(st.cur, tr.goal); unit = esc(unitWord(tr)); }
+    else { val = num(st.cur); unit = esc(unitWord(tr)); }
     fill = st.ref!=null ? Math.min(fracOf(st),1)*100 : null;
     click = tr.unit ? `openQty(findTrack('${tr.id}'),tk())` : `openReport()`;
   } else if (id==='credits'){
-    cls='t'; ico='stars'; small=t('P-003'); click=`go('credits')`;
-    if (p==='all') big = fmt(available());
-    else { const from = p==='day'?tk():p==='range'?rangeOf()[0]:key(startOf(p)); big = fmt(S.ledger.filter(l=>l.k>=from && l.k<=tk() && (l.src==='report'||l.src==='correction')).reduce((a,l)=>a+l.amt,0)); }
-  } else if (id==='community'){ ico='groups'; small=t('P-097'); big = commOn()? num(S.community) : '<span style="font-weight:500;font-size:13px">'+t('P-111')+'</span>'; }
-  else if (id==='bonus'){ const b=activeBonus(); cls='t'; ico='bolt'; small=t('P-098'); big = b ? t('P-099',{N:fmt(b.mult),'תאריך':hdate(parse(b.to))}) : '<span style="font-weight:500;font-size:13px">'+t('P-110')+'</span>'; }
-  const inner = `<span class="clip">${fill!=null?`<span class="fill" style="width:${fill.toFixed(0)}%"></span>`:''}</span><span class="ico">${ic(ico, cls==='t')}</span><span class="tx"><small>${small}</small><b>${big}</b></span>${edit}`;
-  return edit || !click ? `<div class="pill2 ${cls}">${inner}</div>` : `<button class="pill2 ${cls}" onclick="${click}">${inner}</button>`;
+    cls='t'; ico='stars'; name=t('P-003'); click=`go('credits')`;
+    if (p==='all') val = fmt(available());
+    else { const from = p==='day'?tk():p==='range'?rangeOf()[0]:key(startOf(p)); val = fmt(S.ledger.filter(l=>l.k>=from && l.k<=tk() && (l.src==='report'||l.src==='correction')).reduce((a,l)=>a+l.amt,0)); }
+  } else if (id==='community'){
+    ico='groups'; name=t('P-097'); val = commOn()? num(S.community) : '<span style="font-weight:500;font-size:13px">'+t('P-111')+'</span>';
+  } else if (id==='bonus'){
+    const b=activeBonus(); cls='t'; ico='bolt'; name=t('P-098');
+    val = b ? t('P-099',{N:fmt(b.mult),'תאריך':hdate(parse(b.to))}) : '<span style="font-weight:500;font-size:13px">'+t('P-110')+'</span>';
+  }
+  const bar = fill!=null ? `<div class="pbar"><i style="width:${fill.toFixed(0)}%"></i></div>` : '';
+  const inner = `<div class="ptop"><span class="pico ${icoCls}">${ic(ico, cls==='t')}</span><span class="pname">${name}</span></div>
+    <div><div class="pval"><b>${val}</b>${unit?`<span>${unit}</span>`:''}</div>${bar}</div>${edit}`;
+  return edit || !click ? `<div class="ptile ${cls}">${inner}</div>` : `<button class="ptile ${cls}" onclick="${click}">${inner}</button>`;
 }
 const visibleTiles = Hh => (Hh.tiles||[]).slice(0,TILE_SLOTS).filter(tileAvail);
 
-/* --- המסך --- */
+/* --- מסך הבית --- */
 const byOrder = list => { const o=H().order; return list.slice().sort((a,b)=>{ const ia=o.indexOf(a.id), ib=o.indexOf(b.id); return (ia<0?999:ia)-(ib<0?999:ib); }); };
 function cmpLine(p, st){
   const N = v => '<b>'+fmt(v)+'</b>';
@@ -150,12 +169,16 @@ function cmpLine(p, st){
   if (st.cur<st.ref) return t('P-070',{N:N(st.ref-st.cur),'תקופה':PREV[p]});
   return st.cur===st.ref ? t('P-072',{'תקופה':PREV[p]}) : t('P-071',{N:N(st.cur-st.ref),'תקופה':PREV[p]});
 }
-const waveSep = () => `<svg viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5 ${Array.from({length:61},(_,i)=>`L${i*2} ${(5+3*Math.sin(i*2/3.2)).toFixed(2)}`).join(' ')}" fill="none" stroke="var(--olv)" stroke-width="2" stroke-linecap="round"/></svg>`;
+const waveSep = () => `<svg viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5 ${Array.from({length:61},(_,i)=>`L${i*2} ${(5+2.6*Math.sin(i*2/3.5)).toFixed(2)}`).join(' ')}" fill="none" stroke="var(--olv)" stroke-width="2" stroke-linecap="round"/></svg>`;
 function secYesterday(){
   const y = key(addD(TODAY,-1));
   const rows = byOrder(S.tracks.filter(tr=>E(tr.id,y)?.q));
   if (!rows.length) return '';
-  return `<div class="wsep">${waveSep()}${t('P-087')}${waveSep()}</div><div class="y2">${rows.slice(0,6).map(tr=>`<div class="ycard"><small>${esc(tr.name)}</small><b>${fmt(E(tr.id,y).q)}</b><span>${esc(unitWord(tr))}</span></div>`).join('')}</div>`;
+  return `<div class="wsep">${waveSep()}${t('P-087')}${waveSep()}</div>
+    <div class="y2">${rows.slice(0,6).map(tr=>`<div class="ycard">
+      <span class="yico ${catCls(tr)}">${ic(tr.custom?'person':CAT_IC[tr.ci]||'star')}</span>
+      <span class="ytx"><small>${esc(tr.name)}</small><b>${fmt(E(tr.id,y).q)}<span>${esc(unitWord(tr))}</span></b></span>
+    </div>`).join('')}</div>`;
 }
 const secCommunity = () => commOn() ? `<div class="community">${ic('groups')}<span>${t('T-020',{N:'<b>'+fmt(S.community)+'</b>'})}</span></div>` : '';
 function secPrize(){
@@ -166,65 +189,94 @@ function secPrize(){
   return `<button class="nearp" onclick="go('credits')"><span class="pic">${ic(p.ic,1)}</span><span class="col"><b>${esc(p.name)}</b>${ready?'':wavy(av/p.price*100)}<span class="lab">${ready?t('P-105'):t('P-104',{N:fmt(p.price-av)})}</span></span>${ic('chevron_left')}</button>`;
 }
 
-/* רשימת הדיווח: שורה אחידה לכל מסלול, + לכמותי ווי למעשה */
+/* רשימת הדיווח: שורה אחידה ומעודנת לכל מסלול */
 function reportRows(){
   const list = byOrder(S.tracks.filter(x=>x.status==='active' || E(x.id,tk())));
-  if (!list.length) return `<div class="empty"><div class="empty art">${shape(5,.15,'var(--sfh)')}</div><button class="btn" onclick="go('catalog')">${ic('add')}${t('T-024')}</button></div>`;
+  if (!list.length) return `<div class="empty"><div class="art">${shape(8,.09,'var(--pc)')}${ic('add_task')}</div><p class="bm">${t('T-019')}</p><button class="btn" onclick="go('catalog')">${ic('add')}${t('T-024')}</button></div>`;
   return `<div class="lhead"><span>${t('P-085')}</span><button class="btn txt" onclick="go('catalog')">${ic('add')}${t('T-024')}</button></div>
-  <div class="tlist">${list.map(x=>{ const e=E(x.id,tk()), q=e?.q||0, i=ic(x.custom?'person':CAT_IC[x.ci]||'star'), tot=x.unit?trackTotal(x.id):trackEvents(x.id), u=esc(unitWord(x));
+  <div class="tlist">${list.map(x=>{
+    const e=E(x.id,tk()), q=e?.q||0, i=ic(x.custom?'person':CAT_IC[x.ci]||'star'), tot=x.unit?trackTotal(x.id):trackEvents(x.id), u=esc(unitWord(x));
     const sub = (x.goal ? `${ofGoal(tot, x.goal)} ${u}` : t('P-115',{N:num(tot),'יחידה':u})) + (e?.pend?' · '+t('T-005'):'');
     const bar = x.goal ? `<div class="gbar">${wavy(Math.min(tot/x.goal,1)*100)}</div>` : '';
-    const name = `<button class="tx" data-open="${x.id}" ${x.unit?'':'disabled'}><b>${esc(x.name)}</b><span>${sub}</span>${bar}</button>`;
-    return x.unit
-      ? `<div class="tl2"><span class="lead">${i}</span>${name}<button class="amt" data-open="${x.id}" aria-label="${esc(x.name)}: ${q} ${u} ${t('P-116')}">${num(q)}<small>${t('P-116')}</small></button><button class="pl" data-plus="${x.id}" aria-label="${t('T-027',{N:x.step})} ${u}">${ic('add')}${iso(x.step)}</button></div>`
-      : `<div class="tl2"><span class="lead">${i}</span>${name}<button class="ck ${q?'on':''}" data-tap="${x.id}" aria-pressed="${!!q}" aria-label="${esc(x.name)}">${ic('check')}</button></div>`; }).join('')}</div>`;
+    const lead = `<span class="lead ${catCls(x)}">${i}</span>`;
+    if (x.unit){
+      return `<div class="tl2${q?' added':''}">${lead}
+        <button class="tx" data-open="${x.id}"><b>${esc(x.name)}</b><span>${sub}</span>${bar}</button>
+        <button class="amt" data-open="${x.id}" aria-label="${esc(x.name)}: ${q} ${u} ${t('P-116')}">${num(q)}<small>${t('P-116')}</small></button>
+        <button class="pl" data-plus="${x.id}" aria-label="${t('T-027',{N:x.step})} ${u}">${ic('add')}${iso(x.step)}</button></div>`;
+    }
+    return `<div class="tl2${q?' added':''}">${lead}
+      <button class="tx" data-tap-row="${x.id}"><b>${esc(x.name)}</b><span>${sub}</span>${bar}</button>
+      <button class="ck ${q?'on':''}" data-tap="${x.id}" aria-pressed="${!!q}" aria-label="${esc(x.name)}">${ic('check')}</button></div>`;
+  }).join('')}</div>`;
 }
 const SEC = {today:reportRows, yesterday:secYesterday, community:secCommunity, prize:secPrize};
 
-/* 3.3 היום: דשבורד נקי - טבעת אחת ורשימה אחת (אושר 04.12.2026) */
+/* 3.3 היום */
 function sToday(){
   const Hh = H(), p = HP.some(x=>x[0]===hp()) ? hp() : 'day';
   const tid = Hh.ring!=='total' && findTrack(Hh.ring) ? Hh.ring : null, st = stats(p, tid);
   const b = activeBonus();
   const burst = S.anim ? ' burst' : ''; S.anim = false;
+  const over = st.kind!=='ms' && st.kind!=='goal' && st.ref>0 && st.cur>st.ref;
+  const cmp = cmpLine(p, st);
   const bonus = b ? `<div class="bonus"><div class="star">${shape(8,.16,'var(--t)')}</div><div class="tm">${t('T-025',{N:fmt(b.mult),'תאריך':hdate(parse(b.to)),'נותן חסות':SPONSORS[b.sp]})}</div></div>` : '';
   after(bindCards); after(()=>fitSvg($('app')));
   return `<section class="screen">
-    <div class="vh"><button class="dt" onclick="go('journal')" aria-label="${t('T-031')}"><b>${hdate(TODAY,true)}</b><span class="lab">${HW.format(TODAY)} · ${iso(GF.format(TODAY))}</span></button>
-      <button class="crchip" onclick="go('credits')" aria-label="${t('P-003')}">${ic('stars',1)}${fmt(available())}</button>${settingsBtn}</div>
-    <div class="scroll" style="padding-bottom:100px">
-      <div class="ctr2"><div class="hring${burst}">${ringSVG(st, p, tid ? unitWord(findTrack(tid)) : t('P-061'))}</div></div>
-      <div class="chips" role="group">${HP.map(([k,l])=>`<button aria-pressed="${p===k}" onclick="S.sel.hp='${k}';render()">${t(l)}</button>`).join('')}</div>
-      <p class="vcmp">${cmpLine(p, st)}</p>
+    <div class="vh">
+      <button class="dt" onclick="go('journal')" aria-label="${t('T-031')}">
+        <span class="dtop"><b>${hdate(TODAY,true)}</b><span class="dcal">${ic('calendar_month')}</span></span>
+        <span class="lab">${HW.format(TODAY)} · ${iso(GF.format(TODAY))}</span>
+      </button>
+      <button class="crchip" onclick="go('credits')" aria-label="${t('P-003')}">${ic('stars',1)}${fmt(available())}</button>
+      ${settingsBtn}
+    </div>
+    <div class="scroll">
+      <div class="hstage">
+        <div class="ctr2"><div class="hring${burst}">${ringSVG(st, p, tid ? unitWord(findTrack(tid)) : t('P-061'))}</div></div>
+        <div class="pseg" role="group">${HP.map(([k,l])=>`<button aria-pressed="${p===k}" onclick="S.sel.hp='${k}';render()">${t(l)}</button>`).join('')}</div>
+        ${cmp?`<p class="vcmp${over?' over':''}">${over?ic('auto_awesome',1):''}<span>${cmp}</span></p>`:''}
+      </div>
       ${bonus}
       ${Hh.sec.filter(s=>s[1]).map(s=>SEC[s[0]]()).join('')}
     </div></section>`;
 }
 
-/* 3.6 התקדמות: המספר הכולל ורשת כרטיסים בסגנון Fit (אושר 04.12.2026) */
+/* 3.6 התקדמות */
 const pp = () => S.sel.pp || 'week';
 function sProgress(){
   const p = pp(), st = stats(p, null), all = adds(null);
   const tiles = visibleTiles(H());
   const ms = RULES.milestones.filter(m=>m<=all).pop();
+  const cmp = cmpLine(p, st);
   after(()=>fitSvg($('app')));
   const body = !all
-    ? `<div class="empty"><div class="empty art">${shape(7,.1,'var(--sfh)')}</div><p class="bl">${t('T-019')}</p><button class="btn tonal" style="margin-top:12px" onclick="go('today')">${t('P-001')}</button></div>`
-    : `<div class="ptot"><b class="bignum">${fmt(st.cur)}</b><span>${t('P-061')} · ${cmpLine(p, st)}</span></div>
+    ? `<div class="empty"><div class="art">${shape(7,.1,'var(--pc)')}${ic('insights')}</div><p class="bl">${t('T-019')}</p><button class="btn tonal" style="margin-top:6px" onclick="go('today')">${t('P-001')}</button></div>`
+    : `<div class="phero">
+         <div class="pdeco">${shape(9,.08,'var(--p)')}</div>
+         <div class="bignum">${fmt(st.cur)}</div>
+         <div class="psub">${t('P-061')}${cmp?' · '+cmp:''}</div>
+       </div>
        <div class="pgrid">${tiles.map(x=>tileHTML(x,p)).join('')}</div>
-       ${ms ? `<div class="card tc ms-bad"><div class="burst">${shape(10,.12,'var(--t)')}${ic('military_tech',1)}</div><div class="tm">${t('T-034',{N:fmt(ms)})}</div></div>` : ''}
-       <button class="btn tert w" style="margin-top:6px" onclick="go('recap')">${ic('auto_awesome',1)}${t('T-052')}</button>`;
-  return `<section class="screen"><div class="phead"><h1>${t('T-033')}</h1><button class="ib" onclick="openHomeEdit()" aria-label="${t('P-076')}">${ic('edit')}</button>${settingsBtn}</div>
-    <div class="scroll" style="padding-bottom:100px">
-      <div class="chips" role="group" style="justify-content:flex-start;flex-wrap:wrap">${[...HP,['range','P-011']].map(([k,l])=>`<button aria-pressed="${p===k}" onclick="setPeriod('${k}')">${t(l)}</button>`).join('')}</div>
+       ${ms ? `<div class="ms-bad"><div class="burst">${shape(10,.12,'var(--t)')}${ic('military_tech',1)}</div><div class="col"><span class="lab" style="color:var(--ontc);opacity:.8">${t('P-043')}</span><span class="tm">${t('T-034',{N:fmt(ms)})}</span></div></div>` : ''}
+       <button class="recap-cta" onclick="go('recap')">
+         <div class="rdeco">${shape(8,.14,'#ffffff')}</div>
+         <span class="rico">${ic('auto_awesome',1)}</span>
+         <span class="col"><b>${t('T-052')}</b><span>${hmonthName(TODAY)}</span></span>
+         ${ic('chevron_left')}
+       </button>`;
+  return `<section class="screen">
+    <div class="phead"><h1>${t('T-033')}</h1><button class="ib" onclick="openHomeEdit()" aria-label="${t('P-076')}">${ic('edit')}</button>${settingsBtn}</div>
+    <div class="scroll">
+      <div class="pseg" role="group" style="margin-bottom:12px">${[...HP,['range','P-011']].map(([k,l])=>`<button aria-pressed="${p===k}" onclick="setPeriod('${k}')">${t(l)}</button>`).join('')}</div>
       ${body}
     </div></section>`;
 }
 function setPeriod(p){
-  if (p==='range'){ openSheet(`<h3 class="tl">${t('P-011')}</h3>
+  if (p==='range'){ openSheet(`<h3 class="tl" style="margin-bottom:8px">${t('P-011')}</h3>
       <div class="field"><label>${t('P-045')} 1</label><input type="date" id="r1" max="${tk()}" value="${S.sel.from||key(addD(TODAY,-30))}"></div>
       <div class="field"><label>${t('P-045')} 2</label><input type="date" id="r2" max="${tk()}" value="${S.sel.to||tk()}"></div>
-      <button class="btn w" style="margin-top:12px" id="rok">${t('T-059')}</button>`);
+      <button class="btn w" style="margin-top:14px" id="rok">${t('T-059')}</button>`);
     $('rok').onclick=()=>{ let a=$('r1').value,b=$('r2').value; if(!a||!b) return; if(a>b) [a,b]=[b,a]; Object.assign(S.sel,{from:a,to:b,pp:'range'}); closeSheet(); render(); }; return; }
   S.sel.pp=p; render(); const b=document.querySelector('.bignum'); if (b && !RM.matches) countUp(b);
 }
@@ -233,17 +285,17 @@ function openReport(){
   openSheet(`<h3 class="tl" style="margin-bottom:12px">${t('P-103')}</h3>${list.length?`<div class="list">${list.map(tr=>{ const q=E(tr.id,tk())?.q||0;
     const trail = tr.unit ? `<button class="btn sm ${q?'tert':'tonal'}" onclick="openQty(findTrack('${tr.id}'),tk())">${fmt(q)} ${esc(tr.unit)}</button>`
       : `<button class="sw" role="switch" aria-checked="${!!q}" aria-label="${esc(tr.name)}" onclick="record(findTrack('${tr.id}'),tk(),${q?0:1});openReport()"><i></i></button>`;
-    return `<div class="li"><span class="lead">${ic(tr.custom?'person':CAT_IC[tr.ci]||'star')}</span><span class="txt"><b>${esc(tr.name)}</b><span>${esc(tr.cat)}</span></span>${trail}</div>`; }).join('')}</div>`
+    return `<div class="li"><span class="lead ${catCls(tr)}">${ic(tr.custom?'person':CAT_IC[tr.ci]||'star')}</span><span class="txt"><b>${esc(tr.name)}</b><span>${esc(tr.cat)}</span></span>${trail}</div>`; }).join('')}</div>`
     : `<button class="btn w" onclick="go('catalog')">${ic('add')}${t('T-024')}</button>`}`);
 }
 
-/* --- עריכת מסך הבית --- */
+/* --- התאמה אישית --- */
 function openHomeEdit(){ S.hdraft = JSON.parse(JSON.stringify(H())); go('homeEdit'); }
 const D = () => S.hdraft || (S.hdraft = JSON.parse(JSON.stringify(H())));
 function sHomeEdit(){
   const d = D(), p = pp();
   const slot = i => { const id=d.tiles[i];
-    return id && findTile(id) ? tileHTML(id,p,`<button class="badgeb" onclick="hRemove(${i})" aria-label="הסרה">${ic('remove')}</button>`).replace('class="pill2','class="pill2 ed') : `<div class="slot big">${t('P-107')}</div>`; };
+    return id && findTile(id) ? tileHTML(id,p,`<button class="badgeb" onclick="hRemove(${i})" aria-label="הסרה">${ic('remove')}</button>`) : `<div class="slot big">${ic('add_circle_outline')}<span>${t('P-107')}</span></div>`; };
   const used = new Set(d.tiles.filter(Boolean));
   const cands = [...byOrder(S.tracks.filter(x=>x.status==='active')).map(x=>'tr:'+x.id), 'credits','community','bonus'];
   const rtid = d.ring!=='total' && findTrack(d.ring) ? d.ring : null, hpp = HP.some(x=>x[0]===hp()) ? hp() : 'day';
@@ -257,7 +309,7 @@ function sHomeEdit(){
       <div class="pgrid">${Array.from({length:TILE_SLOTS},(_,i)=>slot(i)).join('')}</div>
       ${cands.filter(tileAvail).every(id=>used.has(id)) ? '' : `<h2 class="edsect">${t('P-080')}</h2>`}
       <div class="addg" ${cands.filter(tileAvail).every(id=>used.has(id))?'style="display:none"':''}>${cands.map(id=>{ const u=used.has(id);
-        return u ? tileHTML(id,p,'').replace('class="pill2','class="pill2 used').replace(/<b>.*?<\/b>/, '<b>'+t('P-096')+'</b>')
+        return u ? tileHTML(id,p,'').replace('class="ptile','class="ptile used').replace(/<div class="pval">.*?<\/div>/, '<div class="pval"><span style="font-weight:600;color:var(--onv)">'+t('P-096')+'</span></div>')
           : tileHTML(id,p,`<button class="badgeb add" onclick="hAdd('${id}')" aria-label="הוספה">${ic('add')}</button>`); }).join('')}</div>
       <h2 class="edsect" id="bigs">${t('P-113')}</h2>
       <div class="bigs">
@@ -283,9 +335,8 @@ function hAdd(id){ const d=D(), n=TILE_SLOTS; while (d.tiles.length<n) d.tiles.p
 function hSave(){ if (S.saveResult==='fail'){ snack(t('T-004'),'err'); return; } S.home=D(); S.hdraft=null; back(); snack(t('P-101')); }
 function pickRingTrack(){
   const q = S.tracks.filter(x=>x.status==='active' && x.unit);
-  openSheet(`<h3 class="tl" style="margin-bottom:12px">${t('P-102')}</h3><div class="list">${q.map(tr=>`<button class="li" onclick="D().ring='${tr.id}';closeSheet();render()"><span class="lead">${ic(tr.custom?'person':CAT_IC[tr.ci]||'star')}</span><span class="txt"><b>${esc(tr.name)}</b><span>${num(trackTotal(tr.id))} ${esc(tr.unit)}</span></span>${D().ring===tr.id?ic('check'):''}</button>`).join('')}</div>`);
+  openSheet(`<h3 class="tl" style="margin-bottom:12px">${t('P-102')}</h3><div class="list">${q.map(tr=>`<button class="li" onclick="D().ring='${tr.id}';closeSheet();render()"><span class="lead ${catCls(tr)}">${ic(tr.custom?'person':CAT_IC[tr.ci]||'star')}</span><span class="txt"><b>${esc(tr.name)}</b><span>${num(trackTotal(tr.id))} ${esc(tr.unit)}</span></span>${D().ring===tr.id?ic('check'):''}</button>`).join('')}</div>`);
 }
-/* גרירה לסידור: מחזיקים את הידית וגוררים למעלה או למטה */
 function dragList(id, get, set){
   const box=$(id); if (!box) return;
   box.querySelectorAll('.h').forEach(h=>h.onpointerdown=e=>{
@@ -301,7 +352,7 @@ function dragList(id, get, set){
   });
 }
 
-/* ===== 3.1 מסך הסבר בכניסה: חמישה שלבים (04.12.2026) ===== */
+/* ===== 3.1 מסך הסבר בכניסה: חמישה שלבים ===== */
 Object.assign(TEXTS, {
   'P-120':{n:'התחלת בהתלהבות, ויום אחד שבר הכל?'},
   'P-121':{n:'החלטת להתמיד. החזקת מעמד ימים או שבועות, ואז יום אחד היית עמוס ופספסת.<br><br>מיד הראש מתחיל להלחיץ: "נשבר הרצף". פתאום יש פער שצריך להשלים, מחר מצטברים כבר יומיים, ואז שלושה.<br><br>התחושה הופכת למעיקה, מרגישים שנכשלנו – והייאוש מנצח את ההתמדה.'},
@@ -324,28 +375,31 @@ const INTRO = [
   ['P-126','P-127'],
   ['P-133','P-134']
 ];
+let INTRO_DIR = 1;
 function introArt(i){
-  if (i===0) return `<div class="iart" style="display:grid;place-items:center">
-      <div style="position:absolute;width:200px;height:200px">${shape(9,.07,'var(--pc)')}</div>
-      <div style="position:absolute;width:128px;height:128px;top:130px;inset-inline-end:36px;animation:spin 30s linear infinite reverse">${shape(4,.22,'var(--tc)')}</div>
-      <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--ontc)">
-        ${ic('restart_alt',1).replace('class="ms f"','class="ms f" style="font-size:72px"')}
+  if (i===0) return `<div class="iart">
+      <div style="position:absolute;width:186px;height:186px">${shape(9,.07,'var(--pc)')}</div>
+      <div style="position:absolute;width:104px;height:104px;bottom:-16px;inset-inline-end:24px;animation:spin 32s linear infinite reverse">${shape(4,.22,'var(--tc)')}</div>
+      <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--onpc)">
+        ${ic('restart_alt',1).replace('class="ms f"','class="ms f" style="font-size:66px;color:var(--p)"')}
       </div></div>`;
   if (i===1) return `<div class="iart">
-      <div style="position:absolute;width:200px;height:200px;top:14px;inset-inline-start:24px">${shape(9,.07,'var(--pc)')}</div>
-      <div style="position:absolute;width:128px;height:128px;top:128px;inset-inline-end:30px;animation:spin 30s linear infinite reverse">${shape(4,.22,'var(--tc)')}</div>
-      <div style="position:absolute;width:88px;height:88px;top:30px;inset-inline-end:62px;animation:spin 18s linear infinite">${shape(12,.05,'var(--p)')}</div>
-      <div style="position:absolute;top:80px;inset-inline-start:82px;font-size:72px;font-weight:700;color:var(--onpc)">${iso('+1')}</div>
-      <div style="position:absolute;top:166px;inset-inline-end:74px;color:var(--ontc)">${ic('auto_awesome',1).replace('class="ms f"','class="ms f" style="font-size:44px"')}</div></div>`;
-  if (i===2) return `<div class="iart"><div class="hring" style="width:230px;height:230px;margin:0 auto">${ringSVG({cur:1240,ref:1000,kind:'prev'},'week',t('P-061'))}</div></div>`;
-  if (i===3) return `<div class="iart" style="display:flex;flex-direction:column;justify-content:center;gap:10px;padding:0 8px">
-      <div class="tlist"><div class="tl2"><span class="lead">${ic('auto_stories')}</span><span class="tx"><b>דף היומי</b><span>${t('P-115',{N:'379','יחידה':'דפים'})}</span></span><span class="amt">1<small>${t('P-116')}</small></span><span class="pl">${ic('add')}1</span></div>
-      <div class="tl2"><span class="lead">${ic('volunteer_activism')}</span><span class="tx"><b>נתינת צדקה</b><span>${t('P-115',{N:'247','יחידה':t('P-100')})}</span></span><span class="ck on">${ic('check')}</span></div></div>
+      <div style="position:absolute;width:180px;height:180px;top:14px;inset-inline-start:26px">${shape(9,.07,'var(--pc)')}</div>
+      <div style="position:absolute;width:108px;height:108px;bottom:10px;inset-inline-end:24px;animation:spin 30s linear infinite reverse">${shape(4,.22,'var(--tc)')}</div>
+      <div style="position:absolute;width:72px;height:72px;top:20px;inset-inline-end:58px;animation:spin 18s linear infinite">${shape(12,.06,'var(--t)')}</div>
+      <div style="position:relative;display:flex;align-items:center;gap:14px">
+        <span style="font-size:64px;font-weight:700;color:var(--onpc)">${iso('+1')}</span>
+        <span style="color:var(--t)">${ic('auto_awesome',1).replace('class="ms f"','class="ms f" style="font-size:40px"')}</span>
+      </div></div>`;
+  if (i===2) return `<div class="iart"><div class="hring" style="width:186px;height:186px">${ringSVG({cur:1240,ref:1000,kind:'prev'},'week',t('P-061'))}</div></div>`;
+  if (i===3) return `<div class="iart" style="display:flex;flex-direction:column;justify-content:center;gap:8px;padding:12px">
+      <div class="tl2 added" style="min-height:62px;padding:10px 12px;width:100%"><span class="lead cat-3">${ic('auto_stories')}</span><span class="tx"><b>דף היומי</b><span>${t('P-115',{N:'379','יחידה':'דפים'})}</span></span><span class="amt" style="height:38px;min-width:38px;font-size:17px">1<small>${t('P-116')}</small></span><span class="pl" style="height:38px;min-width:50px">${ic('add')}1</span></div>
+      <div class="tl2 added" style="min-height:62px;padding:10px 12px;width:100%"><span class="lead cat-7">${ic('volunteer_activism')}</span><span class="tx"><b>נתינת צדקה</b><span>${t('P-115',{N:'247','יחידה':t('P-100')})}</span></span><span class="ck on" style="width:40px;height:40px">${ic('check')}</span></div>
       <div class="itok">${iso('+1')}</div></div>`;
-  return `<div class="iart" style="display:grid;place-items:center">
-      <div style="position:absolute;width:210px;height:210px">${shape(10,.12,'var(--tc)')}</div>
-      <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ontc)">${ic('lock',1).replace('class="ms f"','class="ms f" style="font-size:64px"')}<b style="font-size:20px">שמור רק אצלך במכשיר</b></div>
-      <div style="position:absolute;bottom:18px;inset-inline-end:44px;width:64px;height:64px;border-radius:22px;background:var(--sc);color:var(--onsc);display:grid;place-items:center">${ic('check',1)}</div></div>`;
+  return `<div class="iart">
+      <div style="position:absolute;width:188px;height:188px">${shape(10,.11,'var(--pc)')}</div>
+      <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--onpc)">${ic('verified_user',1).replace('class="ms f"','class="ms f" style="font-size:58px;color:var(--p)"')}<b style="font-size:17px">שמור רק אצלך במכשיר</b></div>
+      <div style="position:absolute;bottom:16px;inset-inline-end:28px;width:50px;height:50px;border-radius:18px;background:var(--tc);color:var(--t);display:grid;place-items:center">${ic('lock',1)}</div></div>`;
 }
 function sWelcome(){
   const i = Math.min(S.sel.intro||0, INTRO.length-1), last = i===INTRO.length-1, again = S.onboarded;
@@ -354,20 +408,30 @@ function sWelcome(){
   after(()=>{ const el=document.querySelector('#app .intro'); if (!el) return; let x0=null;
     el.ontouchstart=e=>x0=e.touches[0].clientX;
     el.ontouchend=e=>{ if (x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null;
-      if (Math.abs(dx)<50) return; introGo(i + (dx<0 ? -1 : 1)); };   // RTL: החלקה ימינה מתקדמת
+      if (Math.abs(dx)<50) return; introGo(i + (dx<0 ? -1 : 1)); };
   });
   const quote = INTRO[i][2] ? `<div class="iquote">${t(INTRO[i][2])}</div>` : '';
   return `<section class="screen"><div class="intro">
-    <div class="itop"><button class="btn txt" onclick="${done}">${t(again?'P-132':'P-128')}</button></div>
-    <div class="islide" key="${i}">${introArt(i)}
-      <h1 class="disp ititle">${t(INTRO[i][0])}</h1>
+    <div class="itop">
+      <span class="ibrand">${MOSIF_LOGO}<span>מוסיף</span></span>
+      <button class="btn txt sm" onclick="${done}">${t(again?'P-132':'P-128')}</button>
+    </div>
+    <div class="islide-wrap"><div class="islide${INTRO_DIR<0?' rev':''}" key="${i}">
+      ${introArt(i)}
+      <h1 class="ititle">${t(INTRO[i][0])}</h1>
       ${quote}
-      <p class="bl ibody">${t(INTRO[i][1])}</p></div>
-    <div class="ifoot"><div class="idots" aria-hidden="true">${INTRO.map((_,k)=>`<span class="${k===i?'on':''}"></span>`).join('')}</div>
-      ${last ? `<button class="btn" onclick="${done}">${t(again?'P-132':'P-130')}${ic('arrow_back')}</button>`
-             : `<button class="btn" onclick="introGo(${i+1})">${t('P-129')}${ic('arrow_back')}</button>`}</div>
+      <p class="bl ibody">${t(INTRO[i][1])}</p>
+    </div></div>
+    <div class="ifoot">
+      <div class="idots" aria-hidden="true">${INTRO.map((_,k)=>`<span class="${k===i?'on':''}"></span>`).join('')}</div>
+      <div class="row" style="gap:6px">
+        ${i>0?`<button class="ib tonal" style="width:48px;height:48px" onclick="introGo(${i-1})" aria-label="הקודם">${ic('arrow_forward')}</button>`:''}
+        ${last ? `<button class="btn" onclick="${done}">${t(again?'P-132':'P-130')}${ic('arrow_back')}</button>`
+               : `<button class="btn" onclick="introGo(${i+1})">${t('P-129')}${ic('arrow_back')}</button>`}
+      </div>
+    </div>
   </div></section>`;
 }
-function introGo(n){ if (n<0 || n>=INTRO.length) return; S.sel.intro=n; render(); }
+function introGo(n){ if (n<0 || n>=INTRO.length) return; INTRO_DIR = n >= (S.sel.intro||0) ? 1 : -1; S.sel.intro=n; render(); }
 
 SCREENS.homeEdit = sHomeEdit;

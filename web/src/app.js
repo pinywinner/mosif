@@ -2,7 +2,7 @@
 /* ===== מוסיף · שכבת האפליקציה =====
    כל הנתונים נשמרים במכשיר בלבד (localStorage). אין חשבון, אין שרת, אין מעקב.
    הקובץ הזה בא אחרי קבצי המסכים, ומחליף את לוח המצבים של הפרוטוטייפ. */
-const APP_VERSION = '2.3.1';
+const APP_VERSION = '2.4.0';
 const STORE_KEY = 'mosif.v2';
 const REPO_URL = 'https://github.com/pinywinner/mosif';
 
@@ -115,19 +115,30 @@ function restorePick(){
 
 /* --- 3.11 הגדרות (גרסת אפליקציה: בלי חשבון ובלי שרת) --- */
 function sSettings(){
-  const seg = (cur, opts, fn) => `<div class="bgroup" role="group" style="margin:0;width:100%">${opts.map(([v,l])=>`<button aria-pressed="${cur===v}" onclick="${fn}('${v}')">${t(l)}</button>`).join('')}</div>`;
+  const seg = (cur, opts, fn) => `<div class="bgroup" role="group" style="margin:0;width:100%">${opts.map(([v,l,i])=>`<button aria-pressed="${cur===v}" onclick="${fn}('${v}')">${i?ic(i):''}${t(l)}</button>`).join('')}</div>`;
   return `<section class="screen">${topbar(t('T-055'))}
     <div class="scroll" style="padding-bottom:32px">
-      <p class="sect">${t('A-002')}</p>${seg(S.themePref,[['system','A-003'],['light','A-004'],['dark','A-005']],'setThemePref')}
+      <div class="about-card">
+        ${MOSIF_LOGO}
+        <div class="col" style="flex:1">
+          <b class="tl" style="color:inherit">מוסיף</b>
+          <span class="bm" style="color:inherit;opacity:.82">${t('T-001')}</span>
+        </div>
+        <span class="badge" style="background:var(--p);color:var(--onp)">${iso(APP_VERSION)}</span>
+      </div>
+      <p class="sect">${t('A-002')}</p>${seg(S.themePref,[['system','A-003','contrast'],['light','A-004','light_mode'],['dark','A-005','dark_mode']],'setThemePref')}
       <p class="sect">${t('A-006')}</p>${seg(S.gender,[['m','A-007'],['f','A-008'],['n','A-009']],'setGender')}
       <p class="sect">${t('A-023')}</p>
-      <div class="list"><button class="li" onclick="S.sel.intro=0;go('welcome')"><span class="lead">${ic('help')}</span><span class="txt"><b>${t('P-131')}</b></span>${ic('chevron_left')}</button><button class="li" onclick="openHomeEdit()"><span class="lead">${ic('tune')}</span><span class="txt"><b>${t('P-076')}</b></span>${ic('chevron_left')}</button></div>
-      <p class="sect">${t('A-021')}</p>
-      <div class="card" style="font-size:14px;line-height:20px;color:var(--onv)">${t('A-013')}</div>
       <div class="list">
-        <button class="li" onclick="backupNow()"><span class="lead">${ic('download')}</span><span class="txt"><b>${t('A-010')}</b></span></button>
-        <button class="li" onclick="restorePick()"><span class="lead">${ic('upload')}</span><span class="txt"><b>${t('A-011')}</b></span></button>
-        <button class="li" onclick="csvNow()"><span class="lead">${ic('table')}</span><span class="txt"><b>${t('A-012')}</b></span></button>
+        <button class="li" onclick="S.sel.intro=0;go('welcome')"><span class="lead">${ic('help')}</span><span class="txt"><b>${t('P-131')}</b></span>${ic('chevron_left')}</button>
+        <button class="li" onclick="openHomeEdit()"><span class="lead">${ic('tune')}</span><span class="txt"><b>${t('P-076')}</b></span>${ic('chevron_left')}</button>
+      </div>
+      <p class="sect">${t('A-021')}</p>
+      <div class="card sc row" style="padding:14px 16px">${ic('verified_user',1)}<span class="bm" style="color:inherit">${t('A-013')}</span></div>
+      <div class="list">
+        <button class="li" onclick="backupNow()"><span class="lead">${ic('download')}</span><span class="txt"><b>${t('A-010')}</b></span>${ic('chevron_left')}</button>
+        <button class="li" onclick="restorePick()"><span class="lead">${ic('upload')}</span><span class="txt"><b>${t('A-011')}</b></span>${ic('chevron_left')}</button>
+        <button class="li" onclick="csvNow()"><span class="lead">${ic('table')}</span><span class="txt"><b>${t('A-012')}</b></span>${ic('chevron_left')}</button>
         <button class="li" onclick="wipeAsk()" style="color:var(--e)"><span class="lead" style="background:var(--ec);color:var(--onec)">${ic('delete')}</span><span class="txt"><b>${t('P-038')}</b></span></button>
       </div>
       <div class="list">

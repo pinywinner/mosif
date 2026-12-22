@@ -31,7 +31,7 @@ FONTS = '''
 '''
 APP_CSS = '''
 /* ===== אפליקציה: מסך מלא, בלי מסגרת טלפון ובלי לוח ===== */
-html,body{height:100%;background:var(--sf,#f5fbf7);overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;background:var(--sf,#edf4f0);overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-select:none}
 input,textarea{user-select:text}
 body{padding:0!important;min-height:0}
 .wrap{display:block}
@@ -40,7 +40,7 @@ body{padding:0!important;min-height:0}
 .status{display:none}
 .screen{inset:0}
 .panel,#desk{display:none!important}
-:root[data-theme=dark] body{background:#0f1513}
+:root[data-theme=dark] body{background:#0d1412}
 '''
 head = sub(head, '<style>', '<style>' + FONTS)
 head = sub(head, '</style>', APP_CSS + '</style>')
@@ -57,7 +57,7 @@ p3 = (SRC / 'p3.js').read_text(encoding='utf-8')
 p4 = (SRC / 'p4.js').read_text(encoding='utf-8')
 p4 = sub(p4, "account:false,onboarded:false}", "account:false,onboarded:false,home:null}")
 p4 = sub(p4, "${livePrizes().length || v==='loading' ? `<p class=\"sect\">${t('T-043')}</p>${shop}` : ''}",
-         "${livePrizes().length || v==='loading' ? `<p class=\"sect\">${t('T-043')}</p>${shop}` : `<div class=\"card\" style=\"font-size:14px;line-height:20px\">${t('A-001')}</div>`}")
+         "${livePrizes().length || v==='loading' ? `<p class=\"sect\">${t('T-043')}</p>${shop}` : `<div class=\"cred-info\"><span class=\"cico\">${ic('card_giftcard',1)}</span><p>${t('A-001')}</p></div>`}")
 p6 = (SRC / 'p6.js').read_text(encoding='utf-8')
 # אין עדיין שרת: בלי מונה קהילה ובלי בונוס כאפשרות כרטיס או כחלק במסך
 p6 = sub(p6, "'credits','community','bonus'];", "'credits'];")
