@@ -68,35 +68,18 @@ function ringSVG(st, p, word){
     ? `<circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--ring-track)" stroke-width="24"/>`
     : (rem>4 ? `<circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--ring-track)" stroke-width="24" stroke-linecap="round" stroke-dasharray="${rem.toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${-(C*main + gap).toFixed(1)}" ${flip}/>` : '');
   // מדליון עוגייה M3E (12 צלעות עדינות) במרכז הטבעת
-  let cd=''; for (let i=0;i<=360;i+=3){ const th=i*Math.PI/180, r=62*(1+0.032*Math.cos(12*th)), x=100+r*Math.cos(th), y=100+r*Math.sin(th); cd+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1); }
+  let cd=''; for (let i=0;i<=360;i+=3){ const th=i*Math.PI/180, r=64*(1+0.025*Math.cos(12*th)), x=100+r*Math.cos(th), y=100+r*Math.sin(th); cd+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1); }
+  const wy = sub ? 70 : 77, ny = sub ? 115 : 123, nfs = sub ? 48 : 50;
   return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(word)} ${esc(n)} ${esc(sub)}">
     ${trackEl}
     ${main>0?`<circle class="arc" cx="100" cy="100" r="${R}" fill="none" stroke="var(--p)" stroke-width="24" stroke-linecap="round" stroke-dasharray="${(C*main).toFixed(1)} ${C.toFixed(1)}" ${flip}/>`:''}
     ${lap>0?`<circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--t-bright)" stroke-width="24" stroke-linecap="round" stroke-dasharray="${(C*lap).toFixed(1)} ${C.toFixed(1)}" ${flip}/>`:''}
     <path class="cookie-bg" d="${cd}Z" fill="var(--pc)"/>
-    ${arcWord(word)}
-    <text x="100" y="116" text-anchor="middle" font-size="48" font-weight="800" fill="var(--onpc)" data-max="104" direction="ltr">${n}</text>
-    ${sub?`<text x="100" y="138" text-anchor="middle" font-size="12.5" font-weight="500" fill="var(--onpc)" opacity=".84" data-max="92">${esc(sub)}</text>`:''}
+    <text x="100" y="${wy}" text-anchor="middle" font-size="13.5" font-weight="600" fill="var(--onpc)" opacity=".78" data-max="80">${esc(word)}</text>
+    <text x="100" y="${ny}" text-anchor="middle" font-size="${nfs}" font-weight="800" fill="var(--onpc)" data-max="100" direction="ltr">${n}</text>
+    ${sub?`<text x="100" y="137" text-anchor="middle" font-size="12.5" font-weight="500" fill="var(--onpc)" opacity=".82" data-max="84">${esc(sub)}</text>`:''}
     ${over?`<g transform="translate(162 28)"><rect x="-29" y="-15" width="58" height="30" rx="15" fill="var(--t)" stroke="var(--item-bg)" stroke-width="3"/><text y="5" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--ont)" direction="ltr" data-max="46">+${over.toLocaleString('he-IL')}</text></g>`:''}
   </svg>`;
-}
-/* מילה מעוקלת בראש העיגול הפנימי — מתכווצת אוטומטית למילים ארוכות */
-function arcWord(word, r=52, fs=13.5){
-  const cv = arcWord.c || (arcWord.c = document.createElement('canvas').getContext('2d'));
-  const ch=[...word];
-  let size = fs, ws, gap, total;
-  for (let tries=0; tries<8; tries++){
-    cv.font = `600 ${size}px Rubik, "Arial Hebrew", Arial, sans-serif`;
-    ws = ch.map(c=>cv.measureText(c).width);
-    gap = size*.06;
-    total = ws.reduce((a,b)=>a+b,0)+gap*(ch.length-1);
-    if (total <= r*1.65 || size <= 9) break;
-    size -= 1;
-  }
-  let s = -total/2;
-  return '<g aria-hidden="true">'+ch.map((c,i)=>{ const mid=s+ws[i]/2; s+=ws[i]+gap;
-    const a=Math.PI/2 + mid/r, x=100+r*Math.cos(a), y=100-r*Math.sin(a), rot=90-a*180/Math.PI;
-    return `<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-size="${size}" font-weight="600" fill="var(--onpc)" opacity=".88" text-anchor="middle" transform="rotate(${rot.toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})">${esc(c)}</text>`; }).join('')+'</g>';
 }
 function fitSvg(root=document){
   root.querySelectorAll('svg text[data-max]').forEach(el=>{ let fs=parseFloat(el.getAttribute('font-size')), mx=+el.dataset.max, g=0;
