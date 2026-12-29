@@ -34,8 +34,8 @@ APP_CSS = '''
 html,body{height:100%;background:var(--sf,#f0f4fa);overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-select:none}
 input,textarea{user-select:text}
 body{padding:0!important;min-height:0}
-.wrap{display:block}
-.phone{width:100vw;height:100dvh;border-radius:0;padding:0;box-shadow:none;zoom:1!important}
+.wrap{display:block;height:100%}
+.phone{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none;zoom:1!important}
 .device{border-radius:0}
 .status{display:none}
 .screen{inset:0}

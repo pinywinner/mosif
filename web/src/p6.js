@@ -388,10 +388,10 @@ function sWelcome(){
   const i = Math.min(S.sel.intro||0, INTRO.length-1), last = i===INTRO.length-1, again = S.onboarded;
   const done = again ? `S.sel.intro=0;go('today',false)` : `S.sel.intro=0;go('catalog')`;
   after(()=>fitSvg($('app')));
-  after(()=>{ const el=document.querySelector('#app .intro'); if (!el) return; let x0=null;
-    el.ontouchstart=e=>x0=e.touches[0].clientX;
-    el.ontouchend=e=>{ if (x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null;
-      if (Math.abs(dx)<50) return; introGo(i + (dx<0 ? -1 : 1)); };
+  after(()=>{ const el=document.querySelector('#app .intro'); if (!el) return; let x0=null, y0=null;
+    el.ontouchstart=e=>{ x0=e.touches[0].clientX; y0=e.touches[0].clientY; };
+    el.ontouchend=e=>{ if (x0==null) return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null;
+      if (Math.abs(dx)<55 || Math.abs(dx)<Math.abs(dy)*1.4) return; introGo(i + (dx<0 ? -1 : 1)); };
   });
   const quote = INTRO[i][2] ? `<div class="iquote">${t(INTRO[i][2])}</div>` : '';
   return `<section class="screen"><div class="intro">

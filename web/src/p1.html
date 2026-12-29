@@ -294,9 +294,10 @@ button.li:active{background:var(--sfh);border-radius:22px;transform:scale(.99)}
 .snack .sact{margin-inline-start:auto;color:var(--invp);font-weight:700;font-size:14px;min-height:40px;padding:0 10px;border-radius:14px}
 .veil{position:absolute;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
 .veil.on{opacity:1;pointer-events:auto}
-.sheet{position:absolute;inset-inline:0;bottom:0;background:var(--sfl);border-radius:32px 32px 0 0;padding:10px 20px 28px;transform:translateY(105%);visibility:hidden;pointer-events:none;transition:transform .46s var(--spring-fast),visibility 0s .46s;z-index:21;max-height:88%;overflow:auto}
+.sheet{position:absolute;inset-inline:0;bottom:0;background:var(--sfl);border-radius:32px 32px 0 0;padding:10px 20px 28px;transform:translateY(105%);visibility:hidden;pointer-events:none;transition:transform .46s var(--spring-fast),visibility 0s .46s;z-index:21;max-height:88%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 .sheet.on{transform:none;visibility:visible;pointer-events:auto;transition:transform .46s var(--spring-fast),visibility 0s}
-.sheet .handle{width:36px;height:4px;border-radius:2px;background:var(--ol);opacity:.45;margin:4px auto 16px}
+.sheet .handle{width:38px;height:4px;border-radius:2px;background:var(--ol);opacity:.45;margin:4px auto 16px;position:relative;cursor:grab}
+.sheet .handle::after{content:"";position:absolute;inset:-14px -48px}
 .dialog{position:absolute;top:50%;inset-inline:22px;background:var(--sfh);border-radius:32px;padding:24px;transform:translateY(-50%) scale(.86);opacity:0;visibility:hidden;transition:all .38s var(--spring);z-index:22}
 .dialog.on{transform:translateY(-50%);opacity:1;visibility:visible}
 .dialog .ico{width:54px;height:54px;border-radius:20px;background:var(--tc);color:var(--ontc);display:grid;place-items:center;margin:0 auto 14px}
@@ -403,7 +404,7 @@ button.li:active{background:var(--sfh);border-radius:22px;transform:scale(.99)}
 .ycard b span{font-size:12.5px;font-weight:500;color:var(--onv);margin-inline-start:3px}
 
 /* ===== יומן M3E ===== */
-.dscroll{display:flex;gap:8px;overflow-x:auto;margin:2px -16px 14px;padding:10px 22px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.dscroll{display:flex;gap:8px;overflow-x:auto;margin:2px -16px 14px;padding:10px 22px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .dscroll::-webkit-scrollbar{display:none}
 .dc{flex:none;width:62px;height:84px;border-radius:22px;background:var(--item-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;scroll-snap-align:start;position:relative;transition:transform .3s var(--spring),border-radius .35s var(--spring)}
 .dc:active{transform:scale(.93);border-radius:14px}
@@ -541,7 +542,7 @@ button.ptile:active{transform:scale(.96);border-radius:18px}
 
 /* ===== הסיפור החודשי M3E ===== */
 .slides{position:absolute;inset:0;z-index:4}
-.slide{position:absolute;inset:0;padding:86px 24px 76px;display:flex;flex-direction:column;justify-content:center;gap:14px;opacity:0;transform:scale(.95);transition:all .45s var(--spring);pointer-events:none;overflow:hidden}
+.slide{position:absolute;inset:0;padding:86px 24px 92px;display:flex;flex-direction:column;justify-content:safe center;gap:14px;opacity:0;transform:scale(.95);transition:all .45s var(--spring);pointer-events:none;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .slide.on{opacity:1;transform:none;pointer-events:auto}
 .slide .big{font-size:84px;line-height:84px;font-weight:800;letter-spacing:-3px;position:relative}
 .slide .mname{font-size:50px;line-height:54px;font-weight:800;letter-spacing:-1.2px;position:relative}

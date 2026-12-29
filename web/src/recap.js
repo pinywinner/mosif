@@ -109,10 +109,11 @@ function sRecap(){
   const i = Math.min(S.sel.slide, slides.length-1), isLast = md.total && i===slides.length-1;
   slides[i] = slides[i].replace('class="slide"','class="slide on"');
   const tone = (slides[i].match(/data-tone="([^"]+)"/)||[])[1] || 'var(--on)';
-  after(()=>{ const el=document.querySelector('#app .slides'); if (!el) return; let x0=null;
-    el.ontouchstart=e=>x0=e.touches[0].clientX;
-    el.ontouchend=e=>{ if (x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null;
-      if (Math.abs(dx)<48) return; slideBy(dx>0 ? 1 : -1); };
+  after(()=>{ const el=document.querySelector('#app .screen'); if (!el) return; let x0=null, y0=null;
+    el.ontouchstart=e=>{ if (e.target.closest('.mpick') || e.touches.length!==1){ x0=null; return; } x0=e.touches[0].clientX; y0=e.touches[0].clientY; };
+    el.ontouchend=e=>{ if (x0==null) return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null;
+      if (dy>95 && dy>Math.abs(dx)*1.4){ go('progress',false); return; }
+      if (Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.3) slideBy(dx>0 ? 1 : -1); };
   });
   return `<section class="screen" style="inset:0;z-index:8"><div class="slides">${slides.join('')}</div>
     <div class="dots" style="color:${tone}">${slides.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>

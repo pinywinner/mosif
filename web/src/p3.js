@@ -90,8 +90,53 @@ function snackUndo(){ const el=$('snack'); el.insertAdjacentHTML('beforeend', `<
 function undoLast(){ const u=UNDO; if (!u) return; UNDO=null; if (u.old) S.entries[u.id]=u.old; else delete S.entries[u.id]; S.ledger.length=u.ledN; $('snack').classList.remove('on'); render(); }
 function snack(msg, kind){ const el=$('snack'); el.innerHTML = ic(kind==='err'?'error':'check_circle',1) + '<span>'+msg+'</span>'; el.classList.toggle('err', kind==='err'); el.classList.add('on'); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove('on'),2600); }
 function asnack(msg){ const el=$('asnack'); el.innerHTML = ic('check_circle',1)+'<span>'+msg+'</span>'; el.classList.add('on'); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove('on'),2400); }
-function openSheet(html){ $('snack').classList.remove('on'); const sh=$('sheet'); sh.innerHTML='<div class="handle"></div>'+html; sh.classList.add('on'); $('veil').classList.add('on'); $('dialog').classList.remove('on'); }
-function closeSheet(){ $('sheet').classList.remove('on'); $('dialog').classList.remove('on'); $('veil').classList.remove('on'); }
+function openSheet(html){
+  $('snack').classList.remove('on');
+  const sh=$('sheet'), vl=$('veil');
+  sh.style.transition=''; sh.style.transform=''; vl.style.transition=''; vl.style.opacity='';
+  sh.innerHTML='<div class="handle"></div>'+html;
+  sh.scrollTop=0; sh.classList.add('on'); vl.classList.add('on'); $('dialog').classList.remove('on');
+}
+function closeSheet(){
+  const sh=$('sheet'), vl=$('veil');
+  sh.style.transition=''; sh.style.transform=''; vl.style.transition=''; vl.style.opacity='';
+  sh.classList.remove('on'); $('dialog').classList.remove('on'); vl.classList.remove('on');
+}
+/* גרירה למטה לסגירת חלון תחתון (M3E Bottom Sheet swipe-to-dismiss) */
+(() => {
+  const sh=$('sheet'), vl=$('veil');
+  let y0=0, dy=0, t0=0, active=false, locked=false;
+  sh.addEventListener('touchstart', e => {
+    if (!sh.classList.contains('on') || e.touches.length!==1) return;
+    if (e.target.closest('input,select,textarea')) return;
+    if (sh.scrollTop > 0) return;
+    y0=e.touches[0].clientY; dy=0; t0=performance.now(); active=true; locked=false;
+  }, {passive:true});
+  sh.addEventListener('touchmove', e => {
+    if (!active) return;
+    const d=e.touches[0].clientY - y0;
+    if (!locked){
+      if (Math.abs(d) < 6) return;
+      if (d < 0 || sh.scrollTop > 0){ active=false; return; }
+      locked=true; sh.style.transition='none'; vl.style.transition='none';
+    }
+    e.preventDefault();
+    dy=Math.max(0, d);
+    sh.style.transform=`translateY(${dy}px)`;
+    const h=sh.offsetHeight || 360;
+    vl.style.opacity=String(Math.max(0, 1 - dy/(h*1.1)));
+  }, {passive:false});
+  const end = () => {
+    if (!active) return;
+    active=false;
+    if (!locked) return;
+    const vy=dy / Math.max(1, performance.now()-t0), h=sh.offsetHeight || 360;
+    if (dy > Math.min(110, h*0.28) || vy > 0.45) closeSheet();
+    else { sh.style.transition=''; sh.style.transform=''; vl.style.transition=''; vl.style.opacity=''; }
+  };
+  sh.addEventListener('touchend', end, {passive:true});
+  sh.addEventListener('touchcancel', end, {passive:true});
+})();
 function dialog(icon, title, body, acts){
   $('snack').classList.remove('on');
   const d=$('dialog'); d.innerHTML = `<span class="ico">${ic(icon,1)}</span><h3>${title}</h3>${body?`<p>${body}</p>`:''}<div class="acts">${acts.map((a,i)=>`<button class="btn sm ${a[2]||'txt'}" data-i="${i}">${a[0]}</button>`).join('')}</div>`;
