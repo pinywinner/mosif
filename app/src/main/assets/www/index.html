@@ -951,12 +951,13 @@ function snackUndo(){ const el=$('snack'); el.insertAdjacentHTML('beforeend', `<
 function undoLast(){ const u=UNDO; if (!u) return; UNDO=null; if (u.old) S.entries[u.id]=u.old; else delete S.entries[u.id]; S.ledger.length=u.ledN; $('snack').classList.remove('on'); render(); }
 function snack(msg, kind){ const el=$('snack'); el.innerHTML = ic(kind==='err'?'error':'check_circle',1) + '<span>'+msg+'</span>'; el.classList.toggle('err', kind==='err'); el.classList.add('on'); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove('on'),2600); }
 function asnack(msg){ const el=$('asnack'); el.innerHTML = ic('check_circle',1)+'<span>'+msg+'</span>'; el.classList.add('on'); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove('on'),2400); }
-function openSheet(html){
+function openSheet(html, keepScroll=false){
   $('snack').classList.remove('on');
   const sh=$('sheet'), vl=$('veil');
+  const prevTop = keepScroll && sh.classList.contains('on') ? sh.scrollTop : 0;
   sh.style.transition=''; sh.style.transform=''; vl.style.transition=''; vl.style.opacity='';
   sh.innerHTML='<div class="handle"></div>'+html;
-  sh.scrollTop=0; sh.classList.add('on'); vl.classList.add('on'); $('dialog').classList.remove('on');
+  sh.scrollTop=prevTop; sh.classList.add('on'); vl.classList.add('on'); $('dialog').classList.remove('on');
 }
 function closeSheet(){
   const sh=$('sheet'), vl=$('veil');
@@ -998,6 +999,12 @@ function closeSheet(){
   sh.addEventListener('touchend', end, {passive:true});
   sh.addEventListener('touchcancel', end, {passive:true});
 })();
+/* כשהמקלדת נפתחת באנדרואיד — גוללים את השדה הפעיל למרכז האזור הגלוי */
+document.addEventListener('focusin', e => {
+  const el = e.target;
+  if (!el || !el.matches || !el.matches('input,select,textarea') || el.id==='q') return;
+  setTimeout(() => { try { el.scrollIntoView({block:'center', behavior:'smooth'}); } catch(_){} }, 260);
+});
 function dialog(icon, title, body, acts){
   $('snack').classList.remove('on');
   const d=$('dialog'); d.innerHTML = `<span class="ico">${ic(icon,1)}</span><h3>${title}</h3>${body?`<p>${body}</p>`:''}<div class="acts">${acts.map((a,i)=>`<button class="btn sm ${a[2]||'txt'}" data-i="${i}">${a[0]}</button>`).join('')}</div>`;
@@ -1052,8 +1059,10 @@ function back(){ go(S.prev.pop() || 'today', false); }
 function render(){
   const d = $('device'); d.classList.toggle('dark', S.theme==='dark'); $('adevice').classList.toggle('dark', S.theme==='dark');
   const old = $('app').querySelector('.scroll'), keep = old && render.last===S.screen ? old.scrollTop : 0;
+  const oldDsc = $('dsc'), keepX = oldDsc && render.last===S.screen ? oldDsc.scrollLeft : null;
   const fn = SCREENS[S.screen]; $('app').innerHTML = fn ? fn() : '';
   if (keep){ const sc=$('app').querySelector('.scroll'); if (sc) sc.scrollTop = keep; }
+  if (keepX!=null){ const nd=$('dsc'); if (nd) nd.scrollLeft = keepX; }
   render.last = S.screen;
   const main = TABS.some(x=>x[0]===S.screen);
   d.classList.toggle('has-nav', main);
@@ -1109,46 +1118,55 @@ function sCatalog(){
       <button class="btn tonal w" style="margin-bottom:12px" onclick="openNewTrack()">${ic('add')}${t('T-016')}</button>
       <div id="catlist">${catalogBodyHTML()}</div>
     </div>
-    <div class="cat-foot">${active?'':`<p class="help" style="text-align:center;margin:0 0 8px">${t('A-039')}</p>`}<button class="btn w" ${active?'':'disabled'} onclick="S.onboarded=true;go('today')">${t('T-017',{N:active})}</button></div>
+    <div class="cat-foot"><p class="help" id="cathelp" style="text-align:center;margin:0 0 8px;${active?'display:none':''}">${t('A-039')}</p><button class="btn w" id="catdone" ${active?'':'disabled'} onclick="S.onboarded=true;go('today')">${t('T-017',{N:active})}</button></div>
   </section>`;
 }
 function addTrack(cid){
   if (S.saveResult==='fail'){ snack(t('T-004'),'err'); return; }
   const ex = findTrack(cid);
   if (ex) ex.status='active'; else { const c=CATALOG.find(x=>x.id===cid); S.tracks.push({...c, status:'active', goal:null, freq:'daily', remind:null}); }
+  if (S.screen==='catalog' && $('catlist')){
+    $('catlist').innerHTML = catalogBodyHTML();
+    const active = S.tracks.filter(x=>x.status==='active').length;
+    const btn=$('catdone'), h=$('cathelp');
+    if (btn){ btn.disabled = !active; btn.textContent = t('T-017',{N:active}); }
+    if (h) h.style.display = active ? 'none' : '';
+    if (typeof saveState==='function') saveState();
+    return;
+  }
   render();
 }
 
-/* הוספה מעופפת: אסימון "+N" עף מהכפתור אל הטבעת הגדולה */
-function flyTo(src, label, done){
-  const dev=$('device'), sc=document.querySelector('#app .scroll'), tg=()=>document.querySelector('#app .hring');
-  if (!src || !tg() || RM.matches || S.saveResult==='fail') return done();
-  const launch = () => {
-    const s = dev.getBoundingClientRect().width / dev.offsetWidth, dr = dev.getBoundingClientRect();
-    const a = src.getBoundingClientRect(), b = tg().getBoundingClientRect();
-    const x0=(a.left+a.width/2-dr.left)/s, y0=(a.top+a.height/2-dr.top)/s, x1=(b.left+b.width/2-dr.left)/s, y1=(b.top+b.height/2-dr.top)/s;
-    const dx=x1-x0, dy=y1-y0;
-    const el=document.createElement('div'); el.className='token'; el.style.left=x0+'px'; el.style.top=y0+'px';
-    el.innerHTML = shape(9,.09,'var(--t)') + `<span>${iso(label)}</span>`; dev.appendChild(el);
-    src.animate([{transform:'scale(1)'},{transform:'scale(.86)'},{transform:'scale(1)'}],{duration:260,easing:SPATIAL});
-    el.animate([
-      {transform:'translate(-50%,-50%) scale(.55) rotate(0)',opacity:0},
-      {transform:'translate(-50%,-50%) scale(1.12) rotate(18deg)',opacity:1,offset:.14},
-      {transform:`translate(calc(-50% + ${dx*.45+34}px),calc(-50% + ${dy*.55-46}px)) scale(1.15) rotate(105deg)`,opacity:1,offset:.56},
-      {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.32) rotate(210deg)`,opacity:.7}
-    ],{duration:640,easing:'cubic-bezier(.45,.05,.3,1)',fill:'forwards'}).finished.then(()=>{ el.remove(); done(); });
-  };
-  const top = sc.getBoundingClientRect().top;
-  if (tg().getBoundingClientRect().top < top - 20){ sc.scrollTo({top:0,behavior:'smooth'}); setTimeout(launch,300); } else launch();
+/* הוספה מעופפת לא-חוסמת: מעדכנת מיד (תומכת בלחיצות מהירות רצופות) ולא מקפיצה את הגלילה */
+function flyFromRect(a, label){
+  const dev=$('device'), sc=document.querySelector('#app .scroll'), tg=document.querySelector('#app .hring');
+  if (!a || !dev || RM.matches) return;
+  const s = dev.getBoundingClientRect().width / dev.offsetWidth, dr = dev.getBoundingClientRect();
+  const top = sc ? sc.getBoundingClientRect().top : dr.top;
+  const b = tg && tg.getBoundingClientRect().bottom > top + 20 ? tg.getBoundingClientRect() : null;
+  const x0=(a.left+a.width/2-dr.left)/s, y0=(a.top+a.height/2-dr.top)/s;
+  const x1=b ? (b.left+b.width/2-dr.left)/s : dr.width/(2*s);
+  const y1=b ? (b.top+b.height/2-dr.top)/s : Math.max(24, (top-dr.top)/s + 12);
+  const dx=x1-x0, dy=y1-y0;
+  const el=document.createElement('div'); el.className='token'; el.style.left=x0+'px'; el.style.top=y0+'px';
+  el.innerHTML = shape(9,.09,'var(--t)') + `<span>${iso(label)}</span>`; dev.appendChild(el);
+  el.animate([
+    {transform:'translate(-50%,-50%) scale(.55) rotate(0)',opacity:0},
+    {transform:'translate(-50%,-50%) scale(1.12) rotate(18deg)',opacity:1,offset:.14},
+    {transform:`translate(calc(-50% + ${dx*.45+30}px),calc(-50% + ${dy*.55-42}px)) scale(1.12) rotate(105deg)`,opacity:1,offset:.56},
+    {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.3) rotate(210deg)`,opacity:0}
+  ],{duration:560,easing:'cubic-bezier(.45,.05,.3,1)',fill:'forwards'}).finished.then(()=>el.remove()).catch(()=>el.remove());
 }
 function bindCards(){
   document.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>openQty(findTrack(el.dataset.open), tk()));
   document.querySelectorAll('[data-plus]').forEach(el=>el.onclick=()=>{ const tr=findTrack(el.dataset.plus), q=(E(tr.id,tk())?.q||0)+tr.step;
     if (q>RULES.maxQty) return snack(t('T-029',{N:RULES.maxQty.toLocaleString('he-IL'),'יחידה':tr.unit}),'err');
-    if (el.dataset.busy) return; el.dataset.busy=1; flyTo(el, '+'+tr.step, ()=>record(tr,tk(),q)); });
+    const r = el.getBoundingClientRect();
+    if (record(tr,tk(),q)) flyFromRect(r, '+'+tr.step); });
   document.querySelectorAll('[data-tap]').forEach(el=>el.onclick=()=>{ const tr=findTrack(el.dataset.tap), q=E(tr.id,tk())?.q||0;
     if (q) return record(tr,tk(),0);
-    if (el.dataset.busy) return; el.dataset.busy=1; el.classList.add('on'); el.closest('.tl2')?.classList.add('added'); flyTo(el, '+1', ()=>record(tr,tk(),1)); });
+    const r = el.getBoundingClientRect();
+    if (record(tr,tk(),1)) flyFromRect(r, '+1'); });
   document.querySelectorAll('[data-tap-row]').forEach(el=>el.onclick=()=>{ const btn=el.closest('.tl2')?.querySelector('[data-tap]'); if (btn) btn.click(); });
 }
 
@@ -1163,7 +1181,7 @@ function openQty(tr, k, preset, opts={}){
     </div>
     <div class="qty">
       <button class="ib" id="qm" aria-label="−">${ic('remove')}</button>
-      <input id="qi" inputmode="numeric" value="${esc(start)}" aria-label="${esc(tr.unit)}">
+      <input id="qi" inputmode="numeric" enterkeyhint="done" value="${esc(start)}" aria-label="${esc(tr.unit)}">
       <button class="ib" id="qp" aria-label="${t('T-027',{N:tr.step})}">${ic('add')}</button>
     </div>
     <div class="qpresets">${steps.map(s=>`<button type="button" data-qadd="${s}">${iso(t('T-027',{N:s}))}</button>`).join('')}</div>
@@ -1185,11 +1203,13 @@ function openQty(tr, k, preset, opts={}){
   $('qm').onclick=()=>bump(-tr.step);
   $('qp').onclick=()=>bump(tr.step);
   document.querySelectorAll('#sheet [data-qadd]').forEach(b=>b.onclick=()=>bump(+b.dataset.qadd));
+  inp.onfocus = () => setTimeout(()=>inp.select(), 0);
+  inp.onkeydown = e => { if (e.key==='Enter'){ e.preventDefault(); sv.click(); } };
   inp.oninput = upd; upd();
   sv.onclick = () => { const r=validQty(inp.value.trim()); if (r.err) return;
     const prev = E(tr.id,k)?.q||0, src = document.querySelector(`.amt[data-open="${tr.id}"]`) || document.querySelector(`.tl2 [data-open="${tr.id}"]`);
-    if (S.screen==='today' && k===tk() && r.n>prev && !opts.expired && src){ closeSheet(); setTimeout(()=>flyTo(src,'+'+(r.n-prev),()=>record(tr,k,r.n)),160); }
-    else if (record(tr,k,r.n,opts)) closeSheet(); };
+    const rect = src ? src.getBoundingClientRect() : null;
+    if (record(tr,k,r.n,opts)){ closeSheet(); if (S.screen==='today' && k===tk() && r.n>prev && rect) flyFromRect(rect, '+'+(r.n-prev)); } };
 }
 
 /* ===== 3.5 יומן ===== */
@@ -1206,7 +1226,8 @@ function sJournal(){
         return `<button class="dc ${on?'on':''}" aria-pressed="${on}" onclick="S.sel.date='${kk}';render()">${on?shape(9,.06,'var(--p)'):''}<small>${kk===todayK?t('P-116'):W[x.getDay()]}</small><b>${gem(hparts(x).day)}</b><i style="${has?'':'background:none'}"></i></button>`; }).join('')}</div>
       <div class="jhead">
         <div class="col"><span class="hl">${hdate(d,true)}</span><span class="lab">${HW.format(d)} · ${iso(GF.format(d))}</span></div>
-        ${!editable?`<span class="badge">${ic('visibility')}${t('T-032')}</span>`:dayTotal?`<span class="badge p">${fmt(dayTotal)} ${t('P-061')}</span>`:''}
+        ${!editable?`<div class="col" style="align-items:flex-end;gap:6px"><span class="badge">${ic('visibility')}${t('T-032')}</span><button class="btn sm" style="height:32px;padding:0 12px;font-size:13px" onclick="S.sel.date=tk();render()">${t('P-116')}</button></div>`
+          :dayTotal?`<span class="badge p">${fmt(dayTotal)} ${t('P-061')}</span>`:''}
       </div>
       ${rows.length?`<div class="list">${rows.map(tr=>{ const e=E(tr.id,k), q=e?.q||0;
         const trail = !editable ? `<span class="trail">${tr.unit?fmt(q)+' '+esc(tr.unit):ic('check')}</span>`
@@ -1241,7 +1262,7 @@ function sTracks(){
   const list = S.tracks.filter(x=>x.status===S.sel.tstatus);
   const emptyIco = S.sel.tstatus==='paused' ? 'pause_circle' : S.sel.tstatus==='archived' ? 'inventory_2' : 'checklist';
   return `<section class="screen">${topbar(t('T-036'),{backBtn:false,large:true,actions:settingsBtn})}
-    <div class="scroll">
+    <div class="scroll" style="padding-bottom:176px">
       <div class="fchips">${Object.entries(ST).map(([k,l])=>`<button class="chip" aria-pressed="${S.sel.tstatus===k}" onclick="S.sel.tstatus='${k}';render()">${S.sel.tstatus===k?ic('check'):''}${t(l)} · ${fmt(S.tracks.filter(x=>x.status===k).length)}</button>`).join('')}</div>
       ${!list.length ? `<div class="empty"><div class="art">${shape(8,.1,'var(--pc)')}${ic(emptyIco)}</div><p class="bl">${!S.tracks.length?t('T-019'):t('P-046')}</p>${!S.tracks.length?`<button class="btn" onclick="go('catalog')">${ic('add')}${t('T-013')}</button>`:''}</div>`
         : `<div class="list">${list.map(tr=>{
@@ -1715,13 +1736,13 @@ function setPeriod(p){
     $('rok').onclick=()=>{ let a=$('r1').value,b=$('r2').value; if(!a||!b) return; if(a>b) [a,b]=[b,a]; Object.assign(S.sel,{from:a,to:b,pp:'range'}); closeSheet(); render(); }; return; }
   S.sel.pp=p; render(); const b=document.querySelector('.bignum'); if (b && !RM.matches) countUp(b);
 }
-function openReport(){
+function openReport(keepScroll=false){
   const list = byOrder(S.tracks.filter(x=>x.status==='active'));
   openSheet(`<h3 class="tl" style="margin-bottom:12px">${t('P-103')}</h3>${list.length?`<div class="list">${list.map(tr=>{ const q=E(tr.id,tk())?.q||0;
     const trail = tr.unit ? `<button class="btn sm ${q?'tert':'tonal'}" onclick="openQty(findTrack('${tr.id}'),tk())">${fmt(q)} ${esc(tr.unit)}</button>`
-      : `<button class="sw" role="switch" aria-checked="${!!q}" aria-label="${esc(tr.name)}" onclick="record(findTrack('${tr.id}'),tk(),${q?0:1});openReport()"><i></i></button>`;
+      : `<button class="sw" role="switch" aria-checked="${!!q}" aria-label="${esc(tr.name)}" onclick="record(findTrack('${tr.id}'),tk(),${q?0:1});openReport(true)"><i></i></button>`;
     return `<div class="li"><span class="lead ${catCls(tr)}">${ic(tr.custom?'person':CAT_IC[tr.ci]||'star')}</span><span class="txt"><b>${esc(tr.name)}</b><span>${esc(tr.cat)}</span></span>${trail}</div>`; }).join('')}</div>`
-    : `<button class="btn w" onclick="go('catalog')">${ic('add')}${t('T-024')}</button>`}`);
+    : `<button class="btn w" onclick="go('catalog')">${ic('add')}${t('T-024')}</button>`}`, keepScroll);
 }
 
 /* --- התאמה אישית --- */
@@ -2053,7 +2074,7 @@ SCREENS.recap = sRecap;
 /* ===== מוסיף · שכבת האפליקציה =====
    כל הנתונים נשמרים במכשיר בלבד (localStorage). אין חשבון, אין שרת, אין מעקב.
    הקובץ הזה בא אחרי קבצי המסכים, ומחליף את לוח המצבים של הפרוטוטייפ. */
-const APP_VERSION = '2.4.3';
+const APP_VERSION = '2.4.4';
 const STORE_KEY = 'mosif.v2';
 const REPO_URL = 'https://github.com/pinywinner/mosif';
 

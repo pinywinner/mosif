@@ -7,7 +7,7 @@ function sTracks(){
   const list = S.tracks.filter(x=>x.status===S.sel.tstatus);
   const emptyIco = S.sel.tstatus==='paused' ? 'pause_circle' : S.sel.tstatus==='archived' ? 'inventory_2' : 'checklist';
   return `<section class="screen">${topbar(t('T-036'),{backBtn:false,large:true,actions:settingsBtn})}
-    <div class="scroll">
+    <div class="scroll" style="padding-bottom:176px">
       <div class="fchips">${Object.entries(ST).map(([k,l])=>`<button class="chip" aria-pressed="${S.sel.tstatus===k}" onclick="S.sel.tstatus='${k}';render()">${S.sel.tstatus===k?ic('check'):''}${t(l)} · ${fmt(S.tracks.filter(x=>x.status===k).length)}</button>`).join('')}</div>
       ${!list.length ? `<div class="empty"><div class="art">${shape(8,.1,'var(--pc)')}${ic(emptyIco)}</div><p class="bl">${!S.tracks.length?t('T-019'):t('P-046')}</p>${!S.tracks.length?`<button class="btn" onclick="go('catalog')">${ic('add')}${t('T-013')}</button>`:''}</div>`
         : `<div class="list">${list.map(tr=>{

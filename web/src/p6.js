@@ -263,13 +263,13 @@ function setPeriod(p){
     $('rok').onclick=()=>{ let a=$('r1').value,b=$('r2').value; if(!a||!b) return; if(a>b) [a,b]=[b,a]; Object.assign(S.sel,{from:a,to:b,pp:'range'}); closeSheet(); render(); }; return; }
   S.sel.pp=p; render(); const b=document.querySelector('.bignum'); if (b && !RM.matches) countUp(b);
 }
-function openReport(){
+function openReport(keepScroll=false){
   const list = byOrder(S.tracks.filter(x=>x.status==='active'));
   openSheet(`<h3 class="tl" style="margin-bottom:12px">${t('P-103')}</h3>${list.length?`<div class="list">${list.map(tr=>{ const q=E(tr.id,tk())?.q||0;
     const trail = tr.unit ? `<button class="btn sm ${q?'tert':'tonal'}" onclick="openQty(findTrack('${tr.id}'),tk())">${fmt(q)} ${esc(tr.unit)}</button>`
-      : `<button class="sw" role="switch" aria-checked="${!!q}" aria-label="${esc(tr.name)}" onclick="record(findTrack('${tr.id}'),tk(),${q?0:1});openReport()"><i></i></button>`;
+      : `<button class="sw" role="switch" aria-checked="${!!q}" aria-label="${esc(tr.name)}" onclick="record(findTrack('${tr.id}'),tk(),${q?0:1});openReport(true)"><i></i></button>`;
     return `<div class="li"><span class="lead ${catCls(tr)}">${ic(tr.custom?'person':CAT_IC[tr.ci]||'star')}</span><span class="txt"><b>${esc(tr.name)}</b><span>${esc(tr.cat)}</span></span>${trail}</div>`; }).join('')}</div>`
-    : `<button class="btn w" onclick="go('catalog')">${ic('add')}${t('T-024')}</button>`}`);
+    : `<button class="btn w" onclick="go('catalog')">${ic('add')}${t('T-024')}</button>`}`, keepScroll);
 }
 
 /* --- התאמה אישית --- */
